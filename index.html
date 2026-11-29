@@ -3605,7 +3605,7 @@ function vBackup(app){
    works as the prototype (everything in this browser). Links: ?k=<teacher key> or ?k=<student token>. */
 const EO={api:(window.EO_CFG&&window.EO_CFG.api)||'',role:null,id:null,rev:{shared:{},st:{}},sent:{shared:{},st:{}},timer:null,busy:false,again:false,lastLoad:0,fail:0};
 const LOCAL_KEYS=['cur','theme','dayOffset','v','students'];
-function eoKey(){const u=new URL(location.href),k=(u.searchParams.get('k')||'').trim();if(k){EO.from='link';try{localStorage.setItem('eo-key',k)}catch(e){}return k}EO.from='saved';try{return localStorage.getItem('eo-key')||''}catch(e){return''}}
+function eoKey(){const u=new URL(location.href),k=u.searchParams.get('k');if(k){try{localStorage.setItem('eo-key',k)}catch(e){}return k}try{return localStorage.getItem('eo-key')||''}catch(e){return''}}
 async function eoCall(body){const r=await fetch(EO.api,{method:'POST',body:JSON.stringify({...body,k:EO.key}),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.err||'server error');return j}
 function eoStatus(t,bad){let b=$('#eoStat');if(!b){b=document.createElement('div');b.id='eoStat';document.body.appendChild(b)}b.textContent=t||'';b.hidden=!t;b.className=bad?'bad':''}
 /* turn the server answer into the DB object the app uses */
@@ -3627,7 +3627,7 @@ async function eoBoot(){
   KEY=cacheK;
   eoStatus('Loading…');
   try{const L=await eoCall({a:'load'});DB=eoBuild(L);localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-who',JSON.stringify({role:L.role,id:L.id||null}));EO.lastLoad=Date.now();eoStatus('')}
-  catch(e){if(String(e.message)==='bad-key'){try{localStorage.removeItem('eo-key')}catch(_){}const k=EO.key;document.body.innerHTML='<div class="eogate"><img src="logo.png" alt="English ON"><h2>This link does not work</h2><p>Please ask Olia for a new link.</p><p class="muted" style="font-size:12px;margin-top:30px">Details: key …'+esc(k.slice(-5))+' · '+k.length+' characters · from the '+(EO.from==='link'?'link':'saved copy')+' · server …'+esc(EO.api.replace(/\/exec.*$/,'').slice(-6))+'</p></div>';return false}
+  catch(e){if(String(e.message)==='bad-key'){document.body.innerHTML='<div class="eogate"><img src="logo.png" alt="English ON"><h2>This link does not work</h2><p>Please ask Olia for a new link.</p></div>';return false}
     try{DB=JSON.parse(localStorage.getItem(KEY))}catch(_){} if(!DB){document.body.innerHTML='<div class="eogate"><h2>No connection</h2><p>Check the internet and reload the page.</p></div>';return false}
     try{const w=JSON.parse(localStorage.getItem(KEY+'-who'));EO.role=w.role;EO.id=w.id}catch(_){EO.role='student'}eoStatus('⚠️ Offline — changes are kept on this device',true)}
   if(EO.role==='student')document.documentElement.classList.add('eo-student');
