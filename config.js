@@ -1,2 +1,2 @@
 /* English ON — paste the address of your Apps Script web app between the quotes */
-window.EO_CFG={api:'https://script.google.com/macros/library/d/1RN_WrlPLEYfYSk-W8nJT92hfaA5HgZSS09o14UgqT7BI0hWTacrUWa61/1'};
+window.EO_CFG={api:'https://script.google.com/macros/s/AKfycbyQnorKQC4TFMyHY02RqN6UXCTgRl-q0cdtab37NHVrL9Wwla13uHezwy07PiMRuow7/exec'};
