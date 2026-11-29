@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English ON</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
@@ -3666,7 +3666,10 @@ async function eoBoot(){
   if(!EO.key){document.body.innerHTML='<div class="eogate"><img src="logo.png" alt="English ON"><h2>Welcome to English ON</h2><p>Please open the personal link Olia sent you.</p></div>';return false}
   const cacheK='eo-cache-'+EO.key.slice(0,6);
   KEY=cacheK;
-  try{const L=await eoCall({a:'load'});DB=eoBuild(L);localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-who',JSON.stringify({role:L.role,id:L.id||null}));EO.lastLoad=Date.now();eoStatus('')}
+  let C=null,W0=null,R0=null;try{C=JSON.parse(localStorage.getItem(KEY));W0=JSON.parse(localStorage.getItem(KEY+'-who'));R0=JSON.parse(localStorage.getItem(KEY+'-rev'))}catch(_){}
+  if(C&&C.students&&W0&&R0&&R0.shared){ /* seen this device before: open at once, fetch the news in the background */
+    DB=C;EO.role=W0.role;EO.id=W0.id;EO.rev=R0;EO.sent=eoSentFrom(DB);EO.lastLoad=0;setTimeout(eoRefresh,30)}
+  else try{const L=await eoCall({a:'load'});DB=eoBuild(L);localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-who',JSON.stringify({role:L.role,id:L.id||null}));eoSaveRev();EO.lastLoad=Date.now();eoStatus('')}
   catch(e){if(String(e.message)==='bad-key'){try{localStorage.removeItem('eo-key')}catch(_){}const k=EO.key;document.body.innerHTML='<div class="eogate"><img src="logo.png" alt="English ON"><h2>This link does not work</h2><p>Please ask Olia for a new link.</p><p class="muted" style="font-size:12px;margin-top:30px">Details: key …'+esc(k.slice(-5))+' · '+k.length+' characters · from the '+(EO.from==='link'?'link':'saved copy')+' · server …'+esc(EO.api.replace(/\/exec.*$/,'').slice(-6))+'</p></div>';return false}
     try{DB=JSON.parse(localStorage.getItem(KEY))}catch(_){} if(!DB){document.body.innerHTML='<div class="eogate"><h2>No connection</h2><p>Check the internet and reload the page.</p></div>';return false}
     try{const w=JSON.parse(localStorage.getItem(KEY+'-who'));EO.role=w.role;EO.id=w.id}catch(_){EO.role='student'}eoStatus('⚠️ Offline — changes are kept on this device',true)}
@@ -3681,6 +3684,9 @@ async function eoBoot(){
   addEventListener('beforeunload',e=>{if(EO.timer||EO.busy){eoPush();e.preventDefault();e.returnValue=''}});
   return true;
 }
+function eoSaveRev(){try{localStorage.setItem(KEY+'-rev',JSON.stringify(EO.rev))}catch(_){}}
+function eoSentFrom(db){const sent={shared:{},st:{}};Object.keys(db).forEach(k=>{if(!LOCAL_KEYS.includes(k))sent.shared[k]=JSON.stringify(db[k])});
+  Object.keys(db.students||{}).forEach(id=>{if(EO.role==='student'&&id!==EO.id)return;sent.st[id]={};Object.keys(db.students[id]).forEach(k=>sent.st[id][k]=JSON.stringify(db.students[id][k]))});return sent}
 function eoQueue(){if(!EO.api||!EO.role)return;clearTimeout(EO.timer);EO.timer=setTimeout(eoPush,1200)}
 function eoPatch(){
   const P={};const ch=(val,sent,rev)=>{const j=JSON.stringify(val);return j===sent?null:(val===undefined?{del:true,base:rev||0}:{v:val,base:rev||0,_j:j})};
@@ -3702,7 +3708,7 @@ async function eoPush(){
     Object.keys(r.shared||{}).forEach(k=>{if(conf.has('shared|'+k))return;EO.rev.shared[k]=r.shared[k];if(P.shared[k].del)delete EO.sent.shared[k];else EO.sent.shared[k]=jsSh[k]});
     Object.keys(r.students||{}).forEach(id=>{EO.rev.st[id]=EO.rev.st[id]||{};EO.sent.st[id]=EO.sent.st[id]||{};Object.keys(r.students[id]).forEach(k=>{if(conf.has(id+'|'+k))return;EO.rev.st[id][k]=r.students[id][k];if(P.students[id][k].del)delete EO.sent.st[id][k];else EO.sent.st[id][k]=jsSt[id][k]})});
     if(r.conflicts&&r.conflicts.length){r.conflicts.forEach(c=>eoAdopt(c.doc,c.key,c.v,c.rev));save0();eoRedraw();toast('Updated with newer changes from another device')}
-    eoStatus('')}
+    eoSaveRev();eoStatus('')}
   catch(e){EO.fail++;eoStatus('⚠️ Not saved yet — no connection. Trying again…',true);setTimeout(eoQueue,Math.min(60000,5000*EO.fail))}
   finally{EO.busy=false;if(EO.again){EO.again=false;eoQueue()}}
 }
@@ -3717,13 +3723,14 @@ async function eoRefresh(){
     const docs=L.role==='teacher'?L.students:{[L.id]:L.student};
     Object.keys(L.shared.rev).forEach(k=>{if((L.shared.rev[k]||0)>(EO.rev.shared[k]||0)){eoAdopt('shared',k,L.shared.data[k],L.shared.rev[k]);n++}});
     Object.keys(docs).forEach(id=>{const d=docs[id];Object.keys(d.rev).forEach(k=>{if((d.rev[k]||0)>((EO.rev.st[id]||{})[k]||0)){eoAdopt(id,k,d.data[k],d.rev[k]);n++}})});
-    if(n){save0();eoRedraw()}eoStatus('')}catch(e){}
+    eoSaveRev();if(n){save0();eoRedraw()}eoStatus('')}catch(e){if(String(e.message)==='bad-key'){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-rev')}catch(_){}location.reload()}}
 }
 /* first move: send the whole prototype backup to the Drive (teacher only) */
 async function eoUploadAll(db,files){
   const shared={};Object.keys(db).forEach(k=>{if(!LOCAL_KEYS.includes(k))shared[k]=db[k]});
   (shared.roster||[]).forEach(r=>{if(!r.token)r.token=newToken()});
   await eoCall({a:'reset',all:{shared,students:db.students}});
+  try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-rev')}catch(_){}
   for(const k of Object.keys(files||{}))await eoCall({a:'fput',name:k,data:files[k]});
 }
 function newToken(){const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(24);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')}
