@@ -717,9 +717,20 @@ html.presenting{overflow:hidden}
 .tc-syn input{font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
 .follownext{margin:0;padding-left:26px;text-align:left;font-size:16px;line-height:1.7}.follownext li.on{background:rgba(53,103,201,.1);border-radius:6px}
 .lflist{list-style:none;padding:0;margin:8px 0 12px;font-size:14px;columns:2}.lflist li.ok{color:var(--ok)}
+
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg,#fbf4ee);transition:opacity .35s}
+#splash img{width:150px;animation:splPulse 1.6s ease-in-out infinite}
+#splash p{margin:0;font-size:15px;color:var(--muted,#8a7d74)}
+#splash .splbar{width:160px;height:5px;border-radius:5px;background:rgba(0,0,0,.07);overflow:hidden}
+#splash .splbar i{display:block;width:40%;height:100%;border-radius:5px;background:linear-gradient(90deg,#e4572e,#f2b134);animation:splMove 1.2s ease-in-out infinite}
+#splash.gone{opacity:0;pointer-events:none}
+@keyframes splPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes splMove{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash .splbar i{animation:none}}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading"><img src="logo.png" alt="English ON"><div class="splbar"><i></i></div><p>Getting your lessons ready…</p></div>
 <header class="top">
   <div class="brand"><img src="logo.png" alt="English ON"><small id="sub"></small></div>
   <a class="iconbtn zoom" id="zoomTop" target="_blank" rel="noopener" title="Zoom">🎥 Zoom</a>
@@ -729,7 +740,7 @@ html.presenting{overflow:hidden}
     <button data-go="home" id="swS">👦 Student</button>
   </div>
 </header>
-<div class="demo" id="demo"><span>🧪 <b>Prototype.</b> The switch at the top is only for the demo: in the real version you have your own password-protected link and every student has theirs. The student page shows whoever is selected in your room. Data is stored only in this browser for now; in the working version it will live in your Google Sheet.</span><button id="demoX" aria-label="Close">✕</button></div>
+<div class="demo" id="demo" hidden><span>🧪 <b>Prototype.</b> The switch at the top is only for the demo: in the real version you have your own password-protected link and every student has theirs. The student page shows whoever is selected in your room. Data is stored only in this browser for now; in the working version it will live in your Google Sheet.</span><button id="demoX" aria-label="Close">✕</button></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="app"></main>
 <div id="toast" role="status"></div>
@@ -3654,7 +3665,6 @@ async function eoBoot(){
   if(!EO.key){document.body.innerHTML='<div class="eogate"><img src="logo.png" alt="English ON"><h2>Welcome to English ON</h2><p>Please open the personal link Olia sent you.</p></div>';return false}
   const cacheK='eo-cache-'+EO.key.slice(0,6);
   KEY=cacheK;
-  eoStatus('Loading…');
   try{const L=await eoCall({a:'load'});DB=eoBuild(L);localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-who',JSON.stringify({role:L.role,id:L.id||null}));EO.lastLoad=Date.now();eoStatus('')}
   catch(e){if(String(e.message)==='bad-key'){try{localStorage.removeItem('eo-key')}catch(_){}const k=EO.key;document.body.innerHTML='<div class="eogate"><img src="logo.png" alt="English ON"><h2>This link does not work</h2><p>Please ask Olia for a new link.</p><p class="muted" style="font-size:12px;margin-top:30px">Details: key …'+esc(k.slice(-5))+' · '+k.length+' characters · from the '+(EO.from==='link'?'link':'saved copy')+' · server …'+esc(EO.api.replace(/\/exec.*$/,'').slice(-6))+'</p></div>';return false}
     try{DB=JSON.parse(localStorage.getItem(KEY))}catch(_){} if(!DB){document.body.innerHTML='<div class="eogate"><h2>No connection</h2><p>Check the internet and reload the page.</p></div>';return false}
@@ -4038,6 +4048,7 @@ initDB();if(DB.zoom)ZOOM=DB.zoom;$('#zoomTop').href=ZOOM;if(EO.api)$('#demo').hi
 try{speechSynthesis.getVoices()}catch(e){}
 {const h=location.hash.slice(1);cur=[...TABS.map(t=>t[0]),'teacher'].includes(h)?h:'teacher';if(EO.role==='student'&&cur==='teacher')cur='home'}
 draw();
+{const sp=$('#splash');if(sp){sp.classList.add('gone');setTimeout(()=>sp.remove(),400)}}
 
 })();
 
