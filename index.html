@@ -1038,7 +1038,7 @@ const isRight=(val,ans)=>ans.split('|').some(a=>norm(a)===norm(val));
 const isAccepted=(k,val)=>val&&((S.accepted||{})[k]||[]).some(a=>norm(a)===norm(val));
 const okK=(k,val,ans)=>isRight(val,ans)||isAccepted(k,val);
 const fmtD=(ts,loc)=>new Date(ts).toLocaleDateString(loc||'en-GB',{day:'numeric',month:'short'});
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms||2200)}
 function speak(text){try{const u=new SpeechSynthesisUtterance(clean(text));u.lang='en-GB';u.rate=.9;const vs=speechSynthesis.getVoices();const v=vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Sound is not available in this browser')}}
 function strength(w){return w.box>=3?'strong':(w.box>=1||w.seen)?'learning':'new'}
 const SLABEL={new:'New',learning:'Learning',strong:'Strong'};
@@ -2375,7 +2375,10 @@ function driveSave(key,label,done){if(EO.role!=='teacher')return;dQueue=dQueue.t
     for(let i=0;i<n;i++){eoStatus(`☁️ Saving “${label}” to your Drive… ${Math.round(i/n*100)}% — keep this page open`);
       await eoCall({a:'bput',name:key,i,data:b64enc(P.bytes.subarray(i*DCH,(i+1)*DCH)),meta:i===n-1?{n,size:P.bytes.length,kind:P.kind,mime:P.mime||null,at:Date.now()}:undefined})}
     eoStatus('');done();save();toast(`☁️ “${label}” is on your Drive ✔`)}
-  catch(e){eoStatus('');toast(`⚠️ “${label}” was not saved to Drive — try again with ☁️`)}})}
+  catch(e){eoStatus('');const m=String(e&&e.message||e);
+    toast(m==='bad-action'?'⚠️ Not saved to Drive: the Google script is the old version. Paste the new Code.gs and deploy a New version (see the chat)'
+      :/too large|exceeded|limit/i.test(m)?`⚠️ “${label}” is too big for one go — tell Claude: ${m}`
+      :`⚠️ “${label}” was not saved to Drive (${m.slice(0,80)}) — try again with ☁️`,9000)}})}
 async function driveLoad(key,onp){const r=await eoCall({a:'binfo',name:key});if(!r.meta)return null;const m=r.meta,out=new Uint8Array(m.size);let o=0;
   for(let i=0;i<m.n;i++){onp&&onp(i/m.n);const c=b64dec((await eoCall({a:'bget',name:key,i})).data);out.set(c,o);o+=c.length}
   onp&&onp(1);const v=dUnpack(m,out);await FILES.put(key,v);return v}
