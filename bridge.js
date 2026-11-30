@@ -9,7 +9,7 @@
 
   /* ---------- 1. results ---------- */
   /* after Check: a copy of the exercise as it looks now (answers + green/red), so the teacher can see it later */
-  function snap(el){try{const P=partsInfo();let sec=el.closest&&el.closest('section.task,section.ex');if(!sec)sec=el;const idx=P.els.indexOf(sec);if(idx<0)return;
+  function snap(el){try{const P=partsInfo();let sec=exOf(el)||el;const idx=P.els.indexOf(sec);if(idx<0)return;
     const vals=[...sec.querySelectorAll('input,select,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value);
     const c=sec.cloneNode(true);c.querySelectorAll('.eo-hwbtn,canvas').forEach(x=>x.remove());send({type:'hw-state',idx,html:c.innerHTML,vals})}catch(e){}}
   function restore(states){const P=partsInfo();Object.keys(states||{}).forEach(k=>{const el=P.els[+k],s=states[k];if(!el||!s)return;el.innerHTML=s.html;
@@ -22,17 +22,17 @@
   const topicOf=t=>{const x=t&&t.closest&&t.closest('[data-topic]');if(x)return clean(x.dataset.topic);const m=document.querySelector('meta[name="eo-topic"]');return m?clean(m.content):''};
   const bankOf=t=>{const b=t&&t.querySelector&&t.querySelector('.bank,.wordbank,.wbank,.word-bank,.box-words');if(!b)return null;const it=[...b.querySelectorAll('span,b,li,button')].map(x=>clean(x.textContent)).filter(Boolean);return it.length>1?it.slice(0,16):null};
   const ctxAll=(t,title,list)=>{const instr=instrOf(t),topic=topicOf(t),bank=bankOf(t);list.forEach(w=>{w.instr=instr;w.task=title;if(topic)w.topic=topic;if(bank&&!w.opts)w.bank=bank});return list};
-  if(typeof window.check==='function'){
+  if(typeof window.check==='function'&&document.querySelector('section.task .g, section.task .choice')){
     /* lessons built on the platform template */
     const orig=window.check;
     window.check=function(task){
-      orig(task);
+      const r=orig.apply(this,arguments);if(!(task instanceof Element))return r;
       let ok=0,total=0;const wrong=[];
       task.querySelectorAll('.g').forEach(el=>{total++;if(el.classList.contains('ok'))ok++;else wrong.push({q:ctxOf(el),given:el.value||'(empty)',right:el.dataset.a.split('|')[0]})});
       task.querySelectorAll('.choice').forEach(c=>{total++;const opts=[...c.querySelectorAll('.opt')],right=+c.dataset.a;const sel=opts.findIndex(o=>o.classList.contains('ok')||o.classList.contains('bad')||o.classList.contains('sel'));
         if(opts[right]&&opts[right].classList.contains('ok'))ok++;else{const li=c.closest('li');wrong.push({q:li?ctxOf(c):clean((task.querySelector('.instr')||{}).textContent),given:sel>-1?clean(opts[sel].textContent):'(no answer)',right:clean(opts[right].textContent),opts:opts.map(o=>clean(o.textContent))})}});
       const ttl=clean((task.querySelector('h3')||{}).textContent);ctxAll(task,ttl,wrong);
-      send({type:'lesson-result',task:ttl,ok,total,wrong});snap(task);
+      send({type:'lesson-result',task:ttl,ok,total,wrong});snap(task);return r;
     };
   } else {
     /* any other lesson: after a "Check" button, read which answers turned green/red */
@@ -41,23 +41,42 @@
       const b=e.target.closest('button');if(!b||!/check|перевір/i.test(b.textContent))return;
       setTimeout(()=>{
         let c=b.parentElement,d=0;
-        while(c&&d<7&&!c.querySelector('[data-a]')&&![...c.querySelectorAll('*')].some(x=>MARK.test(x.className)))  {c=c.parentElement;d++}
+        c=exOf(b)||c;
+        while(c&&d<7&&!c.querySelector('[data-a],[data-ans],[data-c]')&&![...c.querySelectorAll('*')].some(x=>MARK.test(x.className)))  {c=c.parentElement;d++}
         if(!c)return;
-        const fields=[...c.querySelectorAll('input[data-a],select[data-a]')];let ok=0,total=0;const wrong=[];
-        if(fields.length){total=fields.length;fields.forEach(x=>{if(OK.test(x.className))ok++;else wrong.push({q:ctxOf(x),given:x.value||'(empty)',right:x.dataset.a.split('|')[0],opts:x.tagName==='SELECT'?[...x.options].map(o=>clean(o.textContent)).filter(Boolean):undefined})})}
+        const fields=[...c.querySelectorAll('input[data-a],select[data-a],input[data-ans],select[data-ans],textarea[data-ans]')];let ok=0,total=0;const wrong=[];
+        const groups=[...c.querySelectorAll('*')].filter(g=>g.querySelector(':scope > [data-c="1"]'));
+        if(fields.length||groups.length){total=fields.length+groups.length;
+          fields.forEach(x=>{if(OK.test(x.className))ok++;else wrong.push({q:ctxOf(x),given:x.value||'(empty)',right:(x.dataset.a||x.dataset.ans).split('|')[0],opts:x.tagName==='SELECT'?[...x.options].map(o=>clean(o.textContent)).filter(Boolean):undefined})});
+          groups.forEach(g=>{const bs=[...g.children],r=g.querySelector(':scope > [data-c="1"]');if(OK.test(r.className))ok++;else{const sel=bs.find(x=>/(^|\s)(sel|bad|wrong|incorrect)(\s|$)/.test(x.className));
+            const host=g.closest('li')||g.closest('p');let q='';if(host){const cl=host.cloneNode(true);const og=[...host.querySelectorAll('*')].filter(z=>z.querySelector(':scope > [data-c="1"]'));[...cl.querySelectorAll('*')].filter(z=>z.querySelector(':scope > [data-c="1"]')).forEach((z,i)=>z.replaceWith(document.createTextNode(og[i]===g?' _____ ':' … ')));cl.querySelectorAll('input').forEach(i=>i.replaceWith(document.createTextNode(' … ')));q=clean(cl.textContent)}
+            wrong.push({q,given:sel?clean(sel.textContent):'(no answer)',right:clean(r.textContent),opts:bs.map(x=>clean(x.textContent))})}})}
         else{const marked=[...c.querySelectorAll('*')].filter(x=>typeof x.className==='string'&&MARK.test(x.className));total=marked.length;ok=marked.filter(x=>OK.test(x.className)).length}
         if(!total)return;
         const h=c.querySelector('h2,h3,h4'),tab=document.querySelector('nav .on,nav .active,[role=tab][aria-selected=true]');
-        const ttl=clean((h&&h.textContent)||(tab&&tab.textContent)||document.title).slice(0,90);ctxAll(c,ttl,wrong);
+        const P0=partsInfo(),bi=P0.kind==='sec'?P0.els.indexOf(c):-1;
+        const ttl=(bi>=0?P0.titles[bi]:clean((h&&h.textContent)||(tab&&tab.textContent)||document.title)).slice(0,90);ctxAll(c,ttl,wrong);
         send({type:'lesson-result',task:ttl,ok,total,wrong});snap(c);
       },80);
     },true);
   }
 
   /* ---------- 1b. parts: the platform can list exercises and show only some of them ---------- */
+  /* an exercise block: <section class="task">, or <div class="ex">, <div class="exercise"> … (the innermost ones that have answers) */
+  const EXSEL='section.task,section.ex,div.ex,div.task,.exercise,article.ex,article.task';
+  const exBlocks=()=>{const old=[...document.querySelectorAll('section.task, section.ex')];if(old.length>=2)return old; /* platform lessons: exactly as before */
+    return [...document.querySelectorAll(EXSEL)].filter(x=>!x.querySelector(EXSEL)&&x.querySelector('input,select,textarea,button'))};
+  const exOf=el=>{const b=exBlocks();return b.find(x=>x.contains(el))||null};
+  /* tab panels and their buttons, for lessons with pages */
+  function panelsAndNav(){
+    let panels=[...document.querySelectorAll('.panel')];if(!panels.length)panels=[...document.querySelectorAll('section.tab,[role=tabpanel],.tab-pane,.page')];
+    const navs=[...document.querySelectorAll('nav button, nav a, [role=tab]')];
+    const btnOf=(p,i)=>(p.id&&(document.querySelector(`nav [data-p="${p.id}"]`)||document.querySelector(`nav a[href="#${p.id}"]`)||document.querySelector(`[aria-controls="${p.id}"]`)))||(navs.length===panels.length?navs[i]:null);
+    return panels.map((p,i)=>({p,b:btnOf(p,i)}));
+  }
   function partsInfo(){
-    const secs=[...document.querySelectorAll('section.task, section.ex')];
-    if(secs.length>=2)return{kind:'sec',els:secs,titles:secs.map((x,i)=>clean((x.querySelector('h1,h2,h3,h4')||{}).textContent)||('Exercise '+(i+1)))};
+    const secs=exBlocks();
+    if(secs.length>=2){const PN=panelsAndNav();return{kind:'sec',els:secs,titles:secs.map((x,i)=>{const t=clean((x.querySelector('h1,h2,h3,h4')||{}).textContent)||('Exercise '+(i+1));const f=PN.length>1&&PN.find(({p})=>p.contains(x));const pt=f&&f.b?clean(f.b.textContent):'';return pt&&!t.toLowerCase().includes(pt.toLowerCase())?pt+' · '+t:t})}}
     const tabs=[...document.querySelectorAll('nav button, nav a')];
     if(tabs.length>=2)return{kind:'tab',els:tabs,titles:tabs.map(t=>clean(t.textContent))};
     return{kind:'none',els:[],titles:[]};
@@ -68,9 +87,11 @@
     const P=partsInfo();kind=P.kind;
     P.els.forEach((el,i)=>{el.style.display=keep.includes(i)?'':'none'});
     if(P.kind==='sec'){
-      document.querySelectorAll('.panel').forEach(p=>{const any=[...p.querySelectorAll('section.task,section.ex')].some(x=>x.style.display!=='none');const b=document.querySelector(`nav [data-p="${p.id}"]`);if(b)b.style.display=any?'':'none'});
+      const PN=panelsAndNav();
+      PN.forEach(({p,b})=>{const any=P.els.some(x=>p.contains(x)&&x.style.display!=='none');if(b)b.style.display=any?'':'none';
+        /* a page with nothing kept: hide its rules/intro too */ if(!any)p.dataset.eoEmpty='1'});
       P.els.forEach(x=>{if(x.id){const a=document.querySelector(`nav a[href="#${x.id}"]`);if(a)a.style.display=x.style.display}});
-      if(first){const b=[...document.querySelectorAll('nav [data-p]')].find(b=>b.style.display!=='none');if(b)b.click()}
+      if(first){const f=PN.find(({p,b})=>b&&b.style.display!=='none');if(f)f.b.click()}
     } else if(P.kind==='tab'&&first){const t=P.els.find((t,i)=>keep.includes(i));if(t)t.click()}
     setTimeout(()=>{reapplying=false},0);
   }
@@ -82,7 +103,8 @@
     if(!document.getElementById('eo-hwst')){const s=document.createElement('style');s.id='eo-hwst';s.textContent=`.eo-hwbtn{position:absolute;top:8px;right:8px;z-index:40;border:2px solid #f08c00;background:#fff;color:#c05d00;border-radius:999px;padding:5px 12px;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.eo-hwsel{outline:3px solid #f08c00;outline-offset:4px;border-radius:10px}.eo-hwsel>.eo-hwbtn{background:#f08c00;color:#fff}`;document.head.appendChild(s)}
     if(!on){hwSel=new Set();return}
     const P=partsInfo();
-    const panelIdx=P.kind==='sec'?P.els.map((x,i)=>{const p=x.closest('.panel');const nb=p&&document.querySelector(`nav [data-p="${p.id}"]`);return nb&&/home\s*-?\s*work|home task|\bhw\b/i.test(nb.textContent)?i:-1}).filter(i=>i>=0):[];
+    const PN=panelsAndNav();
+    const panelIdx=P.kind==='sec'?P.els.map((x,i)=>{const f=PN.find(({p})=>p.contains(x));return f&&f.b&&/home\s*-?\s*work|home task|\bhw\b/i.test(f.b.textContent)?i:-1}).filter(i=>i>=0):[];
     if(P.kind==='sec')P.els.forEach((x,i)=>{if(getComputedStyle(x).position==='static')x.style.position='relative';const btn=document.createElement('button');btn.type='button';btn.className='eo-hwbtn';
       const upd=()=>{x.classList.toggle('eo-hwsel',hwSel.has(i));btn.textContent=hwSel.has(i)?'✔ Homework':'➕ Homework'};
       btn.onclick=ev=>{ev.preventDefault();ev.stopPropagation();hwSel.has(i)?hwSel.delete(i):hwSel.add(i);upd();send({type:'hw-sel',sel:[...hwSel]})};
