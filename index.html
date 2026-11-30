@@ -728,6 +728,21 @@ html.presenting{overflow:hidden}
 @keyframes splPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes splMove{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#splash img,#splash .splbar i{animation:none}}
+
+.excloze p{line-height:2.1;margin:0 0 10px}
+.czsel{font:inherit;font-size:.95em;padding:2px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:inherit;max-width:100%}
+.czsel.ok{border-color:var(--ok);background:rgba(31,154,85,.1)}.czsel.bad{border-color:var(--bad);background:rgba(207,58,58,.08)}
+.exfix li{line-height:2.2;margin-bottom:6px}
+.fxw{font:inherit;border:1px solid transparent;background:none;border-radius:6px;padding:1px 3px;cursor:pointer;color:inherit}
+.fxw:hover:not(:disabled){border-color:var(--line);background:rgba(0,0,0,.03)}
+.fxw.on{border-color:var(--show,#3567c9);background:rgba(53,103,201,.08)}
+.fxw.okw{border-color:var(--ok);background:rgba(31,154,85,.12)}.fxw.badw{border-color:var(--bad);background:rgba(207,58,58,.1)}
+.fxw.miss{text-decoration:underline wavy var(--bad);text-underline-offset:4px}
+.fxw s{opacity:.6}
+.fxin{font:inherit;border:none;border-bottom:2px solid var(--show,#3567c9);background:transparent;color:inherit;padding:0 2px;margin-left:4px;outline:none}
+.fxx{border:none;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px}
+.fxok{font-size:13px;margin-left:6px}
+#pvBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;background:#24427e;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.2)}#pvBar[hidden]{display:none}#pvBar .btn{background:#fff;color:#24427e;border:none;white-space:nowrap}#pvBar span{white-space:nowrap}@media(max-width:700px){#pvBar span{white-space:normal}}
 </style>
 </head>
 <body>
@@ -1048,10 +1063,12 @@ $('#zoomTop').href=ZOOM;
 
 function draw(){
   if(EO.role==='student'&&cur==='teacher')cur='home';
+  {let pb=$('#pvBar');const on=EO.role==='teacher'&&cur!=='teacher';if(on&&!pb){pb=document.createElement('div');pb.id='pvBar';document.body.appendChild(pb)}
+   if(pb){pb.hidden=!on;if(on){pb.innerHTML=`<span>👁 Preview of <b>${esc(me().name)}</b>’s page — the student doesn’t see this bar or the switch</span><button class="btn sm" id="pvBack">← Back to my room</button>`;$('#pvBack').onclick=()=>{cur='teacher';draw()}}}}
   clearInterval(gameTimer);setTimeout(()=>{try{todoBadge()}catch(e){}},0);
   const teacher=cur==='teacher';
   $('#swS').classList.toggle('on',!teacher);$('#swT').classList.toggle('on',teacher);
-  $('#swS').textContent='👦 '+me().name;
+  $('#swS').textContent=(EO.api?'👁 ':'👦 ')+me().name;$('#swS').title=EO.api?'Preview: see '+me().name+'’s page as they see it (only you can switch)':'';$('#swT').title=EO.api?'Back to your room':'';
   $('#sub').textContent=teacher?'Teacher\'s room':me().name;
   document.documentElement.lang='en';
   $('#mydict').hidden=!teacher;
@@ -1259,7 +1276,7 @@ function vWords(app){
    <div class="ssec" ${ws('games')}><div class="card"><h3>🎮 Games</h3><p class="muted" style="margin:2px 0 8px;font-size:14px">Just for fun — games don't change your word strength. They use the days you chose above.</p>${gamePicker()}</div></div>
    <div class="ssec" ${wSec?'hidden':''}><div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin-right:auto">📋 My word list · ${S.words.length}</h3>
      ${[['all','All'],['new','New'],['learning','Learning'],['strong','Strong'],['weak','Difficult']].map(([k,l])=>`<button class="mode ${wFilter===k?'on':''}" data-f="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
-     ${gs.map(g=>{const list=g.words.filter(w=>wFilter==='all'||strength(w)===wFilter||(wFilter==='weak'&&isWeak(w)));return list.length?`<details class="dgroup" open><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary><table class="wlist"><tr><th>Word</th><th>Strength</th><th>Next review</th></tr>${list.map(w=>wordRow(w)).join('')}</table></details>`:''}).join('')||'<p class="muted">No words here.</p>'}
+     ${[...gs].reverse().map(g=>{const list=g.words.filter(w=>wFilter==='all'||strength(w)===wFilter||(wFilter==='weak'&&isWeak(w)));return list.length?`<details class="dgroup" open><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary><table class="wlist"><tr><th>Word</th><th>Strength</th><th>Next review</th></tr>${list.map(w=>wordRow(w)).join('')}</table></details>`:''}).join('')||'<p class="muted">No words here.</p>'}
    </div></div>
 `;
   bindGroupChips(app,'gk');
@@ -1714,7 +1731,7 @@ function hwCard(){
   }
   const bank=(DB.hwBank||[]);const mine=bank.filter(x=>x.course===S.course),rest=bank.filter(x=>x.course!==S.course);
   const opt=x=>`<option value="${x.id}">${x.type==='html'?'🌐':x.type==='ex'?'🧩':'📷'} ${esc(x.title)}${x.course!==S.course?' · '+esc(courseTitle(x.course)):''}</option>`;
-  return `<div class="card"><div class="row"><h3 style="margin-right:auto">✏️ Homework</h3></div>${revBtn}${body}
+  return `<div class="card"><div class="row"><h3 style="margin-right:auto">✏️ Homework</h3>${hw.status!=='none'?`<button class="btn ghost sm" id="hwCancel" title="Given by mistake? Take it back">🗑 Cancel this homework</button>`:''}</div>${revBtn}${body}
    ${hw.status==='assigned'?'<p class="warnbox" style="margin-top:8px">Homework is already assigned — a new one will replace it.</p>':''}
    ${(S.hwHistory||[]).length?`<details style="margin-top:10px"><summary>🗂 Previous homework · ${S.hwHistory.length}</summary><table class="mist">${S.hwHistory.slice().reverse().map(h=>`<tr><td>${esc(h.title)}</td><td>${fmtD(h.at,'en-GB')}</td><td>${h.status==='submitted'?(h.score?`<b>${h.score[0]}/${h.score[1]}</b>`:'submitted'):'<span class="muted">not submitted</span>'}</td></tr>`).join('')}</table></details>`:''}
    ${bank.length?`<details style="margin-top:10px"><summary>📝 Assign from programme Homework</summary><div class="row" style="margin-top:8px;align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="bSel">Homework from the bank</label><select id="bSel"><option value="">—</option>${mine.length?`<optgroup label="${esc(courseTitle(S.course))}">${mine.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="Other programmes">${rest.map(opt).join('')}</optgroup>`:''}</select></div><button class="btn ghost sm" id="bPrev" type="button">👁</button></div>${attachPick('b')}<button class="btn acc" id="bSend" style="margin-top:8px">Assign</button></details>`:''}
@@ -1799,6 +1816,11 @@ function previewItem(h){const m=$('#prevModal');m.hidden=false;const f=$('#prevF
   const H=h.html||h;f.onload=()=>{if(H.keep)try{f.contentWindow.postMessage({type:'only-parts',keep:H.keep},'*')}catch(e){}};
   if(H.src)frameSrc(f,H.src);else f.srcdoc=htmlSrcdoc(H.code||'')}
 function bindHwCard(app){
+  if($('#hwCancel'))$('#hwCancel').onclick=()=>{const b=$('#hwCancel'),hw=S.hw;
+    if(!b.dataset.c){b.dataset.c=1;b.classList.remove('ghost');b.textContent=hw.status==='submitted'?'Sure? The student’s answers and mistakes from it will be deleted':'Sure? The student will no longer see it';return}
+    const title=hwMeta(hw).title,from=hw.assignedAt||0;
+    if(hw.status==='submitted')S.mistakes=(S.mistakes||[]).filter(m=>!(m.src===title&&m.at>=from));
+    S.hw={status:'none'};save();toast('Homework cancelled — you can give another one');draw()};
   app.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>openReview(DB.cur,'students'));
   if($('#hPreview'))$('#hPreview').onclick=()=>previewItem(S.hw.html);
   if($('#bPrev'))$('#bPrev').onclick=()=>{const it=(DB.hwBank||[]).find(x=>x.id===$('#bSel').value);if(it)previewItem(it.type==='html'?{...it.html,title:it.title}:it.type==='ex'?{title:it.title,ex:it.ex}:{title:it.title,custom:it.custom})};
@@ -1943,7 +1965,7 @@ function vStudents(app){
      ${wordHwTeacherCard()}
      <p class="muted" style="font-size:13px;margin:0 0 6px">Reviews are counted in practice sessions, not days: a session is a day the student opened the trainer (several times a day = one session). ✔ → the word comes back next session, then in 2, 4 and 8 sessions; 5 correct in a row = learned. A mistake → next session.</p>
      <div class="row" style="margin-bottom:6px">${[['all','All'],['weak','Difficult'],['dups','Duplicates']].map(([k,l])=>`<button class="mode ${tFilter===k?'on':''}" data-tf="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
-     ${gs.map(g=>{const list=g.words.filter(fl);return list.length?`<details class="dgroup" ${tFilter!=='all'||g===gs[0]?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary>
+     ${[...gs].reverse().map(g=>{const list=g.words.filter(fl);return list.length?`<details class="dgroup" ${tFilter!=='all'||g===gs[0]?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary>
        <table class="mist"><tr><th>Word</th><th>Trainer</th><th>Your check</th><th></th></tr>${list.map(w=>`<tr class="${isWeak(w)?'wr':''}"><td><b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} ${dc[norm(clean(w.term))]>1?'<span class="dupe">duplicate</span>':''}<div class="muted" style="font-size:13px">${esc(w.ua)}</div>${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td><td><span class="pill ${strength(w)}">${SLABEL_UA[strength(w)]}</span><div class="muted" style="font-size:13px">✔ ${w.right} · ✘ ${w.wrong}</div></td><td>${w.tLast?({ok:'✔ knows',hint:'≈ with a hint',fail:'✘ doesn\'t know'})[w.tLast]:'<span class="muted">—</span>'}</td><td style="white-space:nowrap">${w.img?`<img class="wthumb" src="${w.img}" alt="">`:''}<button class="iconbtn" data-wimg="${w.id}" title="${w.img?'Change picture':'Add picture'}" aria-label="Picture">🖼</button><button class="iconbtn" data-delw="${w.id}" title="Delete" aria-label="Delete">🗑</button></td></tr>`).join('')}</table></details>`:''}).join('')||'<p class="muted">No words yet.</p>'}
      <details style="margin-top:8px"><summary>➕ Add words</summary>${addWordsForm()}</details>
      <p class="muted" style="font-size:13px">Tip: during a lesson just select a word in the text — an “+ add to vocabulary” button appears.</p>
@@ -2639,14 +2661,16 @@ function renderEd(){
 
 /* =================== EXERCISES (converted from the book or typed) · PRESENT MODE · QUIZ GAME · LESSON BUILDER =================== */
 let tExEdit=null,tBL=null,tBuild=null,bkConv=false,bkPlace=null;
-const EXT=[['gaps','✍️ Gaps'],['choose','🔘 Choose'],['bank','🧺 Word bank'],['match','🔗 Match'],['order','🔀 Word order'],['tf','✅ True / False']];
+const EXT=[['gaps','✍️ Gaps'],['choose','🔘 Choose'],['cloze','🔢 Text + options A/B/C'],['bank','🧺 Word bank'],['match','🔗 Match'],['order','🔀 Word order'],['tf','✅ True / False'],['fix','🔎 Find the mistakes']];
 const EXHELP={
   gaps:'One sentence per line. A gap is <code>[ ]</code>. Easiest way to add the answers: <b>do the exercise yourself in the preview → press “💾 Save my answers as the key”</b>. You can also type them: <code>She [went] (go)…</code>, several correct answers: <code>[has gone/\'s gone]</code>.',
   choose:'One sentence per line, options in curly brackets: <code>I {have/has} got a dog.</code> Then <b>click the right options in the preview → “💾 Save my answers as the key”</b>.',
   bank:'One sentence per line, gaps are <code>[ ]</code>. Type the words from the box in the book into <b>“Words in the box”</b>. Then <b>fill the gaps in the preview by clicking the words → “💾 Save my answers as the key”</b>.',
   match:'Put the left items (1, 2, 3…) and the right items (a, b, c…) into the two boxes, one per line, in the order of the book. Then either type the key (<code>1c 2a 3b</code>) or <b>match them in the preview → “💾 Save my answers as the key”</b>.',
   order:'One item per line, with the words as in the book (mixed up is fine). Keep phrases together with “/”: <code>never / I / a whale / have / seen</code>. Then <b>put them in order in the preview → “💾 Save my answers as the key”</b>.',
-  tf:'One statement per line. Then <b>click True or False for each one in the preview → “💾 Save my answers as the key”</b>.'
+  tf:'One statement per line. Then <b>click True or False for each one in the preview → “💾 Save my answers as the key”</b>.',
+  cloze:'A text with numbered gaps and the options for each gap listed under it (<code>1 A went B gone C goes</code>, or A / B / C on separate lines). Choosing this type puts the options into the gaps by themselves — or write them yourself: <code>Last year we (1) {went/gone/goes} to…</code>. Then <b>choose the right options in the preview → “💾 Save my answers as the key”</b>.',
+  fix:'One sentence per line, as in the book. Then <b>in the preview click each wrong word and write the correct one; for a correct sentence press “✔ No mistakes” → “💾 Save my answers as the key”</b>. In the text a mistake looks like <code>She [[go => goes]] to school.</code>'
 };
 const exById=id=>(DB.exercises||[]).find(x=>x.id===id);
 const blById=id=>(DB.blessons||[]).find(x=>x.id===id);
@@ -2655,7 +2679,35 @@ const blsOf=c=>(DB.blessons||[]).filter(x=>x.course===c);
 function hashS(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function seeded(a0,seed){const a=a0.slice();let h=hashS(String(seed))||1;const r=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.length>1&&a.join('\u0001')===a0.join('\u0001')){a.push(a.shift())}return a}
 const exLines=ex=>(ex.text||'').split('\n').map(s=>s.trim()).filter(Boolean);
-const inlineType=t=>t==='gaps'||t==='choose'||t==='bank'||t==='tf';
+const inlineType=t=>t==='gaps'||t==='choose'||t==='bank'||t==='tf'||t==='cloze';
+/* ---- "Find and correct the mistakes": a mistake is written [[wrong => right]]; a line without one is correct ---- */
+function fixModel(s){const toks=[],groups=[];let last=0,x;const re=/\[\[(.+?)\s*=>\s*(.*?)\]\]/g;
+  const words=(t,g)=>t.split(/\s+/).filter(Boolean).forEach(w=>{toks.push({w,g});if(g!=null)groups[g].idx.push(toks.length-1)});
+  while((x=re.exec(s))){words(s.slice(last,x.index),null);groups.push({wrong:x[1].trim(),right:x[2].trim(),idx:[]});words(x[1],groups.length-1);last=re.lastIndex}
+  words(s.slice(last),null);return{toks,groups}}
+const fixAns=v=>{const m={};if(v&&v!=='ok')String(v).split('\u0001').forEach(z=>{const i=z.indexOf(':');if(i>0)m[+z.slice(0,i)]=z.slice(i+1)});return m};
+const fixStr=m=>Object.keys(m).map(i=>i+':'+m[i]).join('\u0001');
+function fixGrade(s,v){const M=fixModel(s),a=fixAns(v),marked=Object.keys(a).map(Number);
+  const plain=M.toks.map(t=>t.w).join(' ');
+  if(!M.groups.length)return{ok:v==='ok',q:plain,key:'no mistakes',given:v==='ok'?'no mistakes':marked.map(i=>M.toks[i].w+' → '+a[i]).join(', ')||'(nothing)'};
+  const okG=M.groups.every(g=>{const hit=marked.filter(i=>g.idx.includes(i));if(!hit.length)return false;
+    const whole=g.idx.map(j=>a[j]!==undefined?a[j]:M.toks[j].w).join(' ').replace(/\s+/g,' ').trim();
+    return isRight(whole,g.right)||(hit.length===1&&isRight(a[hit[0]],g.right))||(!g.right&&!whole)});
+  const extra=marked.some(i=>M.toks[i].g==null);
+  return{ok:okG&&!extra&&v!=='ok',q:plain,key:M.groups.map(g=>g.wrong+' → '+(g.right||'(remove)')).join(', '),given:v==='ok'?'no mistakes':marked.map(i=>M.toks[i].w+' → '+(a[i]||'(remove)')).join(', ')||'(nothing)'}}
+/* ---- "Text with options A/B/C below": options under the text go into the numbered gaps ---- */
+function clozeFromText(text){
+  const ls=text.split('\n').map(z=>z.trim()).filter(Boolean),opts={},body=[];let pend=null;
+  const one=/^\(?(\d{1,2})[.)]?\s+\(?A[.):]?\s+(.+?)\s+\(?B[.):]?\s+(.+?)(?:\s+\(?C[.):]?\s+(.+?))?(?:\s+\(?D[.):]?\s+(.+?))?$/i;
+  ls.forEach(l=>{let m=l.match(one);if(m){opts[+m[1]]=[m[2],m[3],m[4],m[5]].filter(Boolean).map(z=>z.trim());pend=null;return}
+    m=l.match(/^\(?(\d{1,2})[.)]?\s*$/);if(m){pend=+m[1];opts[pend]=[];return}
+    m=l.match(/^\(?(\d{1,2})[.)]?\s+\(?A[.):]?\s+(.+)$/i);if(m){pend=+m[1];opts[pend]=[m[2].trim()];return}
+    m=l.match(/^\(?([A-D])[.):]\s*(.+)$|^([A-D])\s+(.+)$/);if(m&&pend!=null){opts[pend].push((m[2]||m[4]).trim());return}
+    pend=null;body.push(l)});
+  let n=0,seq=0;const nums=Object.keys(opts).map(Number).sort((a,b)=>a-b);
+  const out=body.map(l=>l.replace(/\(\s*(\d{1,2})\s*\)\s*(?:\[ \]|_{2,}|…+|\.{3,})?|\b(\d{1,2})\s*(?:\[ \]|_{2,}|…+|\.{3,})|\[ \]|_{3,}|…{2,}/g,(all,a,b)=>{
+    let k=a||b?+(a||b):nums[seq];if(!opts[k]||!opts[k].length){return all}seq=nums.indexOf(k)+1;n++;return `(${k}) {${opts[k].join('/')}}`}));
+  return{text:out.join('\n'),n,found:nums.length}}
 function parseLine(s,li,isTf){
   let tf=null;const m=s.match(/\s*=\s*(T|F|True|False)\s*$/i);if(m){tf=/^t/i.test(m[1]);s=s.slice(0,m.index)}else if(isTf)tf='?';
   let parts=[];let pi=0,last=0,x;const re=/\[([^\]]*)\]|\{([^}]*)\}/g;
@@ -2679,6 +2731,7 @@ function gradeEx(ex,A){
         if(p.t==='ch'&&p.right>=0){const given=A[p.k]||'';items.push({k:p.k,q:lineQ(L,p),given,key:p.opts[p.right],ok:norm(given)===norm(p.opts[p.right]),opts:p.opts})}});
       if(L.tf&&L.tf.right!==null){const v=A[L.tf.k];items.push({k:L.tf.k,q:lineQ(L,null),given:v===undefined?'':v?'True':'False',key:L.tf.right?'True':'False',ok:v===L.tf.right,opts:['True','False']})}
     } else if(ex.type==='match'){const p=pairOf(s);if(!p)return;const given=A['m'+li]||'';items.push({k:'m'+li,q:p[0],given,key:p[1],ok:norm(given)===norm(p[1])})}
+    else if(ex.type==='fix'){const r=fixGrade(s,A['x'+li]);items.push({k:'x'+li,...r})}
     else if(ex.type==='order'){const t=orderTokens(s),sh=seeded(t,ex.id+'o'+li);const given=(A['o'+li]||'').split(',').filter(z=>z!=='').map(n=>sh[+n]).join(' ');items.push({k:'o'+li,q:'Order: '+sh.join(' / '),given,key:t.join(' '),ok:norm(given)===norm(t.join(' '))})}
   });
   return{ok:items.filter(i=>i.ok).length,total:items.length,items};
@@ -2694,19 +2747,29 @@ function exPlayer(el,ex,st){
     if(ex.type==='bank'){let all=[];const box=(ex.box||'').split(/[,;\n]|\s{2,}/).map(z=>z.trim()).filter(Boolean);if(box.length)all=box;else{lines.forEach((s,i)=>parseLine(s,i+off).parts.forEach(p=>{if(p.t==='gap'&&p.a[0])all.push(p.a[0])}));(ex.extra||'').split(/[,;\n]/).map(z=>z.trim()).filter(Boolean).forEach(z=>all.push(z))}
       const used=Object.values(A).map(norm);const pool=seeded(all,ex.id+'bank'+off);const cnt={};
       bank=`<div class="exbank">${pool.map(w=>{const n=norm(w);cnt[n]=(cnt[n]||0)+1;const u=used.filter(x=>x===n).length>=cnt[n];return `<button type="button" class="chip ${u?'used':''}" data-bank="${esc(w)}" ${st.locked||u?'disabled':''}>${esc(w)}</button>`}).join('')}</div>`}
-    body=bank+`<ol class="exq" ${off?`start="${off+1}"`:''}>${lines.map((s,i)=>{const L=parseLine(s,i+off,ex.type==='tf');
-      return `<li>${L.parts.map(p=>{
+    const cz=ex.type==='cloze';
+    body=bank+`<${cz?'div class="excloze"':'ol class="exq"'} ${off&&!cz?`start="${off+1}"`:''}>${lines.map((s,i)=>{const L=parseLine(s,i+off,ex.type==='tf');
+      return `<${cz?'p':'li'}>${L.parts.map(p=>{
+        if(cz&&p.t==='ch'){const v=A[p.k]||'',r=res(p.k);let cls=r?(r.ok?'ok':'bad'):'';return `<select class="czsel ${cls}" data-cz="${p.k}" ${st.locked?'disabled':''} aria-label="Choose"><option value="">▾</option>${p.opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>${r&&!r.ok&&p.right>=0?`<span class="fix">→ ${esc(p.opts[p.right])}</span>`:''}`}
         if(p.t==='txt')return esc(p.s);
         if(p.t==='gap'){const r=res(p.k),v=A[p.k]||'',w=Math.max(5,(p.a[0]||'').length+3);const cls=r?(r.ok?'ok':'bad'):'';
           return `<input class="gap exg ${cls} ${st.sel===p.k?'sel':''}" data-k="${p.k}" value="${esc(v)}" style="width:${w}ch" autocomplete="off" autocapitalize="off" spellcheck="false" ${st.locked?'disabled':''} ${ex.type==='bank'?'readonly':''} aria-label="Answer">${r&&!r.ok?`<span class="fix">→ ${esc(p.a[0])}</span>`:''}`}
         const v=A[p.k],vert=p.opts.some(o=>o.length>18);return `<span class="chs ${vert?'vert':''}">${p.opts.map((o,oi)=>{let c=v===o?'on':'';if(show&&p.right>=0){if(o===p.opts[p.right])c=v===o?'ok':'should';else if(v===o)c='bad'}return `<button type="button" class="chip ${c}" data-k="${p.k}" data-v="${esc(o)}" ${st.locked?'disabled':''}>${vert?`<b class="lt">${'ABCDEFGH'[oi]}</b> `:''}${esc(o)}</button>`}).join(vert?'':'<span class="sl">/</span>')}</span>`;
-      }).join('')}${L.tf?`<span class="chs tf">${[['True',true],['False',false]].map(([l,b])=>{const v=A[L.tf.k];let c=v===b?'on':'';if(show&&L.tf.right!==null){if(b===L.tf.right)c=v===b?'ok':'should';else if(v===b)c='bad'}return `<button type="button" class="chip ${c}" data-tf="${L.tf.k}" data-b="${b?1:0}" ${st.locked?'disabled':''}>${l}</button>`}).join('')}</span>`:''}</li>`}).join('')}</ol>`;
+      }).join('')}${L.tf?`<span class="chs tf">${[['True',true],['False',false]].map(([l,b])=>{const v=A[L.tf.k];let c=v===b?'on':'';if(show&&L.tf.right!==null){if(b===L.tf.right)c=v===b?'ok':'should';else if(v===b)c='bad'}return `<button type="button" class="chip ${c}" data-tf="${L.tf.k}" data-b="${b?1:0}" ${st.locked?'disabled':''}>${l}</button>`}).join('')}</span>`:''}</${cz?'p':'li'}>`}).join('')}</${cz?'div':'ol'}>`;
   } else if(ex.type==='match'){
     const pairs=lines.map((s,i)=>[pairOf(s),i+off]).filter(x=>x[0]);const rights=seeded(pairs.map(x=>x[0][1]),ex.id+'m'+off);
     const usedR=Object.entries(A).filter(([k])=>k[0]==='m').map(([,v])=>v);
     body=`<div class="exmatch"><div>${pairs.map(([p,li],n)=>{const k='m'+li,v=A[k],r=res(k);return `<div class="ml ${st.sel===k?'sel':''} ${r?(r.ok?'ok':'bad'):''}" data-ml="${k}" role="button" tabindex="0"><b>${n+1}</b> ${esc(p[0])}${v?`<span class="mchosen">→ ${esc(v)}</span>`:''}${r&&!r.ok?`<span class="fix">→ ${esc(p[1])}</span>`:''}</div>`}).join('')}</div>
       <div>${rights.map(t=>`<button type="button" class="mr ${usedR.includes(t)?'used':''}" data-mr="${esc(t)}" ${st.locked?'disabled':''}>${esc(t)}</button>`).join('')}</div></div>
       ${st.locked?'':'<p class="muted" style="font-size:14px;margin:6px 0 0">Click a phrase on the left, then its pair on the right.</p>'}`;
+  } else if(ex.type==='fix'){
+    body=`<ol class="exq exfix" ${off?`start="${off+1}"`:''}>${lines.map((s,i)=>{const li=i+off,k='x'+li,M=fixModel(s),v=A[k],a=fixAns(v),r=res(k);
+      const toks=M.toks.map((t,ti)=>{const on=a[ti]!==undefined;let c=on?'on':'';
+        if(show){const inG=t.g!=null;if(on)c=inG?'okw':'badw';else if(inG)c='miss'}
+        return on&&!show&&!st.locked?`<span class="fxw on"><s>${esc(t.w)}</s><input class="fxin" data-fx="${k}" data-ti="${ti}" value="${esc(a[ti])}" size="${Math.max(4,(a[ti]||'').length+1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Correction"><button type="button" class="fxx" data-fxx="${k}" data-ti="${ti}" aria-label="Not a mistake">✕</button></span>`
+          :`<button type="button" class="fxw ${c}" data-fxw="${k}" data-ti="${ti}" ${st.locked?'disabled':''}>${on?`<s>${esc(t.w)}</s> ${esc(a[ti]||'—')}`:esc(t.w)}</button>`}).join(' ');
+      return `<li class="${r?(r.ok?'ok':'bad'):''}">${toks} <button type="button" class="chip ${v==='ok'?'on':''} fxok" data-fxok="${k}" ${st.locked?'disabled':''}>✔ No mistakes</button>${r&&!r.ok?`<div class="fix">Answer: ${esc(r.key)}</div>`:''}</li>`}).join('')}</ol>
+      ${st.locked?'':'<p class="muted" style="font-size:14px;margin:6px 0 0">Click the wrong word and write the correct one. If a sentence is right, press “✔ No mistakes”.</p>'}`;
   } else if(ex.type==='order'){
     body=lines.map((s,i)=>{const li=i+off,k='o'+li,t=orderTokens(s),sh=seeded(t,ex.id+'o'+li);const picked=(A[k]||'').split(',').filter(z=>z!=='').map(Number);const r=res(k);
       return `<div class="exorder"><div class="oline ${r?(r.ok?'ok':'bad'):''}">${picked.length?picked.map((n,j)=>`<button type="button" class="chip on" data-orm="${k}" data-j="${j}" ${st.locked?'disabled':''}>${esc(sh[n])}</button>`).join(''):'<span class="muted">tap the words in the right order…</span>'}</div>
@@ -2721,6 +2784,11 @@ function exPlayer(el,ex,st){
   });
   el.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{let k=st.sel&&!A[st.sel]?st.sel:null;if(!k){const e=[...el.querySelectorAll('input.exg')].find(i=>!A[i.dataset.k]);k=e&&e.dataset.k}if(!k)return;A[k]=b.dataset.bank;st.sel=null;st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>{A[b.dataset.k]=b.dataset.v;st.checked=false;rer();st.onChange&&st.onChange()});
+  el.querySelectorAll('select[data-cz]').forEach(x=>x.onchange=()=>{if(x.value)A[x.dataset.cz]=x.value;else delete A[x.dataset.cz];x.classList.remove('ok','bad');st.checked=false;st.onChange&&st.onChange()});
+  el.querySelectorAll('[data-fxw]').forEach(b=>b.onclick=()=>{const k=b.dataset.fxw,m=fixAns(A[k]),ti=+b.dataset.ti;if(m[ti]!==undefined)delete m[ti];else m[ti]=b.textContent.trim();A[k]=fixStr(m);if(!A[k])delete A[k];st.checked=false;rer();const f=el.querySelector(`input[data-fx="${k}"][data-ti="${ti}"]`);if(f){f.focus();f.select()}st.onChange&&st.onChange()});
+  el.querySelectorAll('input[data-fx]').forEach(i=>{i.oninput=()=>{const k=i.dataset.fx,m=fixAns(A[k]);m[+i.dataset.ti]=i.value;A[k]=fixStr(m);i.size=Math.max(4,i.value.length+1);st.onChange&&st.onChange()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}}});
+  el.querySelectorAll('[data-fxx]').forEach(b=>b.onclick=()=>{const k=b.dataset.fxx,m=fixAns(A[k]);delete m[+b.dataset.ti];A[k]=fixStr(m);if(!A[k])delete A[k];st.checked=false;rer();st.onChange&&st.onChange()});
+  el.querySelectorAll('[data-fxok]').forEach(b=>b.onclick=()=>{const k=b.dataset.fxok;if(A[k]==='ok')delete A[k];else A[k]='ok';st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{A[b.dataset.tf]=b.dataset.b==='1';st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('[data-ml]').forEach(d=>d.onclick=()=>{if(st.locked)return;if(A[d.dataset.ml]){delete A[d.dataset.ml]}st.sel=d.dataset.ml;st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{let k=st.sel;if(!k){const e=[...el.querySelectorAll('[data-ml]')].find(x=>!A[x.dataset.ml]);k=e&&e.dataset.ml}if(!k)return;Object.keys(A).forEach(z=>{if(z[0]==='m'&&A[z]===b.dataset.mr)delete A[z]});A[k]=b.dataset.mr;st.sel=null;st.checked=false;rer();st.onChange&&st.onChange()});
@@ -2829,6 +2897,11 @@ function keyFromAnswers(ex,A){
     const M=matchModel(ex);const K=M.K.slice();
     lines.forEach((s,li)=>{const v=A['m'+li];if(v){const r=M.R.indexOf(v);if(r>=0){K[li]=r;n++}}});
     ex.mL=M.L;ex.mR=M.R;ex.mK=K;ex.text=M.L.map((l,i)=>l+' = '+(M.R[K[i]>=0?K[i]:i]||'')).join('\n');
+  } else if(ex.type==='fix'){
+    ex.text=lines.map((s,li)=>{const v=A['x'+li];if(v===undefined)return s;const M=fixModel(s),plain=M.toks.map(t=>t.w);n++;if(v==='ok')return plain.join(' ');
+      const a=fixAns(v),out=[];let i=0;const mk=j=>a[j]!==undefined&&norm(a[j])!==norm(plain[j]);
+      while(i<plain.length){if(!mk(i)){out.push(plain[i]);i++;continue}let j=i;const w=[],r=[];while(j<plain.length&&mk(j)){w.push(plain[j]);if(a[j].trim())r.push(a[j].trim());j++}out.push(`[[${w.join(' ')} => ${r.join(' ')}]]`);i=j}
+      return out.join(' ')}).join('\n');
   } else if(ex.type==='order'){
     ex.text=lines.map((s,li)=>{const t=orderTokens(s),sh=seeded(t,ex.id+'o'+li);const pick=(A['o'+li]||'').split(',').filter(z=>z!=='').map(Number);if(pick.length!==t.length)return s;n++;const nt=pick.map(i=>sh[i]);return /\s\/\s/.test(s)?nt.join(' / '):nt.join(' ')}).join('\n');
   }
@@ -3000,7 +3073,7 @@ function exEditView(app){
     if($('#eeB'))ex.box=$('#eeB').value;if($('#eeImg'))ex.img=$('#eeImg').checked?E.regionImg:null};
   const prev=()=>{upd();exPrevSt={A:exPrevSt.A||{}};exPlayer($('#eePrev'),ex,exPrevSt)};
   ['#eeT','#eeI','#eeX','#eeB','#eeML','#eeMR','#eeMK','#eeImg','#eeC'].forEach(s=>{const e=$(s);if(e)e[e.type==='checkbox'||e.tagName==='SELECT'?'onchange':'oninput']=prev});
-  app.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{upd();const was=ex.type;ex.type=b.dataset.et;if(ex.type==='choose'&&!/\{[^}]*\}/.test(ex.text)){const mc=makeChoices(ex.text);if(mc.n){ex.text=mc.text;toast(`Found ${mc.n} sets of options ✔ — now click the right ones in the preview`)}}if(ex.type==='match'&&was!=='match'){ex.mL=null}if(was==='match'&&ex.type!=='match'){ex.text=(ex.mL||[]).join('\n')||ex.text}exPrevSt={};draw()});
+  app.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{upd();const was=ex.type;ex.type=b.dataset.et;if(ex.type==='choose'&&!/\{[^}]*\}/.test(ex.text)){const mc=makeChoices(ex.text);if(mc.n){ex.text=mc.text;toast(`Found ${mc.n} sets of options ✔ — now click the right ones in the preview`)}}if(ex.type==='cloze'&&!/\{[^}]*\}/.test(ex.text)){const cz=clozeFromText(ex.text);if(cz.n){ex.text=cz.text;toast(`Put the options into ${cz.n} gaps ✔ — now choose the right ones in the preview`)}else if(cz.found)toast(`Found options for ${cz.found} gaps, but no gaps in the text — write (1), (2)… where they go`)}if(ex.type==='match'&&was!=='match'){ex.mL=null}if(was==='match'&&ex.type!=='match'){ex.text=(ex.mL||[]).join('\n')||ex.text}exPrevSt={};draw()});
   if($('#eeMk'))$('#eeMk').onmousedown=e=>e.preventDefault();
   /* remember the selection in the text box (on tablets it is lost when you tap a button) */
   let eeSel=[0,0];const keepSel=()=>{const t=$('#eeX');if(t&&document.activeElement===t&&t.selectionEnd>t.selectionStart)eeSel=[t.selectionStart,t.selectionEnd]};
