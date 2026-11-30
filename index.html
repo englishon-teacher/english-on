@@ -743,6 +743,17 @@ html.presenting{overflow:hidden}
 .fxx{border:none;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px}
 .fxok{font-size:13px;margin-left:6px}
 #pvBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;background:#24427e;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.2)}#pvBar[hidden]{display:none}#pvBar .btn{background:#fff;color:#24427e;border:none;white-space:nowrap}#pvBar span{white-space:nowrap}@media(max-width:700px){#pvBar span{white-space:normal}}
+
+select.bkpick{position:absolute;appearance:auto;-webkit-appearance:menulist;background:rgba(255,255,255,.92);border:2px solid var(--show,#3567c9);border-radius:6px;padding:0 2px;font-family:inherit;color:#1a1a1a;cursor:pointer;z-index:3;box-sizing:border-box}
+select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{border-color:var(--bad);background:#fdeaea}
+.switch{display:none!important}
+
+.xtag{display:inline-block;font-size:11px;font-weight:700;color:var(--show,#3567c9);background:rgba(53,103,201,.1);border-radius:999px;padding:1px 8px;margin-right:4px;white-space:nowrap}
+.xrow{margin-left:26px;border-left:2px solid rgba(53,103,201,.25);padding-left:8px}
+.xrow .hwitem{font-size:14px}
+.lp.xlp{margin-left:28px;padding-top:6px;padding-bottom:6px;font-size:14px;border-left:2px solid rgba(53,103,201,.25)}
+.xorph{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
+.xmenu{display:inline-block;margin:0 0 8px}.xmenu summary{cursor:pointer;font-weight:600;color:var(--show,#3567c9)}.xmenu>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 0 0 14px}
 </style>
 </head>
 <body>
@@ -935,16 +946,22 @@ function initDB(){
   try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!DB||DB.v!==4||!DB.students) DB=freshDB();
   {const F=freshDB();['myWords','links','best'].forEach(k=>{if(DB[k]===undefined)DB[k]=F[k]})}
+  if(!DB.payCleared){(DB.roster||[]).forEach(r=>{delete r.pay});DB.payCleared=1} /* test payments from the screenshot: cleared once */
   /* the student list lives in DB.roster (you can add, rename and archive students); first run: from the payment sheet */
-  if(!DB.roster)DB.roster=STUDENTS.map(s=>({id:s.id,name:s.name,pay:s.pay,lang:RU_STUDENTS.includes(s.id)?'ru':'ua'}));
-  else DB.roster.forEach(r=>{const c=STUDENTS.find(s=>s.id===r.id);if(c&&c.pay)r.pay=c.pay});
+  if(!DB.roster)DB.roster=STUDENTS.map(s=>({id:s.id,name:s.name,pay:null,lang:RU_STUDENTS.includes(s.id)?'ru':'ua'}));
+
   STUDENTS.length=0;DB.roster.filter(r=>!r.archived).forEach(r=>STUDENTS.push({id:r.id,name:r.name,pay:r.pay||null}));
   STUDENTS.forEach(s=>{const e=emptyStudent(),st=DB.students[s.id];if(!st){DB.students[s.id]=e;return}Object.keys(e).forEach(k=>{if(st[k]===undefined)st[k]=e[k]})});
   if(!STUDENTS.some(s=>s.id===DB.cur))DB.cur=(STUDENTS[0]||{}).id;
   S=DB.students[DB.cur]||DB.students[(STUDENTS[0]||{}).id];
   /* migrate words scheduled by dates (older versions) */
   Object.values(DB.students).forEach(st=>(st.words||[]).forEach(w=>{if(w.due>1e6)w.due=0}));
+  syncCourses();
 }
+/* programmes Olia adds herself live in DB.myCourses and are shown together with the built-in ones */
+let LIB_BASE=null;
+function syncCourses(){if(!LIB_BASE)LIB_BASE=LIB.courses.slice();const mine=(DB.myCourses||[]).map(c=>({...c,lessons:c.lessons||[],own:true}));
+  const other=LIB_BASE.filter(c=>c.id==='other');LIB.courses=[...LIB_BASE.filter(c=>c.id!=='other'),...mine,...other]}
 function save0(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function save(){save0();if(typeof EO!=='undefined'&&EO.role)eoQueue()}
 function selectStudent(id){DB.cur=id;S=DB.students[id];save()}
@@ -1063,7 +1080,7 @@ $('#zoomTop').href=ZOOM;
 
 function draw(){
   if(EO.role==='student'&&cur==='teacher')cur='home';
-  {let pb=$('#pvBar');const on=EO.role==='teacher'&&cur!=='teacher';if(on&&!pb){pb=document.createElement('div');pb.id='pvBar';document.body.appendChild(pb)}
+  {let pb=$('#pvBar');const on=EO.role!=='student'&&cur!=='teacher';if(on&&!pb){pb=document.createElement('div');pb.id='pvBar';document.body.appendChild(pb)}
    if(pb){pb.hidden=!on;if(on){pb.innerHTML=`<span>👁 Preview of <b>${esc(me().name)}</b>’s page — the student doesn’t see this bar or the switch</span><button class="btn sm" id="pvBack">← Back to my room</button>`;$('#pvBack').onclick=()=>{cur='teacher';draw()}}}}
   clearInterval(gameTimer);setTimeout(()=>{try{todoBadge()}catch(e){}},0);
   const teacher=cur==='teacher';
@@ -1110,9 +1127,9 @@ function vHome(app){
     <div class="stile flat"><div class="sico">🏆</div><b>My progress</b><div class="st1">⭐ ${S.stars||0} · 🔥 ${weekStreak()} week${weekStreak()===1?'':'s'} · ${learned} learned</div>
       <div class="bar" style="margin-top:8px"><i style="width:${c.strong/tot*100}%;background:var(--ok)"></i><i style="width:${c.learning/tot*100}%;background:var(--gold)"></i></div></div>
   </div>
-  ${bal.ua||S.report?`<details class="card parents" lang="uk"><summary><b>👪 Для батьків</b>${bal.ua?` <span class="muted">· 💳 ${esc(bal.ua)}</span>`:''}</summary>
-    ${bal.ua?`<div class="muted" style="font-size:14px;margin-top:8px">Дати уроків: ${lessonDates().map(t=>fmtD(t,'uk-UA')).join(', ')||'з\'являться тут'}</div><div class="muted" style="font-size:12px;margin-top:4px">Оновлено з таблиці: ${PAY_SNAPSHOT}</div>`:''}
-    ${S.report?`<details style="margin-top:10px"><summary><b>📄 ${esc(S.report.title)}</b></summary><div class="report">${S.report.html}</div></details>`:''}</details>`:''}`;
+  ${bal.ua?`<details class="card parents" lang="uk"><summary><b>💳 Оплата</b> <span class="muted">· ${esc(bal.ua)}</span></summary>
+    <div class="muted" style="font-size:14px;margin-top:8px">Дати уроків: ${lessonDates().map(t=>fmtD(t,'uk-UA')).join(', ')||'з\'являться тут'}</div>${PAY_SNAPSHOT?`<div class="muted" style="font-size:12px;margin-top:4px">Оновлено: ${PAY_SNAPSHOT}</div>`:''}</details>`:''}
+  ${S.report?`<details class="card"><summary><b>📄 ${esc(S.report.title)}</b></summary><div class="report">${S.report.html}</div></details>`:''}`;
   app.querySelectorAll('[data-g]').forEach(b=>{b.onclick=()=>go(b.dataset.g);b.onkeydown=e=>{if(e.key==='Enter')go(b.dataset.g)}});
   app.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>{go('words');wSec='learn';draw()});
   if($('#toMx'))$('#toMx').onclick=()=>{go('words');wSec='mx';draw()};
@@ -1385,7 +1402,7 @@ function drawStudy(app){
   const ti=$('.typein');
   if(ti){
     const target=clean(w.term);
-    const doCheck=()=>{if(sess.answered){sess.i++;nextCard();return}const ok=norm(ti.value)===norm(target)||(m==='type'&&(w.alt||[]).some(a=>norm(a)===norm(ti.value)));ti.classList.add(ok?'ok':'bad');ti.disabled=true;mark(ok);fb(ok,target)};
+    const doCheck=()=>{if(sess.answered){sess.i++;nextCard();return}const ok=norm(ti.value)===norm(target);ti.classList.add(ok?'ok':'bad');ti.disabled=true;mark(ok);fb(ok,target)};
     $('#ok').onclick=doCheck;ti.onkeydown=e=>{if(e.key==='Enter')doCheck()};
     $('#hint').onclick=()=>{$('#hn').textContent=target.split(' ').map(x=>x[0]+'…').join(' ')};
   }
@@ -1653,6 +1670,7 @@ function vHomework(app){
   if($('#attPractice'))$('#attPractice').onclick=()=>{const k=attOpen.slice(2);selGroups=[k];cur='words';try{history.replaceState(null,'','#words')}catch(e){};studyMode='mixed';startSession(shuffle(S.words.filter(w=>dateKey(w.added)===k)).slice(0,6))};
   if(locked)return;
   app.querySelectorAll('input.gap').forEach(i=>i.oninput=()=>{hw.answers[i.dataset.k]=i.value;save()});
+  app.querySelectorAll('select.bkpick[data-k]').forEach(i=>i.onchange=()=>{hw.answers[i.dataset.k]=i.value;save()});
   app.querySelectorAll('.pgopt').forEach(b=>b.onclick=()=>{hw.answers[b.dataset.k]=b.dataset.v;save();app.querySelectorAll(`.pgopt[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))});
   if($('#wr'))$('#wr').oninput=e=>{hw.writing=e.target.value;save()};
   if($('#hwimg'))$('#hwimg').onclick=()=>$('#hwimg').classList.toggle('zoom');
@@ -1689,6 +1707,7 @@ function pageHw(hw,locked){
   const pos=r=>`left:${r.x*100}%;top:${r.y*100}%;width:${r.w*100}%;min-width:${r.w*100}%;height:${r.h*100}%;${fs(r.h)}`;
   return `<div class="hw-part">${c.instr?`<p style="white-space:pre-wrap;margin-top:0">${esc(c.instr)}</p>`:''}${locked?'':'<p class="muted" style="font-size:14px;margin-top:0">Type your answers into the boxes on the page or tap the right option.</p>'}
    <div class="pgwrap"><img src="${P.img}" alt="Coursebook page">${P.fields.map((f,i)=>{const k='c'+i,a=c.key[i],v=A[k]||'';
+     if(f.type==='gap'&&f.choices){const st=locked?(okK(k,v,a)?'ok':'bad'):'';return `<select class="gap bkgap bkpick ${st}" data-k="${k}" style="${pos(f)}" aria-label="Answer ${i+1}" ${locked?'disabled':''}><option value="">▾</option>${f.choices.map((o,j)=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(pickLabel(o,j))}</option>`).join('')}</select>${st==='bad'?`<span class="bkfix" style="left:${f.x*100}%;top:${(f.y+f.h)*100}%">${esc(a.split('|')[0])}</span>`:''}`}
      if(f.type==='gap'){const st=locked?(okK(k,v,a)?'ok':'bad'):'';return `<input class="gap bkgap ${st}" data-k="${k}" value="${esc(v)}" style="${pos(f)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i+1}" ${locked?'disabled':''}>${st==='bad'?`<span class="bkfix" style="left:${f.x*100}%;top:${(f.y+f.h)*100}%;${fs(f.h*.8)}">${esc(a.split('|')[0])}</span>`:''}`}
      return f.opts.map((o,j)=>{const lab=f.labels[j],on=v&&norm(v)===norm(lab);let st=on?'on':'';if(locked){if(on)st=okK(k,v,a)?'ok':'bad';else if(norm(lab)===norm(a.split('|')[0])&&!okK(k,v,a))st='should'}
        return `<button class="bkopt pgopt ${st}" data-k="${k}" data-v="${esc(lab)}" style="${pos(o)}" aria-label="${esc(lab)}" ${locked?'disabled':''}></button>`}).join('')}).join('')}</div></div>`;
@@ -1934,13 +1953,14 @@ function vStudents(app){
   let prog='';
   if(C){
     const L=courseLessons(C),view=S.progView||(L.length||!booksOf(C.id).length?'lessons':'book'),rowOf=(l,tag)=>{const s2=S.log[l.id]?'done':l.ready?'ready':'todo';return `<div class="lp ${s2}"><span class="dot"></span><div style="flex:1">${tag?`<span class="lp-tag">${tag}</span>`:''}${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}<b>${esc(l.title)}</b><small>${s2==='done'?'taught '+fmtD(S.log[l.id].at,'en-GB'):s2==='ready'?'ready':'not prepared yet — send the coursebook pages to Claude'}</small></div>${l.ready?`<button class="btn sm ${s2==='done'&&tag!=='Next'?'ghost':''}" data-lesson="${l.id}">▶ ${s2==='done'?'Open again':'Start lesson'}</button>`:''}</div>`};
+    const xRow=x=>`<div class="lp xlp ${S.log['up:'+x.id]?'done':'ready'}"><span class="xtag">➕ Extra</span><div style="flex:1"><b>${esc(x.title)}</b>${S.log['up:'+x.id]?`<small>used ${fmtD(S.log['up:'+x.id].at,'en-GB')}</small>`:''}</div><button class="btn ghost sm" data-lesson="up:${x.id}">▶ Open</button></div>`,xRows=lid=>extrasOf(C,lid).map(xRow).join('');
     let ci=-1;L.forEach((l,i)=>{if(S.log[l.id]&&(ci<0||S.log[l.id].at>S.log[L[ci].id].at))ci=i});
     const trio=ci<0?[[L[0],'Next']]:[[L[ci-1],'Previous'],[L[ci],'Current'],[L[ci+1],'Next']];
     const nb=booksOf(C.id).length,nx=exsOf(C.id).length;
     const seg=`<div class="seg progseg"><button class="${view==='lessons'?'on':''}" data-pv="lessons">🌐 Lessons · ${L.length}</button><button class="${view==='book'?'on':''}" data-pv="book">📖 Book${nb?' · '+nb:''}${nx?' · 🧩 '+nx:''}</button></div>`;
     if(view==='lessons'){
-    prog=seg+(L.length?`<div class="lesson-path">${trio.filter(x=>x[0]).map(([l,t])=>rowOf(l,t)).join('')}</div>
-      ${L.length>trio.filter(x=>x[0]).length?`<details class="dgroup" style="margin-top:8px"><summary><b>All lessons · ${L.length}</b></summary><div class="lesson-path" style="padding:0 10px 10px">${L.map(l=>rowOf(l,'')).join('')}</div></details>`:''}`:'<p class="muted">No lessons in this programme yet. Upload them in Materials → this programme → 🌐 Uploaded lessons.</p>');
+    prog=seg+(L.length?`<div class="lesson-path">${trio.filter(x=>x[0]).map(([l,t])=>rowOf(l,t)+(t==='Current'?xRows(l.id):'')).join('')}</div>
+      ${L.length>trio.filter(x=>x[0]).length||upOf(C.id).some(x=>x.extra)?`<details class="dgroup" style="margin-top:8px"><summary><b>All lessons · ${L.length}</b></summary><div class="lesson-path" style="padding:0 10px 10px">${L.map(l=>rowOf(l,'')+xRows(l.id)).join('')}${orphanExtras(C).map(xRow).join('')}</div></details>`:''}`:'<p class="muted">No lessons in this programme yet. Upload them in Materials → this programme → 🌐 Uploaded lessons.</p>');
     prog+=`
       ${(C.links||[]).length?`<h4 style="margin:14px 0 6px;font-family:var(--head);font-weight:600">Programme materials</h4><div class="row">${C.links.map(l=>`<a class="chipbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Open in a new tab. Students can't see these until they are moved onto the platform as lessons.</p>`:''}`;
     } else prog=seg+(nb||nx?bookBlock(C.id,true)+exBlock(C.id,true):'<p class="muted">No books for this programme yet. Upload a PDF or screenshots in Materials → this programme → 📖 Books.</p>');
@@ -2104,6 +2124,9 @@ function lessonMode(app){
   const hwDone=S.hw.id===L.hw&&S.hw.status!=='none';
   const colors=[['#e0312b','Red'],['#2d6fe0','Blue'],['#1f9a55','Green'],['#f5c400','Highlighter']];
   app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">← Close lesson</button><h2 style="margin:0 auto 0 12px">${esc(L.title)} · ${esc(st.name)}</h2><span class="pill">results are saved for the student</span></div>
+   ${(()=>{const C=course(),ex=C?extrasOf(C,tLesson):[],par=extraParent(upById(String(tLesson).replace(/^up:/,'')));
+      return ex.length?`<details class="xmenu"><summary>➕ Extras · ${ex.length}</summary><div>${ex.map(x=>`<button class="linkbtn" data-xopen="up:${x.id}">▶ ${esc(x.title)}</button>`).join('')}</div></details>`
+        :par?`<button class="btn ghost sm" data-xopen="${par.id}" style="margin-bottom:8px">↩ Back to ${esc((par.code&&!par.title.startsWith(par.code)?par.code+' · ':'')+par.title)}</button>`:''})()}
    <div class="drawbar"><button class="btn sm ${drawOn?'on':'ghost'}" id="dr">✏️ ${drawOn?'Drawing (turn off)':'Draw'}</button>
      ${colors.map(([c,n])=>`<button class="sw ${drawColor===c?'on':''}" data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
      <button class="btn ghost sm" id="dundo">↶ Undo</button><button class="btn ghost sm" id="dclr">🧽 Clear all</button><button class="btn ghost sm" id="lfFull">⛶ Full screen</button><button class="btn sm" data-addword>➕ Word</button><button class="btn sm ${lmHw?'on':'acc'}" id="lmHwB">📤 Homework</button>
@@ -2130,6 +2153,7 @@ function lessonMode(app){
   fr.addEventListener('load',()=>post({type:'role',teacher:true}));
   const sendDraw=()=>post({type:'draw',on:drawOn,color:drawColor,width:drawColor==='#f5c400'?18:3,alpha:drawColor==='#f5c400'?.35:1});
   $('#bk').onclick=()=>{tLesson=null;lmHw=null;drawOn=false;draw()};
+  app.querySelectorAll('[data-xopen]').forEach(b=>b.onclick=()=>{lmHw=null;drawOn=false;openLessonFor(b.dataset.xopen)});
   $('#dr').onclick=()=>{drawOn=!drawOn;sendDraw();$('#dr').className='btn sm '+(drawOn?'on':'ghost');$('#dr').textContent='✏️ '+(drawOn?'Drawing (turn off)':'Draw')};
   app.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{drawColor=b.dataset.col;drawOn=true;app.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));$('#dr').className='btn sm on';$('#dr').textContent='✏️ Drawing (turn off)';sendDraw()});
   $('#dclr').onclick=()=>post({type:'draw-clear'});
@@ -2153,13 +2177,13 @@ function lessonMode(app){
 }
 
 /* =================== TEACHER: MATERIALS =================== */
-let matCourse=null,matAdd=null,slOpen=false,sSec=null;
+let matCourse=null,matAdd=null,slOpen=false,sSec=null,ncOpen=false;
 let mCourse=null;
 /* programmes grouped by series, each series in its own colour */
 function courseGroups(){
   const series=[['Focus',/^focus/i,'#2d6fe0'],['Speakout',/^speakout/i,'#d6336c'],['Go Getter',/^go getter/i,'#1f9a55'],['Solutions',/^solutions/i,'#f08c00'],['Cambridge',/cambridge/i,'#7048e8']];
   const cs=LIB.courses.filter(c=>!c.hidden),out=[],used=new Set();
-  series.forEach(([name,re,color])=>{const items=cs.filter(c=>re.test(c.title));if(items.length){items.forEach(c=>used.add(c.id));out.push({name,color,items})}});
+  series.forEach(([name,re,color])=>{const items=cs.filter(c=>re.test(c.title)).sort((a,b)=>a.title.localeCompare(b.title,'en',{numeric:true}));if(items.length){items.forEach(c=>used.add(c.id));out.push({name,color,items})}});
   const own=cs.filter(c=>!used.has(c.id));if(own.length)out.push({name:'Own programmes',color:'#868e96',items:own});
   return out;
 }
@@ -2167,7 +2191,7 @@ function courseDetail(c){
   if(!c){mCourse=null;return''}
   const st=STUDENTS.filter(x=>DB.students[x.id].course===c.id);
   const its=(DB.hwBank||[]).filter(x=>x.course===c.id);
-  return `<div class="row" style="margin:0 0 12px"><h2 style="margin:0 auto 0 0">📘 ${esc(c.title)}</h2>${c.note?`<span class="muted">${esc(c.note)}</span>`:''}</div>
+  return `<div class="row" style="margin:0 0 12px"><h2 style="margin:0 auto 0 0">📘 ${esc(c.title)}</h2>${c.note?`<span class="muted">${esc(c.note)}</span>`:''}${c.own?`<button class="btn ghost sm" id="ncRen">✏️ Rename</button><button class="btn ghost sm" id="ncDel">🗑 Delete</button>`:''}</div>
    <div class="cdetail">
     <div class="card"><h3>👥 Students</h3><div class="row">${st.map(x=>`<span class="pill">${esc(x.name)}</span>`).join('')||'<span class="muted">no students yet</span>'}</div>
      <select class="gap" data-link="${c.id}" style="font-size:14px;margin-top:10px"><option value="">+ connect a student…</option>${STUDENTS.filter(x=>DB.students[x.id].course!==c.id).map(x=>`<option value="${x.id}">${esc(x.name)}${DB.students[x.id].course?' (now: '+esc((LIB.courses.find(k=>k.id===DB.students[x.id].course)||{}).title||'')+')':''}</option>`).join('')}</select></div>
@@ -2188,7 +2212,8 @@ function vMaterials(app){
   if(tLesson) return lessonMode(app);
   const links=[...LIB.sites,...DB.links];
   app.innerHTML=`<div class="row" style="margin-bottom:14px">${mCourse?`<button class="back" id="mBack" style="margin:0">← All programmes</button>`:`<h2 style="margin:0 auto 0 0">📚 Materials</h2><button class="btn ghost sm" data-jump="#gCard">📐 Grammar</button><button class="btn ghost sm" data-jump=".libcard">🎁 Lesson library</button>`}</div>
-   ${mCourse?courseDetail(LIB.courses.find(c=>c.id===mCourse)):`<div class="card"><h3>Coursebooks & programmes</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Open a programme to see its lessons, books, exercises and homework.</p>
+   ${mCourse?courseDetail(LIB.courses.find(c=>c.id===mCourse)):`<div class="card"><div class="row"><h3 style="margin:0 auto 0 0">Coursebooks & programmes</h3><button class="btn ghost sm" id="ncOpen">➕ New programme</button></div><p class="muted" style="margin:2px 0 10px;font-size:14px">Open a programme to see its lessons, books, exercises and homework.</p>
+    ${ncOpen?`<div class="sub" style="margin-bottom:12px"><div class="row" style="align-items:flex-end"><div class="field" style="flex:2;margin:0;min-width:200px"><label for="ncT">Name</label><input id="ncT" placeholder="Focus 1 · Speakout A2 · Exam prep B2"></div><div class="field" style="flex:1;margin:0;min-width:140px"><label for="ncN">Publisher / note (optional)</label><input id="ncN" placeholder="Pearson"></div><button class="btn sm" id="ncAdd">Add</button><button class="btn ghost sm" id="ncX">Cancel</button></div><p class="muted" style="font-size:13px;margin:6px 0 0">A name that starts with Focus, Speakout, Go Getter or Solutions joins that colour group by itself.</p></div>`:''}
     ${courseGroups().map(G=>`<div class="cgroup" style="--gc:${G.color}"><h4 class="cgh">${esc(G.name)}</h4><div class="ctiles">${G.items.map(c=>{const nl=courseLessons(c).filter(l=>l.ready).length,nb=booksOf(c.id).length,nx=exsOf(c.id).length,nh=(DB.hwBank||[]).filter(x=>x.course===c.id).length;const st=STUDENTS.filter(x=>DB.students[x.id].course===c.id).map(x=>x.name);
       return `<button class="ctile" data-mcourse="${c.id}"><b>${esc(c.title)}</b>${c.note?`<span class="muted ctnote">${esc(c.note)}</span>`:''}<span class="ctstats">${nl?`<span>🌐 ${nl}</span>`:''}${nb?`<span>📖 ${nb}</span>`:''}${nx?`<span>🧩 ${nx}</span>`:''}${nh?`<span>📝 ${nh}</span>`:''}${!nl&&!nb&&!nx&&!nh?'<span class="muted">empty</span>':''}</span></button>`}).join('')}</div></div>`).join('')}</div>`}
    ${matAdd?`<div class="card" id="matAddCard"><div class="row"><h3 style="margin-right:auto">➕ New homework · ${esc(courseTitle(matAdd))}</h3><button class="btn ghost sm" id="matCancel">Cancel</button></div><p class="muted" style="font-size:14px;margin:4px 0 0">It will be saved in this programme's Homework. Assign it to any student from their card → “Assign from programme Homework”.</p>${newHwForm('m',false,matAdd)}</div>`:''}
@@ -2204,6 +2229,14 @@ ${mCourse?'':LIB.courses.find(c=>c.id==='other').lessons.length?`<div class="car
     <label class="chk"><input type="checkbox" id="clMine"> 📝 My notes (personal word list)</label>
     <button class="btn acc" id="clGo" style="margin-top:8px">Clear</button></div>`}`;
   app.querySelectorAll('[data-mcourse]').forEach(b=>b.onclick=()=>{mCourse=b.dataset.mcourse;draw();window.scrollTo(0,0)});
+  if($('#ncOpen'))$('#ncOpen').onclick=()=>{ncOpen=!ncOpen;draw();setTimeout(()=>{const t=$('#ncT');if(t)t.focus()},0)};
+  if($('#ncX'))$('#ncX').onclick=()=>{ncOpen=false;draw()};
+  if($('#ncAdd')){const add=()=>{const t=$('#ncT').value.trim();if(!t){toast('Write the name');return}if(LIB.courses.some(c=>norm(c.title)===norm(t))){toast('There is already a programme with this name');return}
+      const id='my'+Date.now().toString(36);(DB.myCourses=DB.myCourses||[]).push({id,title:t,note:$('#ncN').value.trim(),lessons:[]});syncCourses();save();ncOpen=false;toast('Programme added ✔');mCourse=id;draw();window.scrollTo(0,0)};
+    $('#ncAdd').onclick=add;$('#ncT').onkeydown=e=>{if(e.key==='Enter')add()}}
+  if($('#ncRen'))$('#ncRen').onclick=()=>{const c=(DB.myCourses||[]).find(x=>x.id===mCourse);if(!c)return;const t=prompt('New name for the programme:',c.title);if(!t||!t.trim())return;c.title=t.trim();syncCourses();save();draw()};
+  if($('#ncDel'))$('#ncDel').onclick=()=>{const b=$('#ncDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure? Its books, lessons and homework bank stay in Materials but lose their programme';return}
+    const id=mCourse;DB.myCourses=(DB.myCourses||[]).filter(x=>x.id!==id);Object.values(DB.students).forEach(st=>{if(st.course===id)st.course=null});syncCourses();save();mCourse=null;toast('Programme deleted');draw()};
   if($('#mBack'))$('#mBack').onclick=()=>{mCourse=null;matAdd=null;draw();window.scrollTo(0,0)};
   if($('#clGo'))$('#clGo').onclick=()=>{
     const hw=$('#clHw').checked,wd=$('#clWords').checked,lg=$('#clLog').checked,mn=$('#clMine').checked;
@@ -2278,7 +2311,7 @@ async function addPagesToBook(id,files){
   await FILES.put(id,v);b.pages=v.imgs.length;b.drive=false;save();toast('Pages added ✔');if(EO.role==='teacher')bookToDrive(b);
 }
 function openBook(id){const b=(DB.books||[]).find(x=>x.id===id);if(!b)return;S.bookPos=S.bookPos||{};bkHist=[];tBook={id,page:Math.min(S.bookPos[id]||1,b.pages)};bkDoc=null;bkImgs=null;bkStrokes={};bkClip=false;bkCut=null;drawOn=false;bkResetPage();bkEdit=false;bkAns={};ocrStatus('');draw();window.scrollTo(0,0)}
-function bkResetPage(){bkWords=null;bkRules=null;bkChecked=false;bkFsel=null;bkMulti=[];bkUndo=[];bkFind=false;bkGroup=null;bkHwOpen=false;bkKeyOpen=false}
+function bkResetPage(){bkOptOpen=false;bkOptRead=false;bkWords=null;bkRules=null;bkChecked=false;bkFsel=null;bkMulti=[];bkUndo=[];bkFind=false;bkGroup=null;bkHwOpen=false;bkKeyOpen=false}
 function closeBook(){bkLM=null;bkHist=[];stopAudio();bkEdit=false;bkConv=false;bkPlace=null;bkAns={};tBook=null;bkDoc=null;bkImgs=null;bkStrokes={};bkClip=false;bkCut=null;drawOn=false;const sb=$('#selBtn');if(sb)sb.hidden=true}
 
 function bookView(app){
@@ -2406,6 +2439,7 @@ function bindBookPointer(){
   pg.addEventListener('pointermove',e=>{if(!st)return;const p=rel(e);if(st.k==='d'){st.s.p.push(p);redrawStrokes()}else{st.b=p;upSel(st)}});
   window.onresize=()=>{if(tBook&&$('#bkPage'))renderPage()};
   const end=()=>{if(!st)return;const s=st;st=null;if(s.k==='e'){$('#bkSel').hidden=true;const x=Math.min(s.a[0],s.b[0]),y=Math.min(s.a[1],s.b[1]),w=Math.abs(s.a[0]-s.b[0]),h=Math.abs(s.a[1]-s.b[1]),small=w<.012&&h<.008;
+      if(bkOptRead){if(small){toast('Drag a rectangle around the options');return}bkOptRead=false;toast('Reading the options…');ocrRegion({x,y,w,h}).then(ls=>{bkOptText=ls.map(l=>l.s).join('\n');bkOptOpen=true;renderEd();const n=optLinesParse(bkOptText).length;toast(n?`Read ${n} sets of options — check them, then press “Put the options into the gaps”`:'Could not read clear options — fix the text, one gap per line')}).catch(()=>{toast('Could not read this part');renderEd()});return}
       if(bkFind){if(small){toast('Drag a rectangle around the exercise');return}findGapsIn({x,y,w,h});return}
       if(bkTool==='select'){selectIn(small?{x:s.a[0]-.002,y:s.a[1]-.002,w:.004,h:.004}:{x,y,w,h});return}
       if(small)addField(null,true,s.a);else addField({x,y,w,h},false);return}
@@ -2506,7 +2540,7 @@ function ocrLayer(){
 }
 
 /* ---- interactive exercise layer over a book page ---- */
-let bkMulti=[],bkUndo=[],bkFind=false;
+let bkMulti=[],bkUndo=[],bkFind=false,bkOptOpen=false,bkOptRead=false,bkOptText='';
 const pushUndo=()=>{bkUndo.push(JSON.stringify(fieldsOf()));if(bkUndo.length>30)bkUndo.shift()};
 const isSel=id=>bkFsel===id||bkMulti.includes(id);
 let bkEdit=false,bkTool='gap',bkExLabel='Ex 1',bkGroup=null,bkFsel=null,bkAns={},bkChecked=false,bkKeyOpen=false,bkHwOpen=false;
@@ -2559,16 +2593,18 @@ function renderEx(){
   const pos=r=>`left:${r.x*100}%;top:${r.y*100}%;width:${r.w*100}%;min-width:${r.w*100}%;height:${r.h*100}%;font-size:${Math.max(10,Math.min(30,r.h*H*.62))}px`;
   if(bkEdit){
     box.innerHTML=fs.map((f,i)=>f.type==='gap'
-      ?`<div class="bkf gapf ${isSel(f.id)?'sel':''} ${f.ans?'':'nokey'}" data-f="${f.id}" style="${pos(f)}"><i>${i+1}</i>${esc((f.ans||'').split('|')[0])}</div>`
+      ?`<div class="bkf gapf ${isSel(f.id)?'sel':''} ${f.ans?'':'nokey'}" data-f="${f.id}" style="${pos(f)}"><i>${i+1}</i>${f.choices&&f.choices.length?'▾ ':''}${esc((f.ans||'').split('|')[0])}</div>`
       :f.opts.map((o,j)=>`<div class="bkf optf ${isSel(f.id)?'sel':''} ${f.right===j?'right':''} ${f.right<0?'nokey':''}" data-f="${f.id}" data-o="${j}" style="${pos(o)}">${j===0?`<i>${i+1}</i>`:''}</div>`).join('')).join('');
     return;
   }
   box.innerHTML=fs.map(f=>{
+    if(f.type==='gap'&&f.choices&&f.choices.length){const v=bkAns[f.id]||'';const st=bkChecked&&f.ans?(isRight(v,f.ans)?'ok':'bad'):'';
+      return `<select class="bkgap bkpick ${st}" data-f="${f.id}" style="${pos(f)}" aria-label="Choose an answer"><option value="">▾</option>${f.choices.map((o,j)=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(pickLabel(o,j))}</option>`).join('')}</select>${st==='bad'?`<span class="bkfix" style="left:${f.x*100}%;top:${(f.y+f.h)*100}%">${esc(f.ans.split('|')[0])}</span>`:''}`}
     if(f.type==='gap'){const v=bkAns[f.id]||'';const st=bkChecked&&f.ans?(isRight(v,f.ans)?'ok':'bad'):'';
       return `<input class="bkgap ${st}" data-f="${f.id}" value="${esc(v)}" style="${pos(f)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer" ${st==='bad'?`title="${esc(f.ans.split('|')[0])}"`:''}>${st==='bad'?`<span class="bkfix" style="left:${f.x*100}%;top:${(f.y+f.h)*100}%">${esc(f.ans.split('|')[0])}</span>`:''}`}
     return f.opts.map((o,j)=>{const on=bkAns[f.id]===j;let st=on?'on':'';if(bkChecked&&f.right>=0){if(on)st=j===f.right?'ok':'bad';else if(j===f.right&&bkAns[f.id]!==undefined&&bkAns[f.id]!==f.right)st='should'}
       return `<button class="bkopt ${st}" data-f="${f.id}" data-o="${j}" style="${pos(o)}" aria-label="Option ${j+1}"></button>`}).join('')}).join('');
-  box.querySelectorAll('.bkgap').forEach(i=>i.oninput=()=>{bkAns[i.dataset.f]=i.value;if(bkChecked){i.classList.remove('ok','bad')}});
+  box.querySelectorAll('.bkgap').forEach(i=>i.oninput=i.onchange=()=>{bkAns[i.dataset.f]=i.value;if(bkChecked){i.classList.remove('ok','bad')}});
   box.querySelectorAll('.bkopt').forEach(b=>b.onclick=()=>{bkAns[b.dataset.f]=+b.dataset.o;if(bkChecked)bkChecked=false;renderEx()});
 }
 function bkPlayBar(){
@@ -2606,7 +2642,7 @@ function renderHwBox(){
   const build=async()=>{
     if(!keyed.length){toast('Add answers first (🧩 Edit → 🔑 Key)');return null}
     const c=await pageCanvas(1400);const img=c.toDataURL('image/jpeg',.8);
-    const fields=keyed.map(f=>f.type==='gap'?{type:'gap',x:f.x,y:f.y,w:f.w,h:f.h}:{type:'choice',labels:optLabels(f),opts:f.opts.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h}))});
+    const fields=keyed.map(f=>f.type==='gap'?{type:'gap',x:f.x,y:f.y,w:f.w,h:f.h,choices:f.choices&&f.choices.length?f.choices:undefined}:{type:'choice',labels:optLabels(f),opts:f.opts.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h}))});
     const key=keyed.map(f=>f.type==='gap'?f.ans:optLabels(f)[f.right]);
     const title=$('#phT').value.trim()||b.title+' · p. '+tBook.page;
     return{id:'hb'+Date.now().toString(36),course:b.course,title,type:'custom',custom:{title,instr:$('#phI').value.trim(),img:null,key,qs:keyed.map(f=>f.q||''),free:false,page:{img,ratio:c.height/c.width,fields}}};
@@ -2619,21 +2655,32 @@ function renderEd(){
   const fs=fieldsOf(),f=fs.find(x=>x.id===bkFsel),exs=[...new Set(fs.map(x=>x.ex))];
   let sel=`<div class="row bkselbox muted" style="font-size:14px">${fs.length?`${fs.length} box${fs.length>1?'es':''} on this page · ${fs.filter(x=>x.type==='gap'?!x.ans:x.right<0).length} without a key. Click a box to edit it.`:'No boxes yet.'}</div>`;
   if(bkMulti.length)sel=`<div class="row bkselbox"><b>${bkMulti.length} selected</b><button class="btn sm" id="mDel">🗑 Delete selected</button><label for="mEx" class="muted" style="font-size:14px">Move to exercise</label><input id="mEx" placeholder="Ex 2" style="width:80px"></div>`;
-  else if(f&&f.type==='gap')sel=`<div class="row bkselbox"><b>№${fs.indexOf(f)+1} · gap</b><label for="fA" class="muted" style="font-size:14px">Answer</label><input id="fA" value="${esc((f.ans||'').split('|').join(' / '))}" placeholder="went / has gone" style="flex:1;min-width:140px"><label for="fE" class="muted" style="font-size:14px">Exercise</label><input id="fE" value="${esc(f.ex)}" style="width:80px"><button class="btn ghost sm" id="fDel">🗑 Delete</button></div>${f.q?`<div class="muted" style="font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">For “My mistakes”: ${esc(f.q)}</div>`:''}`;
+  else if(f&&f.type==='gap')sel=`<div class="row bkselbox"><b>№${fs.indexOf(f)+1} · gap</b>${f.choices&&f.choices.length?`<span class="muted" style="font-size:14px">Correct:</span>${f.choices.map((o,j)=>`<button class="btn sm ${norm((f.ans||'').split('|')[0])===norm(o)?'':'ghost'}" data-pick="${j}">${esc(pickLabel(o,j))}</button>`).join('')}`:`<label for="fA" class="muted" style="font-size:14px">Answer</label><input id="fA" value="${esc((f.ans||'').split('|').join(' / '))}" placeholder="went / has gone" style="flex:1;min-width:140px">`}
+     <label for="fO" class="muted" style="font-size:14px">Options</label><input id="fO" value="${esc((f.choices||[]).join(' / '))}" placeholder="went / gone / goes (A/B/C to choose from)" style="flex:1;min-width:160px"><label for="fE" class="muted" style="font-size:14px">Exercise</label><input id="fE" value="${esc(f.ex)}" style="width:80px"><button class="btn ghost sm" id="fDel">🗑 Delete</button></div>${f.q?`<div class="muted" style="font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">For “My mistakes”: ${esc(f.q)}</div>`:''}`;
   if(f&&f.type==='choice'){const L=optLabels(f);sel=`<div class="row bkselbox"><b>№${fs.indexOf(f)+1} · choice</b><span class="muted" style="font-size:14px">Correct:</span>${f.opts.map((o,j)=>`<button class="btn sm ${f.right===j?'':'ghost'}" data-right="${j}">${esc(L[j])}</button>`).join('')}<label for="fE" class="muted" style="font-size:14px">Exercise</label><input id="fE" value="${esc(f.ex)}" style="width:80px"><button class="btn ghost sm" id="fDel">🗑 Delete</button></div>`}
   ed.innerHTML=`<div class="card bkedit">
     <div class="row"><b>🧩 Making this page interactive</b><div class="seg" style="margin-left:8px"><button class="${bkTool==='gap'?'on':''}" data-tool="gap">✍️ Gap</button><button class="${bkTool==='choice'?'on':''}" data-tool="choice">🔘 Options</button><button class="${bkTool==='select'?'on':''}" data-tool="select">⬚ Select</button></div>
      <label for="exL" class="muted" style="font-size:14px">Exercise</label><input id="exL" value="${esc(bkExLabel)}" list="exList" style="width:80px"><datalist id="exList">${exs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-     <button class="btn sm ${bkFind?'on':'ghost'}" id="exFind">🔍 Find gaps</button><button class="btn ghost sm" id="exKey">🔑 Key</button><button class="btn ghost sm" id="exUndo" ${bkUndo.length?'':'disabled'}>↶ Undo</button><button class="btn ghost sm" id="exDelEx" ${fs.some(x=>x.ex===bkExLabel)?'':'disabled'}>🗑 Delete “${esc(bkExLabel)}”</button><button class="btn ghost sm" id="exClr">🗑 Clear page</button><button class="btn sm" id="exDone" style="margin-left:auto">✔ Done</button></div>
+     <button class="btn sm ${bkFind?'on':'ghost'}" id="exFind">🔍 Find gaps</button><button class="btn ghost sm" id="exKey">🔑 Key</button><button class="btn ghost sm ${bkOptOpen?'on':''}" id="exOpts" title="Options A/B/C under a text: they go into the gaps as a dropdown">🔢 Options A/B/C</button><button class="btn ghost sm" id="exUndo" ${bkUndo.length?'':'disabled'}>↶ Undo</button><button class="btn ghost sm" id="exDelEx" ${fs.some(x=>x.ex===bkExLabel)?'':'disabled'}>🗑 Delete “${esc(bkExLabel)}”</button><button class="btn ghost sm" id="exClr">🗑 Clear page</button><button class="btn sm" id="exDone" style="margin-left:auto">✔ Done</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">${bkFind?'<b>🔍 Drag a rectangle around ONE exercise</b> — blank lines inside it become answer boxes.':bkTool==='select'?'Drag a rectangle over boxes to select several (or click one), then delete them or move them to another exercise. <b>Delete</b> key works too.':bkTool==='gap'?'Click a blank line (or anywhere) to put an answer box there; drag to draw a box of any size.':'Click each option of ONE question (a word, a letter, T/F). Then press <b>⏎ Next question</b> or Enter and click the options of the next one.'} Click a box to edit it.${bkWords?'':' <i>Text recognition is still working — boxes won\'t snap to words yet.</i>'}</p>
     ${bkTool==='choice'?`<button class="btn ghost sm" id="exNext" style="margin-top:6px">⏎ Next question</button>`:''}
     ${sel}
+    ${bkOptOpen?`<div class="field" style="margin-top:8px"><label for="exOt">Options for the gaps of <b>${esc(bkExLabel)}</b> (${fieldsOf().filter(x=>x.ex===bkExLabel&&x.type==='gap').length} gaps), in the order of the numbers — one gap per line, e.g. <code>1 A went B gone C goes</code> or <code>went / gone / goes</code>. Put * after the right one if you know it (<code>went*</code>).</label>
+      <textarea id="exOt" style="min-height:110px" placeholder="1 A went B gone C goes&#10;2 A was B were C be">${esc(bkOptText)}</textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="exOa">Put the options into the gaps</button><button class="btn ghost sm ${bkOptRead?'on':''}" id="exOr">📷 Read them from the page</button><span class="muted" style="font-size:13px">${bkOptRead?'<b>Drag a rectangle around the options in the book.</b>':''}</span></div></div>`:''}
     ${bkKeyOpen?`<div class="field" style="margin-top:8px"><label for="exKt">Key for <b>${esc(bkExLabel)}</b> — one answer per line, in the order of the numbers. For options write the word or the letter (a, b, c). Several correct answers — separate with “/”.</label><textarea id="exKt" style="min-height:90px" placeholder="1 went&#10;2 has seen / 's seen&#10;3 b"></textarea><button class="btn sm" id="exKa">Apply key</button></div>`:''}
   </div>`;
   ed.querySelectorAll('[data-tool]').forEach(x=>x.onclick=()=>{bkTool=x.dataset.tool;bkGroup=null;bkFind=false;renderEd()});
   $('#exL').onchange=e=>{bkExLabel=e.target.value.trim()||'Ex 1';bkGroup=null;renderEd()};
   $('#exDone').onclick=()=>{bkEdit=false;bkGroup=null;bkFsel=null;bkKeyOpen=false;const pg=$('#bkPage');pg.classList.remove('editing');$('#bkE').className='btn sm ghost';renderEd();renderEx();bkPlayBar()};
   $('#exKey').onclick=()=>{bkKeyOpen=!bkKeyOpen;renderEd()};
+  $('#exOpts').onclick=()=>{bkOptOpen=!bkOptOpen;bkOptRead=false;renderEd()};
+  if($('#exOt'))$('#exOt').oninput=e=>{bkOptText=e.target.value};
+  if($('#exOr'))$('#exOr').onclick=()=>{bkOptRead=!bkOptRead;bkFind=false;renderEd();if(bkOptRead)toast('Drag a rectangle around the options in the book')};
+  if($('#exOa'))$('#exOa').onclick=()=>{const raw=$('#exOt').value;const L=optLinesParse(raw);if(!L.length){toast('No options found — one gap per line: 1 A went B gone C goes');return}
+    pushUndo();const gs=fieldsOf().filter(x=>x.ex===bkExLabel&&x.type==='gap');let n=0;
+    gs.forEach((g,i)=>{const o=L[i];if(!o)return;const star=o.findIndex(x=>/\*$/.test(x));g.choices=o.map(x=>x.replace(/\*$/,'').trim());if(star>=0)g.ans=g.choices[star];else if(g.ans&&!g.choices.some(c=>norm(c)===norm(g.ans.split('|')[0])))g.ans='';n++});
+    save();renderEx();bkOptOpen=false;renderEd();toast(`Options put into ${n} gap${n===1?'':'s'}`+(L.length!==gs.length?` (found ${L.length} sets for ${gs.length} gaps)`:'')+' — now choose the right ones: click a gap')};
   $('#exClr').onclick=()=>{const x=$('#exClr');if(!x.dataset.c){x.dataset.c=1;x.textContent='Sure?';return}pushUndo();DB.bookEx[exKey()]=[];bkFsel=null;bkMulti=[];bkGroup=null;save();toast('Page cleared — ↶ Undo brings it back');renderEx();renderEd()};
   if($('#exNext'))$('#exNext').onclick=()=>{bkGroup=null;toast('Next question — click its options')};
   $('#exFind').onclick=()=>{bkFind=!bkFind;bkMulti=[];bkFsel=null;renderEd();renderEx();if(bkFind)toast('Drag a rectangle around ONE exercise')};
@@ -2647,11 +2694,13 @@ function renderEd(){
     lines=lines.map(l=>l.replace(/^\s*(\d+|[a-zA-Z])[.)]\s*|^\s*\d+\s+/,'').trim());
     pushUndo();const target=fieldsOf().filter(x=>x.ex===bkExLabel);let n=0;
     target.forEach((x,i)=>{const a=lines[i];if(!a)return;
-      if(x.type==='gap'){x.ans=a.split(/\s*\/\s*/).join('|');n++}
+      if(x.type==='gap'){if(x.choices&&/^[a-h]$/i.test(a)){const c=x.choices[a.toLowerCase().charCodeAt(0)-97];if(c){x.ans=c;n++}return}x.ans=a.split(/\s*\/\s*/).join('|');n++}
       else{let k=-1;if(/^[a-h]$/i.test(a))k=a.toLowerCase().charCodeAt(0)-97;else{k=x.opts.findIndex(o=>norm(o.t)===norm(a));if(k<0)k=x.opts.findIndex(o=>o.t&&norm(a).includes(norm(o.t)))}if(k>=0&&k<x.opts.length){x.right=k;n++}}});
     save();renderEx();bkKeyOpen=false;renderEd();toast(`Key applied: ${n} of ${target.length}`+(lines.length!==target.length?` (key has ${lines.length} lines)`:''))};
   if(f){
     if($('#fA'))$('#fA').onchange=e=>{f.ans=e.target.value.split(/\s*\/\s*/).map(s=>s.trim()).filter(Boolean).join('|');save();renderEx()};
+    $('#fO').onchange=e=>{pushUndo();const c=e.target.value.split(/\s*\/\s*/).map(s=>s.replace(/^\(?[a-dA-D][.):]\s*/,'').trim()).filter(Boolean);if(c.length>1){f.choices=c;if(f.ans&&!c.some(o=>norm(o)===norm(f.ans.split('|')[0])))f.ans=''}else delete f.choices;save();renderEx();renderEd()};
+    ed.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{pushUndo();f.ans=f.choices[+x.dataset.pick];save();renderEx();renderEd()});
     $('#fE').onchange=e=>{f.ex=e.target.value.trim()||f.ex;save();renderEd()};
     $('#fDel').onclick=()=>{pushUndo();DB.bookEx[exKey()]=fieldsOf().filter(x=>x.id!==f.id);if(bkGroup===f.id)bkGroup=null;bkFsel=null;save();renderEx();renderEd()};
     ed.querySelectorAll('[data-right]').forEach(x=>x.onclick=()=>{pushUndo();f.right=+x.dataset.right;save();renderEx();renderEd()});
@@ -2696,18 +2745,24 @@ function fixGrade(s,v){const M=fixModel(s),a=fixAns(v),marked=Object.keys(a).map
   const extra=marked.some(i=>M.toks[i].g==null);
   return{ok:okG&&!extra&&v!=='ok',q:plain,key:M.groups.map(g=>g.wrong+' → '+(g.right||'(remove)')).join(', '),given:v==='ok'?'no mistakes':marked.map(i=>M.toks[i].w+' → '+(a[i]||'(remove)')).join(', ')||'(nothing)'}}
 /* ---- "Text with options A/B/C below": options under the text go into the numbered gaps ---- */
+/* "1 A went B gone C goes" / "1" + "A went"… / "went / gone / goes" → [[went,gone,goes],…] in the order of the numbers */
+function optLinesParse(text){const o=clozeFromText(text);const nums=Object.keys(o.opts||{}).map(Number).sort((a,b)=>a-b);
+  if(nums.length)return nums.map(n=>o.opts[n].map(x=>x.replace(/^\(?[a-dA-D][.):]\s*/,'').trim()).filter(Boolean));
+  return text.split('\n').map(l=>l.replace(/^\s*\(?\d{1,2}[.)]?\s*/,'').trim()).filter(Boolean).map(l=>l.split(/\s*\/\s*|\s*,\s*|\s+[a-d]\)\s*/i).map(x=>x.replace(/^\(?[a-dA-D][.):]\s*/,'').trim()).filter(Boolean)).filter(a=>a.length>1&&a.every(x=>x.split(/\s+/).length<=4))}
+const pickLabel=(o,j)=>'ABCDEFGH'[j]+') '+o;
 function clozeFromText(text){
   const ls=text.split('\n').map(z=>z.trim()).filter(Boolean),opts={},body=[];let pend=null;
-  const one=/^\(?(\d{1,2})[.)]?\s+\(?A[.):]?\s+(.+?)\s+\(?B[.):]?\s+(.+?)(?:\s+\(?C[.):]?\s+(.+?))?(?:\s+\(?D[.):]?\s+(.+?))?$/i;
-  ls.forEach(l=>{let m=l.match(one);if(m){opts[+m[1]]=[m[2],m[3],m[4],m[5]].filter(Boolean).map(z=>z.trim());pend=null;return}
+  const one=/^\(?(\d{1,2})[.)]?\s+\(?A[.):]?\s*(.+?)\s+\(?B[.):]?\s*(.+?)(?:\s+\(?C[.):]?\s*(.+?))?(?:\s+\(?D[.):]?\s*(.+?))?$/;
+  const oneL=/^\(?(\d{1,2})[.)]?\s+a[.)]\s*(.+?)\s+b[.)]\s*(.+?)(?:\s+c[.)]\s*(.+?))?(?:\s+d[.)]\s*(.+?))?$/;
+  ls.forEach(l=>{let m=l.match(one)||l.match(oneL);if(m){opts[+m[1]]=[m[2],m[3],m[4],m[5]].filter(Boolean).map(z=>z.trim());pend=null;return}
     m=l.match(/^\(?(\d{1,2})[.)]?\s*$/);if(m){pend=+m[1];opts[pend]=[];return}
     m=l.match(/^\(?(\d{1,2})[.)]?\s+\(?A[.):]?\s+(.+)$/i);if(m){pend=+m[1];opts[pend]=[m[2].trim()];return}
-    m=l.match(/^\(?([A-D])[.):]\s*(.+)$|^([A-D])\s+(.+)$/);if(m&&pend!=null){opts[pend].push((m[2]||m[4]).trim());return}
+    m=l.match(/^\(?([A-D])[.):]\s*(.+)$|^([A-D])\s+(.+)$|^\(?([a-d])[.)]\s*(.+)$/);if(m&&m[6])m=[m[0],m[5],m[6]];if(m&&pend!=null){opts[pend].push((m[2]||m[4]).trim());return}
     pend=null;body.push(l)});
   let n=0,seq=0;const nums=Object.keys(opts).map(Number).sort((a,b)=>a-b);
   const out=body.map(l=>l.replace(/\(\s*(\d{1,2})\s*\)\s*(?:\[ \]|_{2,}|…+|\.{3,})?|\b(\d{1,2})\s*(?:\[ \]|_{2,}|…+|\.{3,})|\[ \]|_{3,}|…{2,}/g,(all,a,b)=>{
     let k=a||b?+(a||b):nums[seq];if(!opts[k]||!opts[k].length){return all}seq=nums.indexOf(k)+1;n++;return `(${k}) {${opts[k].join('/')}}`}));
-  return{text:out.join('\n'),n,found:nums.length}}
+  return{text:out.join('\n'),n,found:nums.length,opts}}
 function parseLine(s,li,isTf){
   let tf=null;const m=s.match(/\s*=\s*(T|F|True|False)\s*$/i);if(m){tf=/^t/i.test(m[1]);s=s.slice(0,m.index)}else if(isTf)tf='?';
   let parts=[];let pi=0,last=0,x;const re=/\[([^\]]*)\]|\{([^}]*)\}/g;
@@ -2966,7 +3021,7 @@ function renderLinkEd(){
   const b=DB.books.find(z=>z.id===tBook.id),tr=bookTracks();
   ed.innerHTML=`<div class="card bkedit"><div class="row"><b>🔗 Links & 🎧 audio</b><div class="seg" style="margin-left:8px"><button class="${bkLM==='link'?'on':''}" data-lm="link">🔗 Page link</button><button class="${bkLM==='audio'?'on':''}" data-lm="audio">🎧 Audio</button></div><button class="btn ghost sm" id="lkFind">🔍 Find “p. 112” automatically</button><button class="btn sm" id="lkDone" style="margin-left:auto">✔ Done</button></div>
    <p class="muted" style="font-size:13px;margin:6px 0 0">${bkLM==='link'?'Draw a rectangle around “p. 112” / “Grammar p. 130” — it becomes a button that opens that page (and “↩ Back” returns you here).':'Click the place on the page where the audio icon is, then choose the track.'} ✕ deletes a link or an audio button.</p>
-   <div class="row" style="margin-top:8px;align-items:center"><label for="lkOff" class="muted" style="font-size:13px">Book page 1 is PDF page</label><input id="lkOff" type="number" value="${1+(+b.offset||0)}" style="width:80px"><span class="muted" style="font-size:12px">— set this once if the PDF has a cover or pages before page 1.</span></div>
+   <div class="row" style="margin-top:8px;align-items:center"><label for="lkOff" class="muted" style="font-size:13px">Book page 1 is PDF page</label><input id="lkOff" type="number" value="${1+(+b.offset||0)}" style="width:80px"><span class="muted" style="font-size:12px">— set this once. A cover or pages before page 1 → a bigger number (3). The PDF starts later, with book page 2 → 0.</span></div>
    <div class="lknew"></div>
    ${bkLM==='audio'?`<div class="row" style="margin-top:8px"><label class="btn ghost sm upl">⬆ Upload audio files (mp3)<input type="file" id="audUp" accept="audio/*" multiple hidden></label>${tr.length?`<button class="btn ghost sm" id="audAuto">🔍 Put tracks on this page automatically</button>`:''}<span class="muted" style="font-size:13px">${tr.length?'':'no tracks yet — upload the book’s audio (you can choose many files at once)'}</span></div>
    ${tr.length?`<p class="muted" style="font-size:13px;margin:8px 0 4px">🎵 Tracks of this book (${tr.length}). <b>To put one on the page: click the place on the page where its 🎧 icon is</b> — or press 🔍 above and the platform finds “2.04” on the page itself.</p><div class="audlist">${tr.map(t=>`<span class="audtr"><button class="btn ghost sm" data-trplay="${t.id}" title="Listen">▶ ${esc(t.name)}</button><button class="gx" data-trdel="${t.id}" aria-label="Delete track">✕</button></span>`).join('')}</div>`:''}<div class="audpick"></div>`:''}
@@ -2974,7 +3029,7 @@ function renderLinkEd(){
   ed.querySelectorAll('[data-lm]').forEach(x=>x.onclick=()=>{bkLM=x.dataset.lm;renderLinkEd()});
   $('#lkDone').onclick=()=>{bkLM=null;$('#bkPage').classList.remove('clip','linkmode');$('#bkLk').className='btn sm ghost';renderLinkEd();renderBookExs()};
   $('#lkFind').onclick=findPageLinks;
-  $('#lkOff').onchange=e=>{b.offset=(+e.target.value||1)-1;save();toast('Saved ✔')};
+  $('#lkOff').onchange=e=>{const v=parseInt(e.target.value,10);b.offset=isNaN(v)?0:v-1;save();toast('Saved ✔')};
   ed.querySelectorAll('[data-trplay]').forEach(x=>x.onclick=()=>{const t=tr.find(z=>z.id===x.dataset.trplay);if(t)playAudio(t)});
   ed.querySelectorAll('[data-trdel]').forEach(x=>x.onclick=async()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='?';return}const id=x.dataset.trdel;await FILES.del('aud:'+id);driveDel('aud:'+id);b.tracks=tr.filter(z=>z.id!==id);Object.values(DB.bookAud||{}).forEach(a=>{for(let i=a.length-1;i>=0;i--)if(a[i].id===id)a.splice(i,1)});save();renderLinkEd();renderBookExs()});
   if($('#audAuto'))$('#audAuto').onclick=async()=>{toast('Looking for track numbers on the page…');
@@ -3289,13 +3344,18 @@ async function uploadLessons(files,course,cat){
   DB.library=DB.library||[];let n=0;
   for(const f of files){const code=await f.text();const id='up'+Date.now().toString(36)+n;
     let title=f.name.replace(/\.html?$/i,'').replace(/[-_]+/g,' ');try{const t=new DOMParser().parseFromString(code,'text/html').title;if(t&&t.trim())title=t.trim()}catch(e){}
-    await FILES.put('lib:'+id,code);DB.library.push({id,title,file:f.name,code:lessonCode(f.name,title),course:course||null,cat:course?'':(cat||LIB_CATS[0]),words:[],at:now()});n++}
+    const lc=lessonCode(f.name,title),C=course?LIB.courses.find(c=>c.id===course):null,ex=!!C&&EXTRA_RE.test(f.name+' '+title);
+    await FILES.put('lib:'+id,code);DB.library.push({id,title,file:f.name,code:lc,course:course||null,cat:course?'':(cat||LIB_CATS[0]),words:[],at:now(),...(ex?{extra:true,of:guessParent(C,lc)}:{})});n++}
+  /* extras uploaded together with (or before) their main lesson: attach them now */
+  DB.library.forEach(x=>{if(x.extra&&!x.of&&x.course&&x.code){x.of=guessParent(LIB.courses.find(c=>c.id===x.course),x.code)}});
   save();toast(`Uploaded: ${n} ✔`);draw();
 }
 function upItemRow(x){
   const used=STUDENTS.filter(s=>DB.students[s.id].log['up:'+x.id]).map(s=>s.name);
-  return `<div class="hwitem"><span>${x.code?`<span class="lcode">${esc(x.code)}</span> `:''}🌐 ${esc(x.title)} <small class="muted">${x.words&&x.words.length?x.words.length+' words':'no word list'}${used.length?` · <span title="${esc(used.join(', '))}">✓ used</span>`:''}</small></span><button class="iconbtn" data-upopen="${x.id}" title="Open with ${esc(me().name)}" aria-label="Open">▶</button><button class="iconbtn" data-upedit="${x.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-updel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>
+  return `<div class="hwitem"><span>${x.extra?'<span class="xtag">➕ Extra</span> ':x.code?`<span class="lcode">${esc(x.code)}</span> `:''}🌐 ${esc(x.title)} <small class="muted">${x.words&&x.words.length?x.words.length+' words':'no word list'}${used.length?` · <span title="${esc(used.join(', '))}">✓ used</span>`:''}</small></span><button class="iconbtn" data-upopen="${x.id}" title="Open with ${esc(me().name)}" aria-label="Open">▶</button><button class="iconbtn" data-upedit="${x.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-updel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>
   ${libEdit===x.id?`<div class="sub upedit"><div class="field"><label for="ueT">Title</label><input id="ueT" value="${esc(x.title)}"></div>
+    ${x.course?`<div class="row" style="align-items:flex-end;margin-bottom:8px"><div class="field" style="margin:0"><label for="ueX2">Kind</label><select id="ueX2"><option value="">📘 Main lesson (in the book order)</option><option value="1" ${x.extra?'selected':''}>➕ Extra to a lesson</option></select></div>
+      <div class="field" style="flex:1;margin:0;${x.extra?'':'display:none'}" id="ueOfW"><label for="ueOf">Belongs to</label><select id="ueOf"><option value="">— choose the lesson —</option>${(()=>{const C=LIB.courses.find(c=>c.id===x.course);return C?courseLessons(C).map(l=>`<option value="${l.id}" ${l.id===x.of?'selected':''}>${esc((l.code&&!l.title.startsWith(l.code)?l.code+' · ':'')+l.title)}</option>`).join(''):''})()}</select></div></div>`:''}
     <div class="field"><label for="ueN">Unit / lesson number — lessons are sorted by it (e.g. 3A, 3.6, 12)</label><input id="ueN" value="${esc(x.code||'')}" placeholder="3A" style="max-width:140px"></div>
     <div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="ueC">Where</label><select id="ueC"><option value="">🎁 Lesson library (no programme)</option>${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===x.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div>
     <div class="field" style="flex:1;margin:0"><label for="ueK">Category (library)</label><input id="ueK" list="libCats" value="${esc(x.cat||'')}"></div></div>
@@ -3313,8 +3373,12 @@ function libraryCard(){
   </div>`;
 }
 function upCourseBlock(course){
-  const its=upOf(course).map((x,i)=>({x,i})).sort((a,b)=>codeKey(a.x.code).localeCompare(codeKey(b.x.code))||a.i-b.i).map(o=>o.x);
-  return `<div class="hwbank"><div class="row"><b style="margin-right:auto">🌐 Uploaded lessons · ${its.length}</b><label class="btn ghost sm upl">➕ Upload<input type="file" data-upc="${course}" accept=".html,text/html" multiple hidden></label></div>${its.map(upItemRow).join('')}</div>`;
+  const C=LIB.courses.find(c=>c.id===course),all=upOf(course),main=courseLessons(C),orph=orphanExtras(C);
+  const rows=main.map(l=>{const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);if(!x&&!ex.length)return'';
+    return (x?upItemRow(x):`<div class="hwitem"><span>${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}${esc(l.title)}</span></div>`)+ex.map(e=>`<div class="xrow">${upItemRow(e)}</div>`).join('')}).join('');
+  return `<div class="hwbank"><div class="row"><b style="margin-right:auto">🌐 Uploaded lessons · ${all.filter(x=>!x.extra).length}${all.some(x=>x.extra)?` <span class="muted" style="font-weight:400">+ ${all.filter(x=>x.extra).length} extra</span>`:''}</b><label class="btn ghost sm upl">➕ Upload<input type="file" data-upc="${course}" accept=".html,text/html" multiple hidden></label></div>
+    <p class="muted" style="font-size:13px;margin:2px 0 8px">A file with “extra”, “practice” or “more” in its name becomes ➕ Extra to the lesson with the same number (2B). Change it with ✏️.</p>${rows}
+    ${orph.length?`<div class="xorph"><b>➕ Extras — choose their lesson with ✏️</b>${orph.map(upItemRow).join('')}</div>`:''}</div>`;
 }
 function bindLibrary(app){
   const up=$('#libUp');if(up)up.onchange=()=>{libOpenCat._up=$('#libCat').value.trim()||LIB_CATS[0];uploadLessons(up.files,null,libOpenCat._up)};
@@ -3326,7 +3390,8 @@ function bindLibrary(app){
   app.querySelectorAll('[data-updel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure?';return}const id=b.dataset.updel;await FILES.del('lib:'+id);DB.library=DB.library.filter(x=>x.id!==id);delete WORDSETS['up:'+id];save();draw()});
   if(libEdit&&$('#ueS')){const x=upById(libEdit);
     $('#ueX').onclick=()=>{libEdit=null;draw()};
-    $('#ueS').onclick=()=>{const w=parseWordsJSON($('#ueW').value);if(w===null){toast('The word list is not valid — paste it exactly as I gave it');return}x.title=$('#ueT').value.trim()||x.title;x.code=$('#ueN').value.trim();x.course=$('#ueC').value||null;x.cat=x.course?'':($('#ueK').value.trim()||LIB_CATS[LIB_CATS.length-1]);x.words=w;if(w.length)WORDSETS['up:'+x.id]=w;else delete WORDSETS['up:'+x.id];libEdit=null;save();toast('Saved ✔');draw()};
+    if($('#ueX2'))$('#ueX2').onchange=e=>{$('#ueOfW').style.display=e.target.value?'':'none'};
+    $('#ueS').onclick=()=>{const w=parseWordsJSON($('#ueW').value);if(w===null){toast('The word list is not valid — paste it exactly as I gave it');return}x.title=$('#ueT').value.trim()||x.title;x.code=$('#ueN').value.trim();const nc=$('#ueC').value||null;if($('#ueX2')&&nc===x.course){if($('#ueX2').value){x.extra=true;x.of=$('#ueOf').value||null}else{delete x.extra;delete x.of}}if(nc!==x.course){delete x.extra;delete x.of}x.course=nc;x.cat=x.course?'':($('#ueK').value.trim()||LIB_CATS[LIB_CATS.length-1]);x.words=w;if(w.length)WORDSETS['up:'+x.id]=w;else delete WORDSETS['up:'+x.id];libEdit=null;save();toast('Saved ✔');draw()};
     $('#ueF').onchange=async e=>{const f=e.target.files[0];if(!f)return;await FILES.put('lib:'+x.id,await f.text());toast('File replaced ✔')};
   }
 }
@@ -3344,10 +3409,16 @@ function codeKey(c){if(!c)return'999.99';const m=String(c).match(/^(\d{1,3})(?:\
 /* every lesson of a programme, in book order: built-in, uploaded and built in the lesson builder */
 function courseLessons(C){
   const all=[...C.lessons.map(l=>({...l,code:l.code||lessonCode(l.title,l.file)})),
-    ...upOf(C.id).map(x=>({id:'up:'+x.id,title:x.title,ready:true,code:x.code||'',kind:'up'})),
+    ...upOf(C.id).filter(x=>!x.extra).map(x=>({id:'up:'+x.id,title:x.title,ready:true,code:x.code||'',kind:'up'})),
     ...blsOf(C.id).map(l=>({id:'bl:'+l.id,title:'🧱 '+l.title,ready:true,code:l.code||lessonCode(l.title),kind:'bl'}))];
   return all.map((l,i)=>({...l,_i:i})).sort((a,b)=>codeKey(a.code).localeCompare(codeKey(b.code))||a._i-b._i);
 }
+/* ---- extra materials: uploaded lessons that belong to one main lesson; they stay out of the book order ---- */
+const EXTRA_RE=/\bextra\b|\bpractice\b|\bmore\b|additional|додатков|\bbonus\b/i;
+function extrasOf(C,lid){return upOf(C.id).filter(x=>x.extra&&x.of===lid)}
+function orphanExtras(C){const ids=new Set(courseLessons(C).map(l=>l.id));return upOf(C.id).filter(x=>x.extra&&!ids.has(x.of))}
+function extraParent(x){if(!x||!x.extra||!x.course)return null;const C=LIB.courses.find(c=>c.id===x.course);return C?courseLessons(C).find(l=>l.id===x.of)||null:null}
+function guessParent(C,code){if(!C||!code)return null;const k=codeKey(code),L=courseLessons(C);const m=L.find(l=>l.code&&codeKey(l.code)===k);return m?m.id:null}
 /* ---- grammar by topic: levels, categories, search; your own changes (hide, add, edit) ---- */
 const G_LEVELS=['A1','A2','B1','B2','C1','C2'];
 const G_CATS=['Tenses','Future forms','Modal verbs','Conditionals','Passive','Reported speech','Questions','Relative clauses','Gerunds & infinitives','Articles & nouns','Pronouns & determiners','Adjectives & adverbs','Comparison','Prepositions','Linking words','Word formation','Emphasis & inversion','Other'];
@@ -3442,7 +3513,7 @@ function bindBookBits(app){
 /* ---- To do (only for Olia, behind ⋯): lessons that still need homework, homework waiting to be checked ---- */
 function pastLessons(st,days){
   const t0=now(),from=t0-(days||14)*DAY,out=occ(st,from+1,t0+1).map(o=>({at:o.at,src:'sched'}));
-  (st.visits||[]).forEach(v=>{if(v.at>from&&!out.some(o=>dateKey(o.at)===dateKey(v.at)))out.push({at:v.at,src:'visit',lesson:v.lesson})});
+  /* only lessons from the schedule count; opening a lesson to prepare does not */
   return out.sort((a,b)=>b.at-a.at);
 }
 function todoItems(){
@@ -3883,19 +3954,16 @@ function drawTC(app){
     <div class="muted" style="margin-top:14px">${tcDir==='ua-en'?'Ask: how do you say it in English?':'Ask: what does it mean?'}</div>
     <div class="tc-prompt">${esc(prompt)}</div>
     ${tcDir==='en-ua'?`<button class="speak sm" id="sp" aria-label="Listen">🔊</button>`:''}
-    <div class="tc-ans">${tc.shown?esc(answer):''}</div>${tc.shown&&tcDir==='ua-en'&&(w.alt||[]).length?`<div class="tc-alt">also OK: ${w.alt.map(esc).join(', ')}</div>`:''}
+    <div class="tc-ans">${tc.shown?esc(answer):''}</div>
     ${tc.shown?`<div class="ex" style="font-size:16px">${exHTML(w)}</div>`:`<button class="btn ghost" id="show">👁 Show answer</button>`}
-    ${tc.syn?`<div class="tc-syn"><label for="synIn"><b>🔁 The student said another right word.</b> Which one? It will count as correct next time too (optional):</label><div class="row"><input id="synIn" autocomplete="off" placeholder="e.g. huge" style="flex:1"><button class="btn sm" id="synOk">✔ Count as right</button><button class="btn ghost sm" id="synX">Cancel</button></div></div>`
-     :`<div class="tc-btns"><button class="y" data-r="ok">✔ Knows</button>${tcDir==='ua-en'?'<button class="s" data-r="syn">🔁 Synonym</button>':''}<button class="h" data-r="hint">≈ With a hint</button><button class="n" data-r="fail">✘ Doesn't know</button></div>
-    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — show answer · 1 knows · 2 with a hint · 3 doesn't know${tcDir==='ua-en'?' · 4 synonym':''}</p>`}
-    ${EO.role==='teacher'?'<p class="muted" style="font-size:13px;margin:8px 0 0">📱 On your tablet: Word check → <b>Follow on this device</b> shows the answers here only for you.</p>':''}</div>`;
+    <div class="tc-btns"><button class="y" data-r="ok">✔ Knows</button><button class="h" data-r="hint">≈ With a hint</button><button class="n" data-r="fail">✘ Doesn't know</button></div>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — show answer · 1 knows · 2 with a hint · 3 doesn't know</p>
+    </div>`;
   tcLive(w);
   $('#quit').onclick=()=>{tc=null;tcLiveEnd();draw()};
   if($('#sp'))$('#sp').onclick=()=>speak(w.term);
   if($('#show'))$('#show').onclick=()=>{tc.shown=true;draw()};
-  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>b.dataset.r==='syn'?(tc.syn=true,tc.shown=true,draw()):tcMark(b.dataset.r));
-  if(tc.syn){const i=$('#synIn');i.focus();const ok=()=>{const v=clean(i.value);if(v&&norm(v)!==norm(clean(w.term))){w.alt=w.alt||[];if(!w.alt.some(a=>norm(a)===norm(v)))w.alt.push(v)}tc.syn=false;tcMark('ok')};
-    $('#synOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}if(e.key==='Escape'){tc.syn=false;draw()}};$('#synX').onclick=()=>{tc.syn=false;draw()}}
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>tcMark(b.dataset.r));
 }
 /* ---- answers on a second device (tablet), only for the teacher: the laptop publishes the current card ---- */
 let tcLiveLast='';
@@ -3912,9 +3980,8 @@ function vFollow(app){
    <div class="card study follow" style="max-width:640px"><div class="prog">${esc(L.name)} · ${esc(L.label)} · ${(L.base||0)+L.i+1} / ${L.total||L.items.length}</div>
     <div class="muted" style="margin-top:10px">Asked</div><div class="tc-prompt" style="font-size:22px">${esc(c.p||'')}</div>
     <div class="muted">Answer</div><div class="tc-ans" style="font-size:34px">${esc(c.a||'')}</div>
-    ${c.alt&&c.alt.length?`<div class="tc-alt">also OK: ${c.alt.map(esc).join(', ')}</div>`:''}
     ${c.ex?`<div class="ex" style="font-size:15px">${esc(c.ex)}</div>`:''}
-    ${next.length?`<h3 style="font-size:15px;margin:18px 0 6px" class="muted">Next</h3><ol class="follownext" start="${(L.base||0)+L.i+2}">${next.map(n=>`<li><span class="muted">${esc(n.p)}</span> → <b>${esc(n.a)}</b>${n.alt.length?` <span class="muted">(${n.alt.map(esc).join(', ')})</span>`:''}</li>`).join('')}</ol>`:''}
+    ${next.length?`<h3 style="font-size:15px;margin:18px 0 6px" class="muted">Next</h3><ol class="follownext" start="${(L.base||0)+L.i+2}">${next.map(n=>`<li><span class="muted">${esc(n.p)}</span> → <b>${esc(n.a)}</b></li>`).join('')}</ol>`:''}
     <details style="margin-top:12px"><summary class="muted">${L.base?"Next "+L.items.length:"All "+L.items.length} words</summary><ol class="follownext" start="${(L.base||0)+1}">${L.items.map((n,k)=>`<li class="${k===L.i?'on':''}"><span class="muted">${esc(n.p)}</span> → <b>${esc(n.a)}</b></li>`).join('')}</ol></details>
     <p class="muted" style="font-size:12px;margin:10px 0 0">Updates by itself, about once a second.</p></div>`;
   $('#fq').onclick=()=>{follow.stop();follow=null;draw()};
@@ -3931,7 +3998,7 @@ document.addEventListener('keydown',e=>{
   if(!(cur==='teacher'&&tTab==='check'&&tc&&!tc.done))return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
   if(e.key===' '){e.preventDefault();tc.shown=true;draw()}
-  else if(e.key==='1')tcMark('ok');else if(e.key==='2')tcMark('hint');else if(e.key==='3')tcMark('fail');else if(e.key==='4'&&tcDir==='ua-en'){e.preventDefault();tc.syn=true;tc.shown=true;draw()}
+  else if(e.key==='1')tcMark('ok');else if(e.key==='2')tcMark('hint');else if(e.key==='3')tcMark('fail');
 });
 
 /* =================== TEACHER'S OWN DICTIONARY (discreet) =================== */
