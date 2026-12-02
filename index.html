@@ -709,7 +709,7 @@ html.presenting{overflow:hidden}
 #eoStat{position:fixed;left:12px;bottom:12px;z-index:90;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 #eoStat.bad{border-color:var(--bad);color:var(--bad)}
 .eogate{max-width:440px;margin:15vh auto;text-align:center;font-family:var(--body);padding:20px}.eogate img{width:120px}
-.eo-student .switch,.eo-student #demo{display:none!important}
+.eo-student .switch,.eo-student #demo,.eo-student #pvTog{display:none!important}
 
 .tc-btns:has(.s){grid-template-columns:repeat(4,1fr)}.tc-btns .s{border-color:var(--show,#3567c9);color:var(--show,#3567c9)}.tc-btns .s:hover{background:rgba(53,103,201,.08)}
 .tc-alt{font-size:16px;color:var(--muted);margin:-4px 0 8px}
@@ -742,7 +742,11 @@ html.presenting{overflow:hidden}
 .fxin{font:inherit;border:none;border-bottom:2px solid var(--show,#3567c9);background:transparent;color:inherit;padding:0 2px;margin-left:4px;outline:none}
 .fxx{border:none;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px}
 .fxok{font-size:13px;margin-left:6px}
-#pvBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;background:#24427e;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.2)}#pvBar[hidden]{display:none}#pvBar .btn{background:#fff;color:#24427e;border:none;white-space:nowrap}#pvBar span{white-space:nowrap}@media(max-width:700px){#pvBar span{white-space:normal}}
+#pvTog{display:flex;justify-content:flex-end;max-width:1100px;margin:8px auto 0;padding:0 14px}#pvTog[hidden]{display:none}
+.pvseg{display:inline-flex;background:var(--pri-soft,#e8eefb);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}
+.pvseg button{border:0;background:transparent;color:var(--ink);padding:5px 11px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+iframe.rulefr{display:block;width:100%;border:0;min-height:80px;background:transparent}
+.pvseg button.on{background:var(--pri);color:var(--on,#fff)}
 
 select.bkpick{position:absolute;appearance:auto;-webkit-appearance:menulist;background:rgba(255,255,255,.92);border:2px solid var(--show,#3567c9);border-radius:6px;padding:0 2px;font-family:inherit;color:#1a1a1a;cursor:pointer;z-index:3;box-sizing:border-box}
 select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{border-color:var(--bad);background:#fdeaea}
@@ -784,7 +788,7 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 </form></div>
 <div class="modal" id="prevModal" hidden><div class="box" style="max-width:1000px;width:100%"><div class="row" style="margin-bottom:8px"><b style="margin-right:auto">Homework preview</b><button class="btn ghost sm" id="prevX">✕ Close</button></div><iframe id="prevFrame" class="lesson-frame" style="height:75vh" title="Preview"></iframe></div></div>
 <div class="modal" id="repModal" hidden><div class="box" id="repBox" style="max-width:640px"></div></div>
-<div id="moreMenu" class="moremenu" hidden><button id="moreTodo">📋 To do <small>Alt+T</small></button><button id="moreNotes">📝 Notes <small>Alt+N</small></button><button id="morePay">💳 Payments <small>Alt+P</small></button><button id="moreRoster">👥 Manage students</button><button id="moreBackup">💾 Backup data</button></div>
+<div id="moreMenu" class="moremenu" hidden><button id="moreTodo">📋 To do <small>Alt+T</small></button><button id="moreNotes">📝 Notes <small>Alt+N</small></button><button id="moreRoster">👥 Manage students</button><button id="moreBackup">💾 Backup data</button></div>
 <button id="mydict" title="Notes (Alt+N)" aria-label="Notes">✎</button>
 <div id="dictPanel" hidden><div class="row" style="margin-bottom:6px"><b style="margin-right:auto">Notes <span class="muted" id="dictCount"></span></b><button class="btn ghost sm" id="dictCopy">Copy</button><button class="btn ghost sm" id="dictX" aria-label="Close">✕</button></div>
 <form id="dictForm"><input id="dw" placeholder="word / phrase" autocomplete="off"><input id="du" placeholder="translation (optional)" autocomplete="off"><button class="btn sm">Add</button></form><ul id="dictList"></ul></div>
@@ -793,9 +797,8 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 /* =================== CONFIG =================== */
 const SCHOOL='English ON';
 let ZOOM='';
-/* Payments: in the working version these rows are read from Olia's Google Sheet. Here: snapshot of the sheet. */
-const PAY_AT=0,PAY_SNAPSHOT='';
-const STUDENTS=[].map(([id,name,type,price,lessons,paid,cost])=>({id,name,pay:type?{type,price,lessons,paid,cost,balance:paid-cost}:null}));
+
+const STUDENTS=[].map(([id,name])=>({id,name}));
 const IPA={"a":"ə","about":"əˈbaʊt","above":"əˈbəv","action":"ˈækʃən","actions":"ˈækʃənz","add":"æd","adding":"ˈædɪŋ","adds":"ædz","adults":"ˈædəlts","against":"əˈgɛnst","agree":"əˈgri","all":"ɔl","already":"ɔˈrɛdi","also":"ˈɔlsoʊ","alter":"ˈɔltər","always":"ˈɔlˌweɪz","amount":"əˈmaʊnt","an":"ən","and":"ənd","angry":"ˈæŋgri","animals":"ˈænəməlz","answer":"ˈænsər","anything":"ˈɛniˌθɪŋ","appear":"əˈpɪr","are":"ər","aren't":"ˈɑrənt","argument":"ˈɑrgjəmənt","arguments":"ˈɑrgjəmənts","as":"ɛz","ask":"æsk","at":"æt","atmosphere":"ˈætməsˌfɪr","aunt":"ɔnt","available":"əˈveɪləbəl","bad":"bæd","bags":"bægz","bark":"bɑrk","be":"bi","beach":"biʧ","bears":"bɛrz","because":"bɪˈkəz","begin":"bɪˈgɪn","behaviour":"bɪˈheɪvjər","believe":"bɪˈliv","below":"bɪˈloʊ","ben":"bɛn","ben's":"bɛnz","best":"bɛst","better":"ˈbɛtər","between":"bɪtˈwin","big":"bɪg","bigger":"ˈbɪgər","bike":"baɪk","bin":"bɪn","bins":"bɪnz","birds":"bərdz","blue":"blu","body":"ˈbɑdi","boils":"bɔɪlz","book":"bʊk","bored":"bɔrd","bottle":"ˈbɑtəl","bottles":"ˈbɑtəlz","bought":"bɔt","box":"bɑks","brackets":"ˈbrækɪts","brother":"ˈbrəðər","burn":"bərn","but":"bət","buy":"baɪ","buys":"baɪz","by":"baɪ","call":"kɔl","can":"kən","can't":"kænt","car":"kɑr","carbon":"ˈkɑrbən","care":"kɛr","careful":"ˈkɛrfəl","cars":"kɑz","cat":"kæt","cause":"kɔz","causes":"ˈkɔzɪz","causing":"ˈkɔzɪŋ","change":"ʧeɪnʤ","changes":"ˈʧeɪnʤɪz","charger":"ˈʧɑrʤər","cheap":"ʧip","children":"ˈʧɪldrən","choose":"ʧuz","climate":"ˈklaɪmɪt","climber":"ˈklaɪmər","co":"koʊ","coal":"koʊl","cold":"koʊld","combat":"ˈkɑmbæt","come":"kəm","comfortable":"ˈkəmfərtəbəl","comma":"ˈkɑmə","complete":"kəmˈplit","computer":"kəmˈpjutər","computers":"kəmˈpjutərz","concentrate":"ˈkɑnsənˌtreɪt","conditional":"kənˈdɪʃənəl","containers":"kənˈteɪnərz","correct":"kərˈɛkt","could":"kʊd","counter":"ˈkaʊntər","countries":"ˈkəntriz","cut":"kət","cycle":"ˈsaɪkəl","cycling":"ˈsaɪkəlɪŋ","dad":"dæd","day":"deɪ","days":"deɪz","debate":"dəˈbeɪt","decide":"ˌdɪˈsaɪd","decided":"ˌdɪˈsaɪdɪd","decisions":"dɪˈsɪʒənz","dentist":"ˈdɛntɪst","destroy":"dɪˈstrɔɪ","die":"daɪ","difference":"ˈdɪfərəns","different":"ˈdɪfərənt","dioxide":"daɪˈɑkˌsaɪd","disagree":"dɪsəˈgri","disease":"dɪˈziz","do":"du","does":"dɪz","doesn't":"ˈdəzənt","dog":"dɔg","doing":"duɪŋ","don't":"doʊnt","down":"daʊn","drive":"draɪv","drives":"draɪvz","drought":"draʊt","each":"iʧ","earth":"ərθ","earthquake":"ˈərθkˌweɪk","easy":"ˈizi","eat":"it","eating":"ˈitɪŋ","eats":"its","ed":"ɛd","electric":"ɪˈlɛktrɪk","emissions":"ɪˈmɪʃənz","emit":"ɪˈmɪt","endangered":"ɪnˈdeɪnʤərd","ending":"ˈɛndɪŋ","ends":"ɛndz","energy":"ˈɛnərʤi","enough":"ɪˈnəf","environment":"ɪnˈvaɪrənmənt","even":"ˈivɪn","evening":"ˈivnɪŋ","every":"ˈɛvəri","everyone":"ˈɛvriˌwən","everything":"ˈɛvriˌθɪŋ","everywhere":"ˈɛvriˌwɛr","evidence":"ˈɛvədəns","example":"ɪgˈzæmpəl","expensive":"ɪkˈspɛnsɪv","extra":"ˈɛkstrə","face":"feɪs","facing":"ˈfeɪsɪŋ","fact":"fækt","factories":"ˈfæktəriz","facts":"fækts","families":"ˈfæməliz","family":"ˈfæməli","fast":"fæst","feel":"fil","find":"faɪnd","first":"fərst","fish":"fɪʃ","fits":"fɪts","five":"faɪv","flies":"flaɪz","float":"floʊt","flood":"fləd","floods":"flədz","footprint":"ˈfʊtˌprɪnt","for":"fər","forests":"ˈfɔrəsts","forget":"fərˈgɛt","form":"fɔrm","forum":"ˈfɔrəm","fossil":"ˈfɑsəl","friend":"frɛnd","friends":"frɛndz","from":"frəm","fuels":"fjuəlz","full":"fʊl","furthermore":"ˈfərðərˌmɔr","games":"geɪmz","gas":"gæs","gases":"ˈgæsɪz","get":"gɪt","gets":"gɪts","getting":"ˈgɪtɪŋ","give":"gɪv","gives":"gɪvz","giving":"ˈgɪvɪŋ","glass":"glæs","global":"ˈgloʊbəl","go":"goʊ","goal":"goʊl","goes":"goʊz","good":"gʊd","gorillas":"gərˈɪləz","government":"ˈgəvərnmənt","governments":"ˈgəvərnmənts","grammar":"ˈgræmər","grass":"græs","green":"grin","greener":"ˈgrinər","greenhouse":"ˈgrinˌhaʊs","group":"grup","grow":"groʊ","grows":"groʊz","habits":"ˈhæbəts","had":"hæd","halves":"hævz","hand":"hænd","happen":"ˈhæpən","happens":"ˈhæpənz","hard":"hɑrd","has":"həz","have":"hæv","having":"ˈhævɪŋ","he":"hi","healthy":"ˈhɛlθi","heat":"hit","help":"hɛlp","helps":"hɛlps","her":"hər","him":"ɪm","his":"hɪz","home":"hoʊm","honest":"ˈɑnəst","hot":"hɑt","hotter":"ˈhɑtər","house":"haʊs","houses":"ˈhaʊsɪz","how":"haʊ","however":"ˌhaʊˈɛvər","humans":"ˈjumənz","hundreds":"ˈhənərdz","hunger":"ˈhəŋgər","hunting":"ˈhəntɪŋ","hurricane":"ˈhərəˌkeɪnz","ice":"aɪs","if":"ɪf","important":"ˌɪmˈpɔrtənt","in":"ɪn","indeed":"ˌɪnˈdid","indian":"ˈɪndiən","individuals":"ˌɪndəˈvɪʤəwəlz","insulating":"ˈɪnsəˌleɪtɪŋ","intermediate":"ˌɪnərˈmidiɪt","into":"ˈɪntu","invest":"ˌɪnˈvɛst","is":"ɪz","issue":"ˈɪʃu","it":"ɪt","it's":"ɪts","its":"ɪts","just":"ʤɪst","kind":"kaɪnd","know":"noʊ","knows":"noʊz","last":"læst","late":"leɪt","laws":"lɔz","lead":"lɛd","learn":"lərn","least":"list","leave":"liv","less":"lɛs","lesson":"ˈlɛsən","lifestyle":"ˈlaɪfˌstaɪl","light":"laɪt","lights":"laɪts","live":"lɪv","long":"lɔŋ","lot":"lɔt","lots":"lɑts","majority":"məˈʤɔrəti","make":"meɪk","makes":"meɪks","many":"ˈmɛni","match":"mæʧ","materials":"məˈtɪriəlz","max":"mæks","max's":"ˈmæksɪz","may":"meɪ","me":"mi","means":"minz","meat":"mit","melt":"mɛlt","melting":"ˈmɛltɪŋ","melts":"mɛlts","middle":"ˈmɪdəl","millions":"ˈmɪljənz","minutes":"ˈmɪnəts","mix":"mɪks","model":"ˈmɑdəl","moment":"ˈmoʊmənt","money":"ˈməni","more":"mɔr","moreover":"mɔˈroʊvər","most":"moʊst","much":"məʧ","mum":"məm","must":"məst","my":"maɪ","national":"ˈnæʃənəl","natural":"ˈnæʧərəl","nature":"ˈneɪʧər","near":"nɪr","need":"nid","negative":"ˈnɛgətɪv","negatives":"ˈnɛgətɪvz","never":"ˈnɛvər","nevertheless":"ˌnɛvərðəˈlɛs","night":"naɪt","no":"noʊ","normal":"ˈnɔrməl","normally":"ˈnɔrməli","not":"nɑt","noun":"naʊn","now":"naʊ","nuclear":"ˈnukliər","ocean":"ˈoʊʃən","of":"əv","off":"ɔf","often":"ˈɔfən","oil":"ɔɪl","old":"oʊld","older":"ˈoʊldər","on":"ɔn","one":"wən","ones":"wənz","only":"ˈoʊnli","opinion":"əˈpɪnjən","opinions":"əˈpɪnjənz","opposing":"əˈpoʊzɪŋ","opposite":"ˈɑpəzɪt","or":"ər","order":"ˈɔrdər","other":"ˈəðər","our":"ɑr","out":"aʊt","outside":"ˈaʊtˈsaɪd","over":"ˈoʊvər","own":"oʊn","panels":"ˈpænəlz","paper":"ˈpeɪpər","para":"ˈpɛrə","paragraph":"ˈpɛrəˌgræf","parents":"ˈpɛrənts","parents'":"ˈpɛrənts'","parks":"pɑrks","people":"ˈpipəl","person":"ˈpərsən","petrol":"ˈpɛtroʊl","phone":"foʊn","phrase":"freɪz","phrases":"ˈfreɪzɪz","plan":"plæn","planes":"pleɪnz","planet":"ˈplænət","plant":"plænt","plants":"plænts","plastic":"ˈplæstɪk","play":"pleɪ","playing":"pleɪɪŋ","please":"pliz","point":"pɔɪnt","polar":"ˈpoʊlər","pollution":"pəˈluʃən","post":"poʊst","poverty":"ˈpɑvərti","power":"paʊər","pre":"pri","present":"ˈprɛzənt","prevent":"prɪˈvɛnt","probably":"ˈprɑbəˌbli","problem":"ˈprɑbləm","problems":"ˈprɑbləmz","produce":"ˈproʊdus","progress":"ˈprɑˌgrɛs","protect":"prəˈtɛkt","protecting":"prəˈtɛktɪŋ","public":"ˈpəblɪk","put":"pʊt","question":"kˈwɛʃən","questions":"kˈwɛsʧənz","quickly":"kˈwɪkli","quite":"kwaɪt","rain":"reɪn","rainbow":"ˈreɪnˌboʊ","raining":"ˈreɪnɪŋ","read":"rɛd","really":"ˈrɪli","reason":"ˈrizən","reasons":"ˈrizənz","recycle":"riˈsaɪkəl","recycles":"riˈsaɪkəlz","recycling":"riˈsaɪkəlɪŋ","red":"rɛd","reduce":"rɪˈdus","rely":"rɪˈlaɪ","relying":"riˈlaɪɪŋ","remembering":"rɪˈmɛmbərɪŋ","renewable":"riˈnuəbəl","resources":"ˈrisɔrsɪz","right":"raɪt","rivers":"ˈrɪvərz","room":"rum","rubbish":"ˈrəbɪʃ","said":"sɛd","save":"seɪv","saves":"seɪvz","say":"seɪ","saying":"seɪɪŋ","says":"sɪz","school":"skul","science":"saɪəns","scientists":"ˈsaɪəntɪsts","second":"ˈsɛkənd","see":"si","seems":"simz","selfish":"ˈsɛlfɪʃ","sentence":"ˈsɛntəns","sentences":"ˈsɛntənsɪz","serious":"ˈsɪriəs","seriously":"ˈsɪriəsli","shale":"ʃeɪl","she":"ʃi","shops":"ʃɑps","short":"ʃɔrt","should":"ʃʊd","shouldn't":"ˈʃʊdənt","show":"ʃoʊ","side":"saɪd","significant":"sɪgˈnɪfɪkənt","simple":"ˈsɪmpəl","sleep":"slip","small":"smɔl","so":"soʊ","solar":"ˈsoʊlər","solutions":"səˈluʃənz","some":"səm","sometimes":"ˈsəmˌtaɪmz","somewhere":"ˈsəmˌwɛr","sort":"sɔrt","speak":"spik","speaking":"ˈspikɪŋ","special":"ˈspɛʃəl","species":"ˈspiʃiz","spend":"spɛnd","spite":"spaɪt","start":"stɑrt","started":"ˈstɑrtɪd","starts":"stɑrts","statement":"ˈsteɪtmənt","station":"ˈsteɪʃən","stay":"steɪ","step":"stɛp","steps":"stɛps","still":"stɪl","stop":"stɑp","stopping":"ˈstɑpɪŋ","story":"ˈstɔri","strong":"strɔŋ","student's":"ˈstudənts","such":"səʧ","sugar":"ˈʃʊgər","summers":"ˈsəmərz","sun":"sən","sweets":"swits","tab":"tæb","table":"ˈteɪbəl","take":"teɪk","takes":"teɪks","teacher":"ˈtiʧər","teacher's":"ˈtiʧərz","teenager":"ˈtiˌneɪʤər","teenagers":"ˈtiˌneɪʤərz","teeth":"tiθ","tell":"tɛl","temperature":"ˈtɛmpərəʧər","text":"tɛkst","than":"ðən","that":"ðət","that's":"ðæts","the":"ðə","their":"ðɛr","them":"ðɛm","then":"ðɛn","there":"ðɛr","these":"ðiz","they":"ðeɪ","things":"θɪŋz","think":"θɪŋk","thinks":"θɪŋks","this":"ðɪs","threat":"θrɛt","three":"θri","throw":"θroʊ","tigers":"ˈtaɪgərz","time":"taɪm","tired":"taɪərd","to":"tɪ","today":"təˈdeɪ","together":"təˈgɛðər","too":"tu","topic":"ˈtɑpɪk","town":"taʊn","transport":"ˈtrænspɔrt","trees":"triz","trips":"trɪps","true":"tru","try":"traɪ","tsunami":"tsuˈnɑmi","turn":"tərn","turning":"ˈtərnɪŋ","turns":"tərnz","tv":"ˌtɛləˈvɪʒən","typhoon":"ˌtaɪˈfun","under":"ˈəndər","unplug":"ənˈpləg","up":"əp","us":"ˈjuˈɛs","use":"juz","using":"ˈjuzɪŋ","usual":"ˈjuʒəwəl","usually":"ˈjuʒəwəli","vegetables":"ˈvɛʤtəbəlz","verb":"vərb","verbs":"vərbz","very":"ˈvɛri","view":"vju","vocabulary":"voʊˈkæbjəˌlɛri","walk":"wɔk","want":"wɔnt","wants":"wɔnts","war":"wɔr","warm":"wɔrm","warming":"ˈwɔrmɪŋ","waste":"weɪst","watch":"wɔʧ","water":"ˈwɔtər","way":"weɪ","we":"wi","week":"wik","what":"wət","whatever":"ˌwəˈtɛvər","when":"wɪn","where":"wɛr","which":"wɪʧ","who":"hu","why":"waɪ","wildfire":"ˈwaɪldˌfaɪər","will":"wɪl","wind":"wɪnd","with":"wɪθ","word":"wərd","words":"wərdz","work":"wərk","worried":"ˈwərid","worse":"wərs","would":"wʊd","write":"raɪt","wrong":"rɔŋ","year":"jɪr","years":"jɪrz","yellow":"ˈjɛloʊ","yes":"jɛs","you":"ju","young":"jəŋ","your":"jʊr","zero":"ˈziroʊ","review":"ˌrivˈju","acts":"ækts","array":"əreɪ","carbohydrates":"ˌkɑrboʊˈhaɪdreɪts","unfortunately":"ənˈfɔrʧənətli","passage":"ˈpæsɪʤ","spot":"spɑt","fill":"fɪl","chrome":"kroʊm","flipped":"flɪpt","lemonade":"ˈlɛməˈneɪd","downwards":"ˈdaʊnwərdz","selfies":"ˈsɛlˌfiz","basic":"ˈbeɪsɪk","trust":"trəst","vanished":"ˈvænɪʃt","neck":"nɛk","meghan":"ˈmɛgən","tonight":"təˈnaɪt","mark":"mɑrk","those":"ðoʊz","needing":"ˈnidɪŋ","smooth":"smuð","books":"bʊks","until":"ənˈtɪl","online":"ˈɔnˌlaɪn","ukrainian":"juˈkreɪniən","deer":"dɪr","firm":"fərm","ke":"kɛ","nearer":"ˈnɪrər","cheesy":"ˈʧizi","unexpectedly":"ˌənɪkˈspɛktɪdli","hands":"hænz","tokyo":"ˈtoʊkiˌoʊ","ears":"ɪrz","apple":"ˈæpəl","descended":"dɪˈsɛndɪd","fruity":"ˈfruti","morning":"ˈmɔrnɪŋ","enjoyment":"ˌɛnˈʤɔɪmənt","essay":"ˈɛˌseɪ","eyes":"aɪz","surprise":"səˈpraɪz","typical":"ˈtɪpɪkəl","expectations":"ˌɛkspɛkˈteɪʃənz","flashcards":"ˈflæʃˌkɑrdz","sticky":"ˈstɪki","abandoned":"əˈbændənd","throwing":"θroʊɪŋ","wall":"wɔl","drizzle":"ˈdrɪzəl","metal":"ˈmɛtəl","hardly":"ˈhɑrdli","washed":"wɑʃt","news":"nuz","rocket":"ˈrɑkət","campfire":"ˈkæmpˌfaɪər","thought":"θɔt","resist":"rɪˈzɪst","flu":"flu","walked":"wɔkt","needs":"nidz","letter":"ˈlɛtər","surprised":"səˈpraɪzd","cheese":"ʧiz","unclear":"ənˈklɪr","finish":"ˈfɪnɪʃ","grew":"gru","attic":"ˈætɪk","considerably":"kənˈsɪdərəbli","harbour":"ˈhɑrbər","nothing":"ˈnəθɪŋ","scarce":"skɛrs","base":"beɪs","stones":"stoʊnz","flat":"flæt","anna's":"ˈænəz","underground":"ˈəndərˌgraʊnd","excuse":"ɪkˈskjuz","evolutionary":"ˌɛvəˈluʃəˌnɛri","drawing":"drɔɪŋ","freeze":"friz","corner":"ˈkɔrnər","black":"blæk","type":"taɪp","climax":"ˈklaɪˌmæks","adjective":"ˈæʤɪktɪv","pressed":"prɛst","standing":"ˈstændɪŋ","preview":"ˈprivˌju","meanings":"ˈminɪŋz","thing":"θɪŋ","texture":"ˈtɛksʧər","title":"ˈtaɪtəl","containing":"kənˈteɪnɪŋ","heartbeat":"ˈhɑrtˌbit","disaster":"dɪˈzæstər","across":"əˈkrɔs","footsteps":"ˈfʊtˌstɛps","seemed":"simd","noticed":"ˈnoʊtɪst","plain":"pleɪn","ill":"ɪl","unhealthy":"ənˈhɛlθi","follow":"ˈfɑloʊ","mind":"maɪnd","hungry":"ˈhəŋgri","automatically":"ˌɔtəˈmætɪkli","weight":"weɪt","blur":"blər","bar":"bɑr","back":"bæk","mark's":"mɑrks","unconscious":"ˌənˈkɑnʃəs","rewritten":"riˈrɪtən","meet":"mit","min":"mɪn","mint":"mɪnt","data":"ˈdætə","pickles":"ˈpɪkəlz","dangerous":"ˈdeɪnʤərəs","fingertips":"ˈfɪŋgərˌtɪps","distant":"ˈdɪstənt","comes":"kəmz","downloading":"ˈdaʊnˌloʊdɪŋ","bringing":"ˈbrɪŋɪŋ","closer":"ˈkloʊzər","section":"ˈsɛkʃən","without":"wɪˈθaʊt","towards":"təˈwɔrdz","ing":"ɪŋ","jerky":"ˈʤərki","clicked":"klɪkt","definitely":"ˈdɛfənətli","sister":"ˈsɪstər","summer":"ˈsəmər","soft":"sɔft","past":"pæst","concepts":"ˈkɑnsɛpts","added":"ˈædɪd","brain":"breɪn","contains":"kənˈteɪnz","squashed":"skwɑʃt","lap":"læp","prompts":"prɑmpts","pile":"paɪl","birthdays":"ˈbərθˌdeɪz","city":"ˈsɪti","selected":"səˈlɛktɪd","gun":"gən","texts":"tɛksts","damp":"dæmp","paragraphs":"ˈpɛrəˌgræfs","danish":"ˈdeɪnɪʃ","terror":"ˈtɛrər","empty":"ˈɛmti","breathless":"ˈbrɛθləs","japan":"ʤəˈpæn","upgrade":"ˈəpˈgreɪd","claude":"klɔd","influence":"ˈɪnfluəns","cell":"sɛl","surround":"səraʊnd","fog":"fɔg","look":"lʊk","notice":"ˈnoʊtɪs","gooey":"gui","hospital":"ˈhɑˌspɪtəl","i'm":"əm","loomed":"lumd","racing":"ˈreɪsɪŋ","pushed":"pʊʃt","push":"pʊʃ","looked":"lʊkt","description":"dɪˈskrɪpʃən","heart":"hɑrt","barn":"bɑrn","share":"ʃɛr","editor":"ˈɛdɪtər","trying":"traɪɪŋ","banknote":"ˈbæŋkˌnoʊt","perfectly":"ˈpərfəktli","draft":"dræft","high":"haɪ","attractive":"əˈtræktɪv","arrived":"əraɪvd","croissant":"kˌwɑˈsɑnt","teens":"tinz","rev":"rɛv","dread":"drɛd","street":"strit","character":"ˈkɛrɪktər","unnerving":"əˈnərvɪŋ","bridge":"brɪʤ","sweet":"swit","tags":"tægz","silent":"ˈsaɪlənt","reader":"ˈridər","dropped":"drɑpt","flames":"fleɪmz","choice":"ʧɔɪs","photo":"ˈfoʊˌtoʊ","sick":"sɪk","builds":"bɪldz","helping":"ˈhɛlpɪŋ","eb":"ɛb","toggle":"ˈtɑgəl","stepped":"stɛpt","formal":"ˈfɔrməl","stats":"stæts","breath":"brɛθ","certain":"ˈsərtən","consoles":"kənˈsoʊlz","mouldy":"ˈmoʊldi","building":"ˈbɪldɪŋ","crash":"kræʃ","pretzels":"ˈprɛtzəlz","boxes":"ˈbɑksɪz","both":"boʊθ","thirty":"ˈθərˌdi","colds":"koʊldz","rhythms":"ˈrɪðəmz","bolted":"ˈboʊltɪd","focus":"ˈfoʊkɪs","strawberries":"ˈstrɔˌbɛriz","worry":"ˈwəri","woods":"wʊdz","snacking":"sˈnækɪŋ","exercises":"ˈɛksərˌsaɪzɪz","garden":"ˈgɑrdən","fruit":"frut","exceeded":"ɪkˈsidɪd","built":"bɪlt","reactions":"riˈækʃənz","pleasure":"ˈplɛʒər","hammering":"ˈhæmərɪŋ","waking":"ˈweɪkɪŋ","done":"dən","edit":"ˈɛdət","berries":"ˈbɛriz","large":"lɑrʤ","she's":"ʃiz","fix":"fɪks","camera":"ˈkæmərə","australia":"ɔˈstreɪljə","needed":"ˈnidɪd","neutral":"ˈnutrəl","list":"lɪst","williams":"ˈwɪljəmz","releases":"rɪˈlisɪz","written":"ˈrɪtən","relaxed":"rɪˈlækst","canvas":"ˈkænvəs","mode":"moʊd","reading":"ˈrɛdɪŋ","span":"spæn","bottom":"ˈbɑtəm","lock":"lɑk","sundays":"ˈsənˌdiz","blocking":"ˈblɑkɪŋ","chosen":"ˈʧoʊzən","heard":"hərd","loose":"lus","label":"ˈleɪbəl","alternatives":"ɔlˈtərnətɪvz","sweat":"swɛt","new":"nu","huge":"juʤ","walls":"wɔlz","later":"ˈleɪtər","fear":"fɪr","narrow":"ˈnɛroʊ","low":"loʊ","understand":"ˌəndərˈstænd","tried":"traɪd","leaving":"ˈlivɪŋ","control":"kənˈtroʊl","memory":"ˈmɛməri","happy":"ˈhæpi","jake":"ʤeɪk","died":"daɪd","frightening":"ˈfraɪtənɪŋ","definition":"ˌdɛfəˈnɪʃən","ha":"hɑ","morgan":"ˈmɔrgən","transcript":"ˈtrænˌskrɪpt","shape":"ʃeɪp","funny":"ˈfəni","noise":"nɔɪz","away":"əˈweɪ","fresh":"frɛʃ","faster":"ˈfæstər","softly":"ˈsɔftli","unpleasant":"ənˈplɛzənt","oily":"ˈɔɪli","function":"ˈfəŋkʃən","peaches":"ˈpiʧɪz","course":"kɔrs","animal":"ˈænəməl","quickened":"kˈwɪkənd","watching":"ˈwɑʧɪŋ","regularly":"ˈrɛgjələrli","carbonara":"kɑrboʊˈnɑrə","saving":"ˈseɪvɪŋ","far":"fɑr","abruptly":"əˈbrəptli","spine":"spaɪn","comforts":"ˈkəmfərts","tabs":"tæbz","onions":"ˈənjənz","fire":"faɪər","impact":"ˌɪmˈpækt","cooked":"kʊkt","life":"laɪf","shown":"ʃoʊn","something":"ˈsəmθɪŋ","sheets":"ʃits","any":"ˈɛni","anyway":"ˈɛniˌweɪ","chip":"ʧɪp","sugary":"ˈʃʊgəri","hid":"hɪd","beans":"binz","spin":"spɪn","scores":"skɔrz","crossed":"krɔst","hmm":"həm","unable":"əˈneɪbəl","reminds":"riˈmaɪndz","scramble":"ˈskræmbəl","listened":"ˈlɪsənd","safe":"seɪf","nav":"næv","eaten":"ˈitən","download":"ˈdaʊnˌloʊd","trains":"treɪnz","collect":"kəˈlɛkt","phoebe":"ˈfibi","slightly":"sˈlaɪtli","shadow":"ˈʃæˌdoʊ","little":"ˈlɪtəl","bind":"baɪnd","nailed":"neɪld","comfort":"ˈkəmfərt","split":"splɪt","heavy":"ˈhɛvi","pairs":"pɛrz","open":"ˈoʊpən","message":"ˈmɛsɪʤ","audio":"ˈɑdiˌoʊ","spoonful":"ˈspunˌfʊl","shuffle":"ˈʃəfəl","crackers":"ˈkrækərz","ten":"tɛn","keeps":"kips","bodies":"ˈbɑdiz","sorting":"ˈsɔrtɪŋ","curry":"ˈkəri","ahead":"əˈhɛd","fight":"faɪt","practice":"ˈpræktɪs","notes":"noʊts","nightfall":"ˈnaɪtˌfɔl","threatening":"θˈrɛtənɪŋ","simply":"ˈsɪmpli","height":"haɪt","speakers":"ˈspikərz","spans":"spænz","bake":"beɪk","speed":"spid","hung":"həŋ","endings":"ˈɛndɪŋz","woke":"woʊk","note":"noʊt","crept":"krɛpt","biscuits":"ˈbɪskəts","ripe":"raɪp","saw":"sɔ","mental":"ˈmɛntəl","gum":"gəm","crispy":"ˈkrɪspi","body's":"ˈbɑdiz","breakfast":"ˈbrɛkfəst","ancestors":"ˈænˌsɛstərz","select":"səˈlɛkt","recording":"rɪˈkɔrdɪŋ","made":"meɪd","six":"sɪks","expected":"ɪkˈspɛktɪd","feelings":"ˈfilɪŋz","cherries":"ˈʧɛriz","through":"θru","shook":"ʃʊk","bushes":"ˈbʊʃəz","called":"kɔld","smoother":"sˈmuðər","pleasant":"ˈplɛzənt","pounding":"ˈpaʊndɪŋ","came":"keɪm","survive":"sərˈvaɪv","bt":"ˈbiˈti","people's":"ˈpipəlz","flip":"flɪp","age":"eɪʤ","values":"ˈvæljuz","retreat":"riˈtrit","music":"mˈjuzɪk","looking":"ˈlʊkɪŋ","counts":"kaʊnts","afraid":"əˈfreɪd","moves":"muvz","north":"nɔrθ","browser":"ˈbraʊzər","thoughts":"θɔts","stretched":"strɛʧt","scattered":"ˈskætərd","thin":"θɪn","calories":"ˈkælɔˌriz","someone":"ˈsəmˌwən","rose":"roʊz","console":"ˈkɑnsoʊl","mushroom":"ˈməʃrum","value":"ˈvælju","suffocating":"ˈsəfəˌkeɪtɪŋ","spicy":"ˈspaɪsi","cross":"krɔs","head":"hɛd","parties":"ˈpɑrtiz","trembling":"ˈtrɛmbəlɪŋ","belly":"ˈbɛli","hawkins":"ˈhɔkɪnz","overtake":"ˈoʊvərˌteɪk","ingredient":"ˌɪnˈgridiənt","twist":"twɪst","excited":"ɪkˈsaɪtɪd","kept":"kɛpt","parse":"pɑrs","opt":"ɑpt","tooth":"tuθ","smells":"smɛlz","create":"kriˈeɪt","fingers":"ˈfɪŋgərz","meaning":"ˈminɪŋ","connecting":"kəˈnɛktɪŋ","brownie":"ˈbraʊni","caption":"ˈkæpʃən","emotions":"ˈɪˌmoʊʃənz","coming":"ˈkəmɪŋ","slices":"sˈlaɪsɪz","reads":"ridz","mousse":"mus","given":"ˈgɪvɪn","miss":"mɪs","flickered":"ˈflɪkərd","notebook":"ˈnoʊtˌbʊk","join":"ʤɔɪn","pour":"pɔr","abbreviations":"əˌbriviˈeɪʃənz","mouth":"maʊθ","several":"ˈsɛvərəl","along":"əˈlɔŋ","panel":"ˈpænəl","marshmallow":"ˈmɑrʃˌmɛloʊ","picked":"pɪkt","trunk":"trəŋk","thirteen":"ˈθərˈtin","cast":"kæst","saved":"seɪvd","potato":"pəˈteɪˌtoʊ","sounds":"saʊnz","engulfed":"ɪnˈgəlft","setting":"ˈsɛtɪŋ","tasted":"ˈteɪstɪd","deep":"dip","tightened":"ˈtaɪtənd","front":"frənt","hedge":"hɛʤ","flash":"flæʃ","display":"dɪˈspleɪ","meaty":"ˈmiti","snack":"snæk","butter":"ˈbətər","center":"ˈsɛnər","suspense":"səˈspɛns","disappeared":"ˌdɪsəˈpɪrd","brownies":"ˈbraʊniz","chase":"ʧeɪs","borscht":"bɔrʃt","compare":"kəmˈpɛr","mile":"maɪl","double":"ˈdəbəl","doors":"dɔrz","curtain":"ˈkərtən","burning":"ˈbərnɪŋ","ink":"ɪŋk","deals":"dilz","laptops":"ˈlæpˌtɑps","single":"ˈsɪŋgəl","frightened":"ˈfraɪtənd","few":"fju","bulb":"bəlb","apples":"ˈæpəlz","reach":"riʧ","coffee":"ˈkɔfi","sauce":"sɔs","mysterious":"mɪˈstɪriəs","snow":"snoʊ","space":"speɪs","el":"ɛl","haven":"ˈheɪvən","trainor":"ˈtreɪnər","figure":"ˈfɪgjər","mentioned":"ˈmɛnʃənd","well":"wɛl","nutty":"ˈnəti","windows":"ˈwɪndoʊz","frames":"freɪmz","calm":"kɑm","complained":"kəmˈpleɪnd","guard":"gɑrd","homemade":"ˈhoʊˈmeɪd","steak":"steɪk","straight":"streɪt","tiny":"ˈtaɪni","speaker":"ˈspikər","sea":"si","parts":"pɑrts","avoid":"əˈvɔɪd","inside":"ˌɪnˈsaɪd","anyone":"ˈɛniˌwən","stopped":"stɑpt","vanish":"ˈvænɪʃ","salad":"ˈsæləd","found":"faʊnd","whispered":"ˈwɪspərd","myself":"ˌmaɪˈsɛlf","were":"wər","happiness":"ˈhæpinəs","creaked":"krikt","random":"ˈrændəm","wolf":"wʊlf","headphones":"ˈhɛdˌfoʊnz","glow":"gloʊ","writer":"ˈraɪtər","you've":"juv","physical":"ˈfɪzɪkəl","spice":"spaɪs","lift":"lɪft","cherry":"ˈʧɛri","helped":"hɛlpt","hormones":"ˈhɔrˌmoʊnz","cinnamon":"ˈsɪnəmən","unsure":"ənˈʃʊr","cannot":"ˈkænɑt","daring":"ˈdɛrɪŋ","place":"pleɪs","lived":"lɪvd","drifted":"ˈdrɪftɪd","following":"ˈfɑloʊɪŋ","image":"ˈɪmɪʤ","narrator":"ˈnɛreɪtər","final":"ˈfaɪnəl","shake":"ʃeɪk","feels":"filz","weak":"wik","disappear":"ˌdɪsəˈpɪr","adventurous":"ædˈvɛnʧərəs","rich":"rɪʧ","writes":"raɪts","gone":"gɔn","draw":"drɔ","isn't":"ˈɪzənt","cards":"kɑrdz","bakery":"ˈbeɪkəri","close":"kloʊz","regulates":"ˈrɛgjəˌleɪts","appeal":"əˈpil","around":"əraʊnd","bag":"bæg","stressed":"strɛst","social":"ˈsoʊʃəl","door":"dɔr","crisp":"krɪsp","yourself":"ˈjɔrsɛlf","delicious":"dɪˈlɪʃəs","chocolate":"ˈʧɔklət","ringing":"ˈrɪŋɪŋ","siren":"ˈsaɪrən","mistakes":"mɪˈsteɪks","plum":"pləm","dataset":"ˈdeɪtəˌsɛt","anagram":"ˈænəˌgræm","page":"peɪʤ","hoped":"hoʊpt","returning":"rɪˈtərnɪŋ","worked":"wərkt","i've":"aɪv","darkness":"ˈdɑrknəs","bowl":"boʊl","chickens":"ˈʧɪkənz","depict":"dɪˈpɪkt","chest":"ʧɛst","making":"ˈmeɪkɪŋ","examples":"ɪgˈzæmpəlz","hair":"hɛr","hall":"hɔl","headphone":"ˈhɛdˌfoʊn","barely":"ˈbɛrli","likes":"laɪks","difficult":"ˈdɪfəkəlt","melody":"ˈmɛlədi","direction":"dɪˈrɛkʃɪn","technology":"tɛkˈnɑləʤi","thief":"θif","correctly":"kərˈɛktli","opts":"ɑpts","boost":"bust","seconds":"ˈsɛkəndz","differs":"ˈdɪfərz","fridge":"frɪʤ","nobody":"ˈnoʊˌbɑˌdi","we've":"wiv","weekends":"ˈwiˌkɛndz","opening":"ˈoʊpənɪŋ","fatty":"ˈfæti","peach":"piʧ","juice":"ʤus","fell":"fɛl","skin":"skɪn","adjectives":"ˈæʤɪktɪvz","score":"skɔr","grandma's":"ˈgrændˌmɑz","meals":"milz","storm":"stɔrm","race":"reɪs","sad":"sæd","vibes":"vaɪbz","candle":"ˈkændəl","null":"nəl","golden":"ˈgoʊldən","spread":"sprɛd","tunnel":"ˈtənəl","pitch":"pɪʧ","might":"maɪt","japanese":"ˌʤæpəˈniz","document":"ˈdɑkjəmɛnt","bounces":"ˈbaʊnsɪz","broke":"broʊk","agreed":"əˈgrid","dry":"draɪ","exceed":"ɪkˈsid","they've":"ðeɪv","bang":"bæŋ","toast":"toʊst","recently":"ˈrisəntli","circle":"ˈsərkəl","kitchen":"ˈkɪʧən","rice":"raɪs","we're":"wɪr","pizza":"ˈpitsə","listen":"ˈlɪsən","sixteen":"ˈsɪkˈstin","waiting":"ˈweɪtɪŋ","eerily":"ˈɪrəli","stood":"stʊd","television":"ˈtɛləˌvɪʒən","once":"wəns","whole":"hoʊl","startled":"ˈstɑrtəld","voice":"vɔɪs","blob":"blɑb","society":"soʊˈsaɪɪti","moved":"muvd","village":"ˈvɪlɪʤ","partial":"ˈpɑrʃəl","exhaustion":"ɪgˈzɔsʧən","closest":"ˈkloʊsəst","plate":"pleɪt","pickled":"ˈpɪkəld","opened":"ˈoʊpənd","writing":"ˈraɪtɪŋ","thinking":"ˈθɪŋkɪŋ","turned":"tərnd","love":"ləv","reset":"ˈrisɛt","anticipation":"ænˌtɪsəˈpeɪʃən","conversational":"ˌkɑnvərˈseɪʃənəl","cream":"krim","grandma":"ˈgrændmɑ","features":"ˈfiʧərz","villagers":"ˈvɪlɪʤərz","beneath":"bɪˈniθ","chin":"ʧɪn","tower":"taʊər","bank":"bæŋk","wrote":"roʊt","beat":"bit","shared":"ʃɛrd","fields":"fildz","rule":"rul","hole":"hoʊl","shine":"ʃaɪn","cameras":"ˈkæmərəz","craving":"ˈkreɪvɪŋ","american":"əˈmɛrɪkən","according":"əˈkɔrdɪŋ","alone":"əˈloʊn","gave":"geɪv","favourite":"ˈfeɪvərɪt","task":"tæsk","beam":"bim","dipped":"dɪpt","begun":"ˈbeɪgən","selects":"səˈlɛkts","line":"laɪn","lovely":"ˈləvli","remove":"riˈmuv","felt":"fɛlt","mobile":"ˈmoʊbəl","arms":"ɑrmz","fried":"frid","blocks":"blɑks","exactly":"ɪgˈzæktli","behavior":"bɪˈheɪvjər","ways":"weɪz","rising":"ˈraɪzɪŋ","pasta":"ˈpɑstə","doughy":"doʊi","smelling":"sˈmɛlɪŋ","pound":"paʊnd","melted":"ˈmɛltɪd","clung":"kləŋ","upstairs":"əpˈstɛrz","hide":"haɪd","shuffled":"ˈʃəfəld","heavier":"ˈhɛviər","regulate":"ˈrɛgjəˌleɪt","noticing":"ˈnoʊtɪsɪŋ","card":"kɑrd","send":"sɛnd","click":"klɪk","pie":"paɪ","cuisine":"kwɪˈzin","detailed":"dɪˈteɪld","replace":"ˌriˈpleɪs","nearest":"ˈnɪrəst","rustle":"ˈrəsəl","discuss":"dɪˈskəs","bold":"boʊld","ended":"ˈɛndɪd","inputs":"ˈɪnˌpʊts","sure":"ʃʊr","else":"ɛls","rough":"rəf","unsettling":"ənˈsɛtəlɪŋ","fall":"fɔl","stage":"steɪʤ","snap":"snæp","block":"blɑk","dopamine":"ˈdɑpəˌmaɪn","tasting":"ˈteɪstɪŋ","id":"ˈaɪˈdi","completely":"kəmˈplitli","items":"ˈaɪtəmz","bolt":"boʊlt","solid":"ˈsɑləd","information":"ˌɪnˌfɔrˈmeɪʃən","tight":"taɪt","settled":"ˈsɛtəld","quick":"kwɪk","travels":"ˈtrævəlz","piece":"pis","foreign":"ˈfɔrən","reveal":"rɪˈvil","forward":"ˈfɔrwərd","marshmallows":"ˈmɑrʃˌmɛloʊz","scratching":"ˈskræʧɪŋ","poured":"pɔrd","slowly":"sˈloʊli","result":"rɪˈzəlt","happened":"ˈhæpənd","ready":"ˈrɛdi","chicken":"ˈʧɪkən","informal":"ˌɪnˈfɔrməl","sour":"saʊər","store":"stɔr","map":"mæp","boy":"bɔɪ","yet":"jɛt","splice":"splaɪs","tense":"tɛns","sharp":"ʃɑrp","loud":"laʊd","disturbed":"dɪˈstərbd","tip":"tɪp","internet":"ˈɪntərˌnɛt","enter":"ˈɛnər","laptop":"ˈlæpˌtɑp","was":"wɑz","deafening":"ˈdɛfənɪŋ","chats":"ʧæts","began":"bɪˈgæn","spelling":"ˈspɛlɪŋ","tasks":"tæsks","learned":"ˈlərnɪd","possible":"ˈpɑsəbəl","unusual":"ənˈjuˌʒuəl","student":"ˈstudənt","unset":"ˈənˈsɛt","happily":"ˈhæpəli","inch":"ɪnʧ","habit":"ˈhæbət","experience":"ɪkˈspɪriəns","suddenly":"ˈsədənli","muffled":"ˈməfəld","drift":"drɪft","strange":"streɪnʤ","corridor":"ˈkɔrɪdər","tot":"tɑt","famous":"ˈfeɪməs","crowd":"kraʊd","trim":"trɪm","echoed":"ˈɛkoʊd","soaked":"soʊkt","tone":"toʊn","midnight":"ˈmɪdˌnaɪt","steadily":"ˈstɛdəli","bread":"brɛd","bite":"baɪt","lines":"laɪnz","here":"hir","act":"ækt","assign":"əˈsaɪn","gate":"geɪt","width":"wɪdθ","behind":"bɪˈhaɪnd","target":"ˈtərgət","ear":"ɪr","complex":"ˈkɑmplɛks","meal":"mil","finally":"ˈfaɪnəli","ideas":"aɪˈdiəz","absolutely":"ˌæbsəˈlutli","onto":"ˈɔntu","baked":"beɪkt","designed":"dɪˈzaɪnd","worrying":"ˈwəriɪŋ","doom":"dum","did":"dɪd","sleeping":"sˈlipɪŋ","breathed":"briðd","appeared":"əˈpɪrd","meg":"mɛg","feeling":"ˈfilɪŋ","shoulder":"ˈʃoʊldər","memories":"ˈmɛməriz","object":"ˈɑbʤɛkt","after":"ˈæftər","hold":"hoʊld","floor":"flɔr","hesitated":"ˈhɛzɪˌteɪtɪd","roasted":"ˈroʊstɪd","norm":"nɔrm","shiver":"ˈʃɪvər","although":"ˌɔlˈðoʊ","listening":"ˈlɪsənɪŋ","engine":"ˈɪnʤən","complicated":"ˈkɑmpləˌkeɪtəd","ever":"ˈɛvər","plenty":"ˈplɛnti","amy's":"ˈeɪmiz","ok":"ˈoʊˈkeɪ","dough":"doʊ","pair":"pɛr","emails":"iˈmeɪlz","smoke":"smoʊk","includes":"ˌɪnˈkludz","same":"seɪm","slow":"sloʊ","tall":"tɔl","properly":"ˈprɑpərli","round":"raʊnd","fuel":"fjuəl","lis":"lɪs","lemon":"ˈlɛmən","salt":"sɔlt","autumn":"ˈɔtəm","wave":"weɪv","color":"ˈkələr","almost":"ˈɔlˌmoʊst","pieces":"ˈpisɪz","drinks":"drɪŋks","distance":"ˈdɪstəns","ward":"wɔrd","nervous":"ˈnərvəs","explain":"ɪkˈspleɪn","tag":"tæg","scream":"skrim","pepper":"ˈpɛpər","trapped":"træpt","senses":"ˈsɛnsɪz","captions":"ˈkæpʃənz","rock":"rɑk","whisper":"ˈwɪspər","got":"gɑt","notices":"ˈnoʊtɪsɪz","tablets":"ˈtæbləts","cereals":"ˈsɪriəlz","been":"bɪn","seeing":"siɪŋ","surface":"ˈsərfəs","verify":"ˈvɛrəˌfaɪ","food":"fud","string":"strɪŋ","crouching":"ˈkraʊʧɪŋ","downloads":"ˈdaʊnˌloʊdz","filter":"ˈfɪltər","button":"ˈbətən","stillness":"ˈstɪlnəs","prices":"ˈpraɪsɪz","slope":"sloʊp","banks":"bæŋks","begins":"bɪˈgɪnz","there's":"ðɛrz","snacks":"snæks","buttery":"ˈbətəri","again":"əˈgɛn","expects":"ɪkˈspɛkts","end":"ɛnd","quietly":"kˈwaɪətli","filling":"ˈfɪlɪŋ","crying":"kraɪɪŋ","math":"mæθ","dani":"ˈdɑni","moving":"ˈmuvɪŋ","curious":"ˈkjʊriəs","quicken":"kˈwɪkən","omission":"oʊˈmɪʃən","homework":"ˈhoʊmˌwərk","soup":"sup","checked":"ʧɛkt","creates":"kriˈeɪts","move":"muv","part":"pɑrt","creak":"krik","among":"əˈməŋ","playground":"ˈpleɪˌgraʊnd","quiet":"kwaɪət","sweating":"sˈwɛtɪŋ","shift":"ʃɪft","pic":"pɪk","crust":"krəst","used":"juzd","apply":"əˈplaɪ","ex":"ɛks","dried":"draɪd","scene":"sin","rules":"rulz","happening":"ˈhæpənɪŋ","pace":"peɪs","cake":"keɪk","changed":"ʧeɪnʤd","handle":"ˈhændəl","exercise":"ˈɛksərˌsaɪz","silence":"ˈsaɪləns","reached":"riʧt","juicy":"ˈʤusi","ve":"vi","casting":"ˈkæstɪŋ","lose":"luz","growled":"graʊld","lunchtime":"ˈlənʧˌtaɪm","rooted":"ˈrutɪd","return":"rɪˈtərn","almonds":"ˈɑlməndz","dripped":"drɪpt","stairs":"stɛrz","wood":"wʊd","uneasy":"əˈnizi","bedroom":"ˈbɛˌdrum","child":"ʧaɪld","panic":"ˈpænɪk","self":"sɛlf","release":"riˈlis","squeezed":"skwizd","greasy":"ˈgrisi","feature":"ˈfiʧər","thick":"θɪk","talking":"ˈtɔkɪŋ","grease":"gris","main":"meɪn","porridge":"ˈpɔrəʤ","perfect":"ˈpərˌfɪkt","describe":"dɪˈskraɪb","relief":"rɪˈlif","grandparents":"ˈgrændˌpɛrənts","groan":"groʊn","mia":"ˈmiə","delete":"dɪˈlit","verdict":"ˈvərdɪkt","marked":"mɑrkt","build":"bɪld","hormone":"ˈhɔrˌmoʊn","hear":"hir","they're":"ðɛr","sight":"saɪt","toasted":"ˈtoʊstɪd","reaction":"riˈækʃən","company":"ˈkəmpəˌni","name":"neɪm","tension":"ˈtɛnʃən","appetite":"ˈæpəˌtaɪt","eyelids":"ˈaɪˌlɪdz","recommend":"ˌrɛkəˈmɛnd","winter":"ˈwɪntər","correction":"kərˈɛkʃən","jumping":"ˈʤəmpɪŋ","options":"ˈɔpʃənz","floorboard":"ˈflɔrˌbɔrd","tells":"tɛlz","item":"ˈaɪtəm","boolean":"buˈliən","machine":"məˈʃin","held":"hɛld","mist":"mɪst","sample":"ˈsæmpəl","though":"ðoʊ","tick":"tɪk","movement":"ˈmuvmənt","consumption":"kənˈsəmʃən","caused":"kɔzd","hills":"hɪlz","laugh":"læf","instincts":"ˈɪnstɪŋkts","cookies":"ˈkʊkiz","before":"ˌbiˈfɔr","owns":"oʊnz","shrank":"ʃræŋk","partner":"ˈpɑrtnər","bright":"braɪt","interviews":"ˈɪntərvˌjuz","staircase":"ˈstɛrˌkeɪs","scared":"skɛrd","unexpected":"ˌənɪkˈspɛktɪd","track":"træk","nut":"nət","echo":"ˈɛkoʊ","li":"li","file":"faɪl","sel":"sɛl","crunchy":"ˈkrənʧi","engulf":"ɪnˈgəlf","flicker":"ˈflɪkər","stared":"stɛrd","creeping":"ˈkripɪŋ","retreated":"riˈtritɪd","style":"staɪl","tremble":"ˈtrɛmbəl","footstep":"ˈfʊtˌstɛp","sense":"sɛns","helpers":"ˈhɛlpərz","shadows":"ˈʃæˌdoʊz","whether":"ˈwɛðər","photos":"ˈfoʊˌtoʊz","top":"tɔp","being":"biɪŋ","manage":"ˈmænɪʤ","boots":"buts","times":"taɪmz","purely":"ˈpjʊrli","touching":"ˈtəʧɪŋ","chunks":"ʧəŋks","precise":"prɪˈsaɪs","amounts":"əˈmaʊnts","imaginative":"ˌɪˈmæʤənətɪv","sound":"saʊnd","blood":"bləd","olives":"ˈɑlɪvz","burger":"ˈbərgər","appears":"əˈpɪrz","toddlers":"ˈtɑdlərz","reassure":"ˌriəˈʃʊr","smiled":"smaɪld","rushed":"rəʃt","unfamiliar":"ˌənfəˈmɪljər","headings":"ˈhɛdɪŋz","dance":"dæns","like":"laɪk","slice":"slaɪs","gap":"gæp","danger":"ˈdeɪnʤər","polite":"pəˈlaɪt","fit":"fɪt","realises":"ˈriəˌlaɪzɪz","he's":"hiz","wet":"wɛt","drew":"dru","stand":"stænd","window":"ˈwɪndoʊ","abyss":"əˈbɪs","wash":"wɑʃ","videos":"ˈvɪdioʊz","cook":"kʊk","lamp":"læmp","next":"nɛkst","essential":"ɛˈsɛnʃəl","closed":"kloʊzd","check":"ʧɛk","hum":"həm","shows":"ʃoʊz","language":"ˈlæŋgwɪʤ","jam":"ʤæm","exciting":"ɪkˈsaɪtɪŋ","glistened":"ˈglɪsənd","copy":"ˈkɑpi","taste":"teɪst","set":"sɛt","smoky":"sˈmoʊki","dessert":"dɪˈzərt","moor":"mʊr","regulated":"ˈrɛgjəˌleɪtɪd","amazing":"əˈmeɪzɪŋ","works":"wərks","drink":"drɪŋk","level":"ˈlɛvəl","effects":"ˈifɛkts","weakness":"ˈwiknəs","eerie":"ˈɪri","icy":"ˈaɪsi","sudden":"ˈsədən","foods":"fudz","gaining":"ˈgeɪnɪŋ","rhythm":"ˈrɪðəm","swung":"swəŋ","total":"ˈtoʊtəl","graveyard":"ˈgreɪvˌjɑrd","falling":"ˈfɑlɪŋ","tablet":"ˈtæblət","loves":"ləvz","pan":"pæn","media":"ˈmidiə","rewrite":"ˈriˌraɪt","none":"nən","fat":"fæt","blog":"blɔg","midday":"ˈmɪdˌdeɪ","cover":"ˈkəvər","unpleasantly":"ənˈplɛzəntli","chemicals":"ˈkɛmɪkəlz","differently":"ˈdɪfərˈɛntli","echoing":"ˈɛkoʊɪŋ","don":"dɑn","teen":"tin","answers":"ˈænsərz","took":"tʊk","ceiling":"ˈsilɪŋ","forehead":"ˈfɔrhɛd","aria":"ˈɑriə","became":"bɪˈkeɪm","files":"faɪlz","pane":"peɪn","overtook":"ˌoʊvərˈtʊk","enjoyed":"ˌɛnˈʤɔɪd","square":"skwɛr","anna":"ˈænə","catching":"ˈkæʧɪŋ","cellar":"ˈsɛlər","descend":"dɪˈsɛnd","sheer":"ʃɪr","dish":"dɪʃ","popular":"ˈpɑpjələr","builder":"ˈbɪldər","re":"ri","disappointment":"ˌdɪsəˈpɔɪntmənt","two":"tu","chewing":"ʧuɪŋ","hidden":"ˈhɪdən","you're":"jʊr","ran":"ræn","hallway":"ˈhɔlˌweɪ","input":"ˈɪnˌpʊt","stores":"stɔrz","lost":"lɔst","length":"lɛŋθ","air":"ɛr","italian":"ˌɪˈtæljən","undefined":"ˌəndɪˈfaɪnd","stomach":"ˈstəmək","hadn't":"ˈhædənt","conversation":"ˌkɑnvərˈseɪʃən","twelve":"twɛlv","false":"fɔls","followed":"ˈfɑloʊd","biting":"ˈbaɪtɪŋ","queue":"kju","thunder":"ˈθəndər","within":"wɪˈθɪn","shiny":"ˈʃaɪni","grandmother's":"ˈgrændˌməðərz","sorry":"ˈsɑri","dark":"dɑrk","article":"ˈɑrtɪkəl","controlled":"kənˈtroʊld","smell":"smɛl","messy":"ˈmɛsi","test":"tɛst","stranger":"ˈstreɪnʤər","badly":"ˈbædli","unscramble":"ənˈskræmbəl","routine":"ruˈtin","lunch":"lənʧ","what's":"wəts","hesitate":"ˈhɛzəˌteɪt","buttons":"ˈbətənz","formed":"fɔrmd","canon":"ˈkænən","instead":"ˌɪnˈstɛd","active":"ˈæktɪv","creep":"krip","unit":"ˈjunɪt","knew":"nu","bit":"bɪt","cucumbers":"ˈkjukəmbərz","thai":"taɪ","video":"ˈvɪdioʊ","warmest":"ˈwɔrməst","talk":"tɔk","impending":"ˌɪmˈpɛndɪŋ","sec":"sɛk","count":"kaʊnt","tastes":"teɪsts","left":"lɛft","edge":"ɛʤ","intro":"ˈɪntroʊ","pause":"pɔz","josh":"ʤɑʃ","run":"rən","hearing":"ˈhirɪŋ","narrowed":"ˈnɛroʊd","dim":"dɪm","macaroni":"ˌmækərˈoʊni","locked":"lɑkt","humble":"ˈhəmbəl","went":"wɛnt","triggered":"ˈtrɪgərd","nuts":"nəts","world":"wərld","creamy":"ˈkrimi","incorrect":"ˌɪnkərˈɛkt","boats":"boʊts","claustrophobic":"ˌklɔstrəˈfoʊbɪk","either":"ˈiðər","dumplings":"ˈdəmplɪŋz","pears":"pɛrz","personal":"ˈpərsɪnəl","fine":"faɪn","eggs":"ɛgz","letters":"ˈlɛtərz","statements":"ˈsteɪtmənts","knock":"nɑk","oh":"oʊ","valley":"ˈvæli","prototype":"ˈproʊtoʊˌtaɪp","chemical":"ˈkɛmɪkəl","hit":"hɪt","throat":"θroʊt","feet":"fit","bell":"bɛl","drop":"drɔp","checklist":"ˈʧɛˌklɪst","loom":"lum","key":"ki","pay":"peɪ","crunch":"krənʧ","substance":"ˈsəbstəns","whose":"huz","game":"geɪm","sends":"sɛndz","bird":"bərd","soon":"sun","pinch":"pɪnʧ","leaves":"livz","torch":"tɔrʧ","matching":"ˈmæʧɪŋ","early":"ˈərli","discussion":"dɪˈskəʃən","told":"toʊld","gasped":"gæspt","walking":"ˈwɔkɪŋ","gasp":"gæsp","flooded":"ˈflədɪd","lingered":"ˈlɪŋgərd","oven":"ˈəvən","let":"lɛt","pick":"pɪk","chilly":"ˈʧɪli","telling":"ˈtɛlɪŋ","cabin":"ˈkæbən","auto":"ˈɔtoʊ","amy":"ˈeɪmi","gaps":"gæps","relieved":"rɪˈlivd","bed":"bɛd","version":"ˈvərʒən","granola":"grəˈnoʊlə","voices":"ˈvɔɪsɪz","swallowing":"sˈwɑloʊɪŋ","while":"waɪl","link":"lɪŋk","catch":"kæʧ","trigger":"ˈtrɪgər","remember":"rɪˈmɛmbər","going":"goʊɪŋ","quotes":"kwoʊts","covered":"ˈkəvərd","actually":"ˈæˌkʧuəli","waited":"ˈweɪtɪd","detail":"ˈditeɪl","especially":"əˈspɛʃəli","chips":"ʧɪps","childhood":"ˈʧaɪlˌdhʊd","fin":"fɪn","touch":"təʧ","doll":"dɑl","including":"ˌɪnˈkludɪŋ","break":"breɪk","clearly":"ˈklɪrli","legs":"lɛgz","nice":"nis","salty":"ˈsɔlti","faint":"feɪnt","breathe":"brið","gloom":"glum","describes":"dɪˈskraɪbz","stone":"stoʊn","exit":"ˈɛksət","free":"fri"};
 const ipaOf=t=>{const parts=clean(t).toLowerCase().match(/[a-z']+/g)||[];const out=parts.map(p=>IPA[p]);return out.every(Boolean)?out.join(' '):''};
 
@@ -875,6 +878,8 @@ const LIB={
  sites:[{t:'Quizlet',u:'https://quizlet.com'},{t:'Wordwall',u:'https://wordwall.net'}]
 };
 const GRAMMAR_TITLE={zc:'Zero conditional',op:'Giving your opinion'};
+/* a grammar topic: built in, or read from an uploaded lesson ("u:…") */
+function gTitle(id){if(GRAMMAR_TITLE[id])return GRAMMAR_TITLE[id];try{const it=gEd().added.find(x=>x.id===id);return it?it.title:''}catch(e){return ''}}
 
 const HW={
  '4H':{title:'Homework 4H · Climate change',due:'before our next lesson',
@@ -946,11 +951,11 @@ function initDB(){
   try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!DB||DB.v!==4||!DB.students) DB=freshDB();
   {const F=freshDB();['myWords','links','best'].forEach(k=>{if(DB[k]===undefined)DB[k]=F[k]})}
-  if(!DB.payCleared){(DB.roster||[]).forEach(r=>{delete r.pay});DB.payCleared=1} /* test payments from the screenshot: cleared once */
+  if(!DB.payRemoved){(DB.roster||[]).forEach(r=>{delete r.pay});delete DB.payShow;delete DB.payCleared;DB.payRemoved=1} /* payments are not kept on the platform */
   /* the student list lives in DB.roster (you can add, rename and archive students); first run: from the payment sheet */
-  if(!DB.roster)DB.roster=STUDENTS.map(s=>({id:s.id,name:s.name,pay:null,lang:RU_STUDENTS.includes(s.id)?'ru':'ua'}));
+  if(!DB.roster)DB.roster=STUDENTS.map(s=>({id:s.id,name:s.name,lang:RU_STUDENTS.includes(s.id)?'ru':'ua'}));
 
-  STUDENTS.length=0;DB.roster.filter(r=>!r.archived).forEach(r=>STUDENTS.push({id:r.id,name:r.name,pay:r.pay||null}));
+  STUDENTS.length=0;DB.roster.filter(r=>!r.archived).forEach(r=>STUDENTS.push({id:r.id,name:r.name}));
   STUDENTS.forEach(s=>{const e=emptyStudent(),st=DB.students[s.id];if(!st){DB.students[s.id]=e;return}Object.keys(e).forEach(k=>{if(st[k]===undefined)st[k]=e[k]})});
   if(!STUDENTS.some(s=>s.id===DB.cur))DB.cur=(STUDENTS[0]||{}).id;
   S=DB.students[DB.cur]||DB.students[(STUDENTS[0]||{}).id];
@@ -969,7 +974,7 @@ const me=()=>STUDENTS.find(s=>s.id===DB.cur)||{id:'',name:'—'};
 const now=()=>Date.now()+DB.dayOffset*DAY;
 const W=id=>S.words.find(w=>w.id===id);
 const course=()=>LIB.courses.find(c=>c.id===S.course);
-const lessonById=id=>{for(const c of LIB.courses)for(const l of c.lessons)if(l.id===id)return l;if(/^up:/.test(id)){const x=upById(id.slice(3));return{id,title:'🌐 '+(x?x.title:'Lesson'),up:id.slice(3),words:x&&x.words&&x.words.length?id:null}}if(/^bl:/.test(id)){const b=blById(id.slice(3));return{id,title:'🧱 '+(b?b.title:'Lesson')}}if(/^ex:/.test(id)){const b=exById(id.slice(3));return{id,title:'🧩 '+(b?b.title:'Exercise')}}if(/^bk:/.test(id)){const b=(DB.books||[]).find(x=>'bk:'+x.id===id);return{id,title:'📖 '+(b?b.title:'Book')}}return{id,title:id}};
+const lessonById=id=>{for(const c of LIB.courses)for(const l of c.lessons)if(l.id===id)return l;if(/^up:/.test(id)){const x=upById(id.slice(3));return{id,title:'🌐 '+(x?x.title:'Lesson'),up:id.slice(3),words:x&&x.words&&x.words.length?id:null,grammar:x&&x.grammar||[]}}if(/^bl:/.test(id)){const b=blById(id.slice(3));return{id,title:'🧱 '+(b?b.title:'Lesson')}}if(/^ex:/.test(id)){const b=exById(id.slice(3));return{id,title:'🧩 '+(b?b.title:'Exercise')}}if(/^bk:/.test(id)){const b=(DB.books||[]).find(x=>'bk:'+x.id===id);return{id,title:'📖 '+(b?b.title:'Book')}}return{id,title:id}};
 const setTitle=id=>lessonById(id).title;
 /* words are grouped by the day they were added */
 const dateKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -980,16 +985,6 @@ function groups(){
 }
 const groupLabel=(g,loc)=>fmtD(keyToTs(g.key),loc)+(g.lessons.length?' · '+g.lessons.join(', '):'');
 const dupCount=()=>{const c={};S.words.forEach(w=>{const k=norm(clean(w.term));c[k]=(c[k]||0)+1});return c};
-function balInfo(p){
-  if(!p)return{cls:'none',long:'Цього учня ще немає в таблиці оплат.',ua:null};
-  const b=p.balance,n=p.lessons,ur=k=>k%10===1&&k%100!==11?'урок':(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20))?'уроки':'уроків';
-  if(p.type==='оплата наперед'){
-    if(b>=0){const left=Math.floor(b/p.price);return{cls:'ok',long:`Передплачено ${b} грн ≈ ${left} ${ur(left)}`,ua:`Передплачено: ${b} грн — вистачить ще на ${left} ${ur(left)}`}}
-    return{cls:'bad',long:`Борг ${-b} грн`,ua:`До оплати: ${-b} грн`};
-  }
-  if(b<0)return{cls:'warn',long:`До оплати ${-b} грн за ${n} ${ur(n)}`,ua:`До оплати: ${-b} грн за ${n} ${ur(n)} (${p.price} грн за урок)`};
-  return{cls:'ok',long:'Усе оплачено',ua:'Усе оплачено ✔'};
-}
 const lessonDates=()=>(S.visits||[]).map(v=>v.at).sort((a,b)=>a-b);
 /* ---- schedule: weekly slots + one-off lessons + cancelled dates ---- */
 const DOW_UA=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1069,7 +1064,7 @@ const TTABS=[['students','👥 Students'],['materials','📚 Materials'],['check
 let cur='teacher', tTab='students', gTopic=null, sess=null, game=null, wFilter='all', studyMode='mixed', tc=null, selGroups=[], attOpen=null, tFilter='all';
 let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e0312b';
 let wSec=null;
-function resetSub(){wSec=null;if(typeof calPop!=='undefined')calPop=null;if(typeof payShow!=='undefined'&&tTab!=='pay')payShow=false;mx=null;sess=null;game=null;gTopic=null;tc=null;tLesson=null;tGrammar=null;attOpen=null;if(tBook)closeBook();tExEdit=null;tBuild=null;tBL=null;drawOn=false;clearInterval(gameTimer);const sb=$('#selBtn');if(sb)sb.hidden=true}
+function resetSub(){wSec=null;if(typeof calPop!=='undefined')calPop=null;mx=null;sess=null;game=null;gTopic=null;tc=null;tLesson=null;tGrammar=null;attOpen=null;if(tBook)closeBook();tExEdit=null;tBuild=null;tBL=null;drawOn=false;clearInterval(gameTimer);const sb=$('#selBtn');if(sb)sb.hidden=true}
 function go(h){cur=h;if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(e){}}resetSub();draw();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur){cur=h;resetSub();draw()}});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -1078,10 +1073,32 @@ function applyTheme(){const t=DB.theme||'light';document.documentElement.dataset
 $('#themeBtn').onclick=()=>{DB.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme()};
 $('#zoomTop').href=ZOOM;
 
+/* rules read from lessons: a small page of their own, sized to fit */
+function fillRules(root){root.querySelectorAll('iframe.rulefr:not([data-on])').forEach(f=>{f.dataset.on='1';
+  const fit=()=>{try{const d=f.contentDocument;const h=Math.ceil(d.body.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(d.body).marginBottom)||0))+6;if(Math.abs(parseFloat(f.style.height||0)-h)>2)f.style.height=Math.max(60,h)+'px'}catch(e){}};
+  f.onload=()=>{fit();try{const w=f.contentWindow;w.addEventListener('toggle',()=>setTimeout(fit,30),true);w.addEventListener('click',()=>setTimeout(fit,60),true);w.addEventListener('resize',fit)}catch(e){}};
+  FILES.get('gram:'+f.dataset.rule).then(h=>{f.srcdoc=h||'<p style="font-family:sans-serif;color:#888">This rule is not available — upload the lesson again.</p>'})})}
+/* where you are (tab, section, open lesson/book) survives a page refresh — kept per browser tab */
+let navOn=false;
+const NAVK=()=>'eo-nav-'+KEY;
+function navSave(){if(!navOn)return;try{
+  sessionStorage.setItem(NAVK(),JSON.stringify({cur,tTab,sSec,wSec,mCourse,matCourse,tLesson,tGrammar,gTopic,book:tBook?tBook.id:null,bl:tBL&&tBL.id||null,y:window.scrollY}));
+  if(location.hash.slice(1)!==cur)history.replaceState(null,'','#'+cur)}catch(e){}}
+function navLoad(){try{const n=JSON.parse(sessionStorage.getItem(NAVK())||'null');if(!n)return null;
+  const okCur=[...TABS.map(t=>t[0]),'teacher'].includes(n.cur)&&!(EO.role==='student'&&n.cur==='teacher');
+  if(okCur&&(!location.hash||location.hash.slice(1)===n.cur))cur=n.cur;
+  if(n.tTab)tTab=n.tTab;sSec=n.sSec||null;wSec=n.wSec||null;mCourse=n.mCourse||null;matCourse=n.matCourse||null;gTopic=n.gTopic||null;tGrammar=n.tGrammar||null;
+  if(n.tLesson){try{if(lessonById(n.tLesson))tLesson=n.tLesson}catch(e){}}
+  if(n.bl)tBL={id:n.bl};
+  if(n.y)setTimeout(()=>window.scrollTo(0,n.y),60);
+  return n.book||null}catch(e){return null}}
+window.addEventListener('scroll',()=>{clearTimeout(window.__navT);window.__navT=setTimeout(navSave,300)},{passive:true});
+/* Teacher view ⇄ Student view (only the teacher ever sees it) */
+const pvToggle=t=>`<div class="pvseg" role="group" aria-label="View"><button data-vw="t" class="${t?'on':''}">👩‍🏫 Teacher view</button><button data-vw="s" class="${t?'':'on'}" title="${t?'See the page as the student sees it':'You are seeing the student’s page'}">👁 Student view</button></div>`;
 function draw(){
   if(EO.role==='student'&&cur==='teacher')cur='home';
-  {let pb=$('#pvBar');const on=EO.role!=='student'&&cur!=='teacher';if(on&&!pb){pb=document.createElement('div');pb.id='pvBar';document.body.appendChild(pb)}
-   if(pb){pb.hidden=!on;if(on){pb.innerHTML=`<span>👁 Preview of <b>${esc(me().name)}</b>’s page — the student doesn’t see this bar or the switch</span><button class="btn sm" id="pvBack">← Back to my room</button>`;$('#pvBack').onclick=()=>{cur='teacher';draw()}}}}
+  {let pb=$('#pvTog');const on=EO.role!=='student'&&cur!=='teacher';if(on&&!pb){pb=document.createElement('div');pb.id='pvTog';$('#tabs').before(pb)}
+   if(pb){pb.hidden=!on;if(on){pb.innerHTML=pvToggle(false);pb.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{if(b.dataset.vw==='t'){cur='teacher';draw();window.scrollTo(0,0)}})}}}
   clearInterval(gameTimer);setTimeout(()=>{try{todoBadge()}catch(e){}},0);
   const teacher=cur==='teacher';
   $('#swS').classList.toggle('on',!teacher);$('#swT').classList.toggle('on',teacher);
@@ -1100,9 +1117,8 @@ function draw(){
     tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   }
   const app=$('#app');
-  if(tTab!=='pay')payShow=false;
   if(teacher&&!S&&!['roster','backup','materials','games','cal'].includes(tTab)){app.innerHTML=`<div class="card" style="max-width:620px;margin:30px auto;text-align:center"><h2>👋 Welcome to your teacher's room</h2><p>There are no students here yet. Move everything from the prototype with a backup file, or add students one by one.</p><div class="row" style="justify-content:center"><button class="btn" id="e0b">💾 Move a backup</button><button class="btn ghost" id="e0r">👥 Add students</button></div></div>`;$('#e0b').onclick=()=>{tTab='backup';draw()};$('#e0r').onclick=()=>{tTab='roster';draw()};return}
-  if(teacher){ ({students:vStudents,materials:vMaterials,check:vCheck,games:vTGames,cal:vCal,backup:vBackup,pay:vPay,roster:vRoster,todo:vTodo,review:vReview}[tTab]||vStudents)(app); return; }
+  if(teacher){ ({students:vStudents,materials:vMaterials,check:vCheck,games:vTGames,cal:vCal,backup:vBackup,roster:vRoster,todo:vTodo,review:vReview}[tTab]||vStudents)(app); return; }
   ({home:vHome,grammar:vGrammar,words:vWords,homework:vHomework}[cur]||vHome)(app);
 }
 
@@ -1110,7 +1126,7 @@ function draw(){
 function vHome(app){
   const c={new:0,learning:0,strong:0};S.words.forEach(w=>c[strength(w)]++);
   const tot=S.words.length||1,due=dueWords().length,hw=S.hw,H=hw.status!=='none'?hwMeta(hw):null;
-  const g=hw.status==='submitted'?gradeHW():null,bal=balInfo(me().pay);
+  const g=hw.status==='submitted'?gradeHW():null;
   const mx=openMistakes().length,learned=S.words.filter(w=>w.box>=5).length,P=wordHwOpen()?wordHwProg():null;
   const todo=[hwOpen()?`<div class="todorow"><span class="tico">✏️</span><div style="flex:1"><b>Homework</b><div class="muted">${esc(H.title)} · due ${H.due}</div></div><button class="btn sm" data-g="homework">Start →</button></div>`:'',
     P?`<div class="todorow"><span class="tico">🧠</span><div style="flex:1"><b>Words for the next lesson</b><div class="muted">${esc(S.wordHw.label)} · ${P.done} of ${P.total} learned</div><div class="wbar calm"><i style="width:${P.total?P.done/P.total*100:0}%"></i></div></div><button class="btn sm" id="whwGo">Learn now →</button></div>`:''].join('');
@@ -1127,8 +1143,7 @@ function vHome(app){
     <div class="stile flat"><div class="sico">🏆</div><b>My progress</b><div class="st1">⭐ ${S.stars||0} · 🔥 ${weekStreak()} week${weekStreak()===1?'':'s'} · ${learned} learned</div>
       <div class="bar" style="margin-top:8px"><i style="width:${c.strong/tot*100}%;background:var(--ok)"></i><i style="width:${c.learning/tot*100}%;background:var(--gold)"></i></div></div>
   </div>
-  ${bal.ua?`<details class="card parents" lang="uk"><summary><b>💳 Оплата</b> <span class="muted">· ${esc(bal.ua)}</span></summary>
-    <div class="muted" style="font-size:14px;margin-top:8px">Дати уроків: ${lessonDates().map(t=>fmtD(t,'uk-UA')).join(', ')||'з\'являться тут'}</div>${PAY_SNAPSHOT?`<div class="muted" style="font-size:12px;margin-top:4px">Оновлено: ${PAY_SNAPSHOT}</div>`:''}</details>`:''}
+
   ${S.report?`<details class="card"><summary><b>📄 ${esc(S.report.title)}</b></summary><div class="report">${S.report.html}</div></details>`:''}`;
   app.querySelectorAll('[data-g]').forEach(b=>{b.onclick=()=>go(b.dataset.g);b.onkeydown=e=>{if(e.key==='Enter')go(b.dataset.g)}});
   app.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>{go('words');wSec='learn';draw()});
@@ -1137,6 +1152,7 @@ function vHome(app){
 
 /* =================== GRAMMAR (shared) =================== */
 function ruleHTML(id){
+  if(/^u:/.test(id))return `<iframe class="rulefr" data-rule="${esc(id)}" title="${esc(gTitle(id))}"></iframe>`;
   if(id==='zc') return `
     <h2>Zero conditional</h2>
     <div class="formula"><span class="a">If + Present Simple</span>, <span class="b">Present Simple</span></div>
@@ -1160,6 +1176,9 @@ function ruleHTML(id){
 }
 let practiceSet=null;
 function topicView(app,id,backLabel,onBack){
+  if(/^u:/.test(id)){const T=cur==='teacher'&&EO.role!=='student',has=T&&S.assigned.grammar.includes(id);
+    app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">${backLabel}</button>${T?`<button class="btn sm ${has?'ghost':''}" id="gSend" style="margin-left:auto" ${has?'disabled':''}>${has?`✔ ${esc(me().name)} has it`:`📤 Send to ${esc(me().name)}`}</button>`:''}</div><div class="card">${ruleHTML(id)}</div>`;
+    $('#bk').onclick=()=>{practiceSet=null;onBack()};if($('#gSend'))$('#gSend').onclick=()=>{S.assigned.grammar.push(id);save();toast(`Sent to ${me().name} — it's in their Grammar`);topicView(app,id,backLabel,onBack)};fillRules(app);return}
   if(!practiceSet) practiceSet=id==='zc'?shuffle(ZC_POOL).slice(0,6):shuffle(PH_POOL).slice(0,5);
   const items=id==='zc'
     ? practiceSet.map((s,i)=>`<li>${gapHTML(s,'pr'+i)}</li>`).join('')
@@ -1179,7 +1198,7 @@ function vGrammar(app){
   if(gTopic) return mxBack?topicView(app,gTopic,'← Back to my mistakes',()=>{const t=mxBack;gTopic=null;mxBack=false;go('words');wSec='mx';if(t&&t.ids)mx=t;draw()}):topicView(app,gTopic,'← Grammar',()=>{gTopic=null;draw()});
   const list=S.assigned.grammar,cards=(S.cards||[]).map(id=>(DB.cards||[]).find(c=>c.id===id)).filter(Boolean).reverse();
   app.innerHTML=`<h2 style="margin-bottom:6px">My grammar</h2><p class="muted" style="margin-top:0">Forgot something? Open the topic, read the rule and practise.</p>
-   ${list.length?`<div class="grid">${list.map(id=>`<div class="card tile"><h3>${GRAMMAR_TITLE[id]}</h3><button class="btn" data-t="${id}">Open</button></div>`).join('')}</div>`:cards.length?'':'<div class="placeholder">No topics yet.</div>'}
+   ${list.length?`<div class="grid">${list.map(id=>`<div class="card tile"><h3>${gTitle(id)}</h3><button class="btn" data-t="${id}">Open</button></div>`).join('')}</div>`:cards.length?'':'<div class="placeholder">No topics yet.</div>'}
    ${cards.length?`<h3 style="margin:18px 0 8px">📌 Rule cards from Olia</h3><div class="rcgrid">${cards.map(c=>`<div class="card rcard"><b>${esc(c.title)}</b><span class="muted" style="font-size:13px">${fmtD(c.at,'en-GB')}</span><img class="hwimg" src="${c.img}" alt="${esc(c.title)}"></div>`).join('')}</div>`:''}`;
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{gTopic=b.dataset.t;practiceSet=null;draw()});
   app.querySelectorAll('.rcard .hwimg').forEach(i=>i.onclick=()=>i.classList.toggle('zoom'));
@@ -1193,11 +1212,15 @@ const MODES=[['mixed','🎲 Mixed (all steps)'],...STAGES.map(s=>[s,MLABEL[s]])]
 const MIN_MODES=3,REPS=STAGES.length;
 function prefModes(){const m=(S.modes||S.whwModes||[]).filter(x=>STAGES.includes(x));return m.length>=MIN_MODES?STAGES.filter(s=>m.includes(s)):STAGES.slice()}
 function stagesFor(m){m=m&&m.length?m:STAGES;const out=[];while(out.length<REPS)out.push(m[out.length%m.length]);return out}
+const DIRS=[['ua-en','🇺🇦 → 🇬🇧 Ukrainian → English'],['en-ua','🇬🇧 → 🇺🇦 English → Ukrainian'],['both','🔀 Both']];
+const sDir=()=>S.dir||'ua-en';
+function dirPicker(){const d=sDir();return `<div class="row dirrow" style="margin:6px 0 2px">${DIRS.map(([k,l])=>`<button class="mode ${d===k?'on':''}" data-dir="${k}">${l}</button>`).join('')}</div>`}
 function modePicker(){const m=prefModes(),all=m.length===STAGES.length;
-  return `<div class="row" style="margin:6px 0"><button class="mode ${all?'on':''}" data-allmodes="1">🎲 Mixed — all ways</button></div>
+  return `<div class="muted" style="font-size:13px;margin-top:6px">Which way?</div>${dirPicker()}<div class="muted" style="font-size:13px;margin-top:8px">Which exercises?</div><div class="row" style="margin:6px 0"><button class="mode ${all?'on':''}" data-allmodes="1">🎲 Mixed — all ways</button></div>
    <div class="row">${STAGES.map(s=>`<label class="chk modechk"><input type="checkbox" data-pm="${s}" ${m.includes(s)?'checked':''}> ${MLABEL[s]}</label>`).join('')}</div>
    <p class="muted" style="font-size:13px;margin:6px 0 10px">Choose at least ${MIN_MODES} ways. Each word is practised ${REPS} times a session${all?'':' — your ways repeat: '+stagesFor(m).map(s=>MLABEL[s].split(' ')[0]).join(' → ')}.</p>`}
 function bindModePicker(app){
+  app.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{S.dir=b.dataset.dir;save();draw()});
   app.querySelectorAll('[data-allmodes]').forEach(b=>b.onclick=()=>{S.modes=STAGES.slice();save();draw()});
   app.querySelectorAll('[data-pm]').forEach(c=>c.onchange=()=>{const m=[...app.querySelectorAll('[data-pm]')].filter(x=>x.checked).map(x=>x.dataset.pm);if(m.length<MIN_MODES){c.checked=true;toast(`Choose at least ${MIN_MODES} ways to learn`);return}S.modes=STAGES.filter(s=>m.includes(s));save();draw()});
 }
@@ -1224,7 +1247,7 @@ function mxTopicsHTML(){const gs=mxGroups();
   return `<div class="card"><h3>🔁 My mistakes · ${openMistakes().length}</h3><p class="muted" style="font-size:14px;margin:4px 0 12px">Mistakes from your homework and lessons, grouped by topic. Choose a topic, read the rule if you need it, and fix them. A mistake is fixed when you answer it right on two different days.</p>
    ${gs.map(g=>{const r=ruleFor(g.t),srcs=[...new Set(g.l.map(m=>m.src).filter(Boolean))];return `<div class="todorow"><span class="tico">${r?'📐':'📝'}</span><div style="flex:1"><b>${esc(g.t)}</b><div class="muted" style="font-size:13px">${g.l.length} to fix${srcs.length?' · from '+srcs.slice(0,2).map(esc).join(', ')+(srcs.length>2?'…':''):''}</div></div><button class="btn sm" data-mxt="${esc(g.t)}">Fix →</button></div>`}).join('')}</div>`}
 function startMx(topic){const l=openMistakes().filter(m=>!topic||mxTopic(m)===topic);if(!l.length){toast('No mistakes to fix 🎉');return}mx={topic:topic||'',ids:shuffle(l).slice(0,10).map(m=>m.id),i:0,ok:0,answered:false,tries:0,hint:0,cut:null};draw()}
-function openRule(r){if(!r)return;if(r.url){window.open(r.url,'_blank','noopener');return}if(r.id&&GRAMMAR_TITLE[r.id]){const keep=mx;go('grammar');mxBack=keep||true;gTopic=r.id;practiceSet=null;draw()}}
+function openRule(r){if(!r)return;if(r.url){window.open(r.url,'_blank','noopener');return}if(r.id&&gTitle(r.id)){const keep=mx;go('grammar');mxBack=keep||true;gTopic=r.id;practiceSet=null;draw()}}
 let mxBack=false;
 function drawMx(app){
   if(mx.i>=mx.ids.length){app.innerHTML=`<div class="card study"><h2>Well done! 🎉</h2><p class="def">${mx.ok} / ${mx.ids.length} right the first time</p><p class="muted">A mistake is fixed when you answer it right on two different days.</p><div class="rate"><button class="btn" id="mxEnd">Back to my mistakes</button></div></div>`;$('#mxEnd').onclick=()=>{mx=null;wSec='mx';draw()};return}
@@ -1233,7 +1256,7 @@ function drawMx(app){
   if(opts&&mx.hint&&!mx.cut){const w=opts.filter(o=>norm(o)!==norm(m.right));mx.cut=shuffle([m.right,shuffle(w)[0]])}
   const shown=opts?(mx.cut||opts):null;
   const q=esc(m.q).replace(/_{3,}/,'<mark>_____</mark>');
-  app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="mxQ" style="margin:0">← ${esc(mx.topic||'My mistakes')}</button>${r&&(r.url||GRAMMAR_TITLE[r.id])?`<button class="btn ghost sm" id="mxRule" style="margin-left:auto">📐 Read the rule</button>`:''}</div>
+  app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="mxQ" style="margin:0">← ${esc(mx.topic||'My mistakes')}</button>${r&&(r.url||gTitle(r.id))?`<button class="btn ghost sm" id="mxRule" style="margin-left:auto">📐 Read the rule</button>`:''}</div>
    <div class="card study mxcard"><div class="prog">🔁 ${mx.i+1} / ${mx.ids.length}</div>
    <div class="mxfrom">From: ${esc(m.src||'a lesson')}${m.task&&m.task!==m.src?' · '+esc(m.task):''} · ${fmtD(m.at,'en-GB')}</div>
    ${m.instr?`<div class="mxinstr">${esc(m.instr)}</div>`:''}
@@ -1253,7 +1276,7 @@ function drawMx(app){
   const done=(ok,clean)=>{mx.answered=true;
     if(ok&&clean){const k=dateKey(now());if(m.okDay!==k){m.ok++;m.okDay=k}if(m.ok>=2)m.fixed=true;mx.ok++;addStars(1)}
     if(!clean)m.ok=0;
-    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?(clean?(m.fixed?'✔ Fixed! 🎉':'✔ Right! Answer it right on another day to fix it.'):'✔ Right — this one will come back once more.'):'The answer is: <b>'+esc(m.right.split('|')[0])+'</b>'}</div>${!ok&&r&&(r.url||GRAMMAR_TITLE[r.id])?'<p class="muted" style="font-size:14px">Not sure why? Read the rule above 📐</p>':''}<div class="rate"><button class="btn" id="mxN">Next →</button></div>`;
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?(clean?(m.fixed?'✔ Fixed! 🎉':'✔ Right! Answer it right on another day to fix it.'):'✔ Right — this one will come back once more.'):'The answer is: <b>'+esc(m.right.split('|')[0])+'</b>'}</div>${!ok&&r&&(r.url||gTitle(r.id))?'<p class="muted" style="font-size:14px">Not sure why? Read the rule above 📐</p>':''}<div class="rate"><button class="btn" id="mxN">Next →</button></div>`;
     const h=$('#mxHint');if(h)h.remove();$('#mxN').onclick=next;$('#mxN').focus()};
   const tryAns=(val,el)=>{if(mx.answered){next();return}const ok=isRight(val,m.right);
     if(el)el.classList.add(ok?'ok':'bad');
@@ -1319,12 +1342,13 @@ function nextStage(){
 function nextCard(){
   if(sess.i>=sess.queue.length){nextStage();return}
   const w=W(sess.queue[sess.i]),m=sess.stages[sess.si];
-  Object.assign(sess,{w,mode:m,answered:false,flipped:false,showDef:false});
-  if(m==='mc') sess.opts=shuffle([w,...shuffle(S.words.filter(x=>x.id!==w.id&&x.kind===w.kind&&norm(x.term)!==norm(w.term))).slice(0,3)]);
+  const d=sDir(),rev=d==='en-ua'||(d==='both'&&Math.random()<.5);
+  Object.assign(sess,{w,mode:m,rev,answered:false,flipped:false,showDef:false});
+  if(m==='mc') sess.opts=shuffle([w,...shuffle(S.words.filter(x=>x.id!==w.id&&x.kind===w.kind&&norm(x.term)!==norm(w.term)&&(!rev||norm(x.ua)!==norm(w.ua)))).slice(0,3)]);
   if(m==='gap'){const ans=gapAnsOf(w);const pool=[...new Set(S.words.filter(x=>x.kind===w.kind).map(gapAnsOf).filter(Boolean))].filter(a=>a!==ans);sess.gapAns=ans;sess.opts=shuffle([ans,...shuffle(pool).slice(0,3)])}
-  if(m==='build'){const target=clean(w.term),parts=target.split(' ');sess.target=target;sess.tileWords=parts.length>=3;const raw=sess.tileWords?parts:target.split('').map(ch=>ch===' '?'␣':ch);sess.tiles=shuffleDiff(raw).map((t,i)=>({t,i}));sess.built=[]}
+  if(m==='build'){const target=clean(rev?w.ua:w.term),parts=target.split(' ');sess.target=target;sess.tileWords=parts.length>=3;const raw=sess.tileWords?parts:target.split('').map(ch=>ch===' '?'␣':ch);sess.tiles=shuffleDiff(raw).map((t,i)=>({t,i}));sess.built=[]}
   draw();
-  if(m==='listen')setTimeout(()=>speak(w.term),250);
+  if(m==='listen'||(rev&&m!=='flash'&&m!=='gap'))setTimeout(()=>speak(w.term),250);
   const ti=$('.typein');if(ti)ti.focus();
 }
 function mark(ok){const w=sess.w;sess.answered=true;if(ok&&!(sess.err[w.id]))wordHwTick(w);if(!ok){sess.err[w.id]=(sess.err[w.id]||0)+1;if(!sess.retry[w.id]){sess.retry[w.id]=1;sess.queue.push(w.id)}}}
@@ -1337,6 +1361,7 @@ function finishSession(){
     return{w,ok}});
   addStars(sess.results.filter(x=>x.ok).length);save();sess.finished=true;draw();
 }
+const uaAlts=u=>String(u||'').split(/[,;\/]/).map(x=>clean(x.replace(/\(.*?\)/g,''))).filter(x=>x.length>1);
 const exHTML=w=>esc(w.ex).replace(/\[([^\]]+)\]/,'<mark>$1</mark>');
 const exGap=w=>esc(w.ex).replace(/\[([^\]]+)\]/,'<mark>_____</mark>');
 function drawStudy(app){
@@ -1350,23 +1375,25 @@ function drawStudy(app){
   }
   const w=sess.w,m=sess.mode;
   const defLine=w.def?(sess.showDef?`<div class="defsm">📖 ${esc(w.def)}</div>`:`<button class="defbtn" id="sd">📖 Show definition</button>`):'';
-  const prompt=`<div class="tr">${esc(w.ua)}</div>${defLine}`;
+  const rev=!!sess.rev;
+  const prompt=rev?`<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>${defLine}`:`<div class="tr">${esc(w.ua)}</div>${defLine}`;
   let body='';
   if(m==='flash'){
-    body=`${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>
-     ${sess.flipped?`<div class="tr">${esc(w.ua)}</div>${w.def?`<div class="defsm">📖 ${esc(w.def)}</div>`:''}<div class="ex">${exHTML(w)}</div>
+    const fUA=!rev;/* flash: Ukrainian → English shows Ukrainian first */
+    body=`${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}${fUA?`<div class="tr">${esc(w.ua)}</div>`:`<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>`}
+     ${sess.flipped?`${fUA?`<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>`:`<div class="tr">${esc(w.ua)}</div>`}${w.def?`<div class="defsm">📖 ${esc(w.def)}</div>`:''}<div class="ex">${exHTML(w)}</div>
        <div class="rate"><button class="btn ghost" id="no">😕 I didn't know</button><button class="btn" id="yes">🙂 I knew it</button></div>`
-     :`<div class="rate"><button class="btn" id="flip">Show translation</button></div>`}`;
+     :`<div class="rate"><button class="btn" id="flip">${fUA?'Show English':'Show translation'}</button></div>`}`;
   } else if(m==='mc'){
-    body=`${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}<div class="muted">Choose the English phrase</div>${prompt}<div class="opts">${sess.opts.map(o=>`<button class="opt" data-id="${o.id}">${esc(o.term)}</button>`).join('')}</div>`;
+    body=`${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}<div class="muted">${rev?'Choose the translation':'Choose the English phrase'}</div>${prompt}<div class="opts">${sess.opts.map(o=>`<button class="opt" data-id="${o.id}">${esc(rev?o.ua:o.term)}</button>`).join('')}</div>`;
   } else if(m==='build'){
     const builtTxt=sess.built.map(i=>sess.tiles[i].t);
-    body=`<div class="muted">Build the English phrase</div>${prompt}
+    body=`<div class="muted">${rev?'Build the translation':'Build the English phrase'}</div>${prompt}
      <div class="built" id="bt">${builtTxt.map((t,j)=>`<button class="tl in" data-b="${j}">${esc(t)}</button>`).join('')||'<span class="muted" style="font-size:15px">Tap the pieces below</span>'}</div>
      <div class="tiles">${sess.tiles.map((t,i)=>`<button class="tl ${sess.built.includes(i)?'used':''}" data-t="${i}">${esc(t.t)}</button>`).join('')}</div>
      <div class="rate"><button class="btn ghost" id="clr">↺ Clear</button><button class="btn ghost" id="ok">🤷 I don't know</button></div><div class="muted" style="font-size:13px;margin-top:4px">It checks itself when all the pieces are in place.</div>`;
   } else if(m==='type'||m==='listen'){
-    body=m==='type'?`<div class="muted">Write in English</div>${prompt}`:`<div class="muted">Listen and write what you hear</div><div style="margin:14px 0"><button class="speak" id="sp" aria-label="Listen again">🔊</button></div>`;
+    body=m==='type'?`<div class="muted">${rev?'Write the translation':'Write in English'}</div>${prompt}`:`<div class="muted">Listen and write what you hear</div><div style="margin:14px 0"><button class="speak" id="sp" aria-label="Listen again">🔊</button></div>`;
     body+=`<input class="typein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type here…"><div class="rate"><button class="btn ghost" id="hint">💡 Hint</button><button class="btn" id="ok">Check</button></div><div class="muted" id="hn"></div>`;
   } else if(m==='gap'){
     body=`<div class="muted">Complete the sentence</div><div class="ex" style="font-size:20px">${exGap(w)}</div><div class="defsm">${esc(w.ua)}</div><div class="opts">${sess.opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
@@ -1389,7 +1416,7 @@ function drawStudy(app){
     if(sess.answered)return;
     const isOk=x=>m==='mc'?x.dataset.id===w.id:x.dataset.v===sess.gapAns;
     const ok=isOk(b);b.classList.add(ok?'ok':'bad');app.querySelectorAll('.opt').forEach(x=>{if(isOk(x))x.classList.add('ok')});
-    mark(ok);fb(ok,m==='mc'?w.term:sess.gapAns);
+    mark(ok);fb(ok,m==='mc'?(rev?w.ua:w.term):sess.gapAns);
   });
   if(m==='build'){
     const builtStr=()=>sess.tileWords?sess.built.map(i=>sess.tiles[i].t).join(' '):sess.built.map(i=>sess.tiles[i].t).join('').replace(/␣/g,' ');
@@ -1401,8 +1428,8 @@ function drawStudy(app){
   }
   const ti=$('.typein');
   if(ti){
-    const target=clean(w.term);
-    const doCheck=()=>{if(sess.answered){sess.i++;nextCard();return}const ok=norm(ti.value)===norm(target);ti.classList.add(ok?'ok':'bad');ti.disabled=true;mark(ok);fb(ok,target)};
+    const target=clean(rev&&m==='type'?w.ua:w.term);
+    const doCheck=()=>{if(sess.answered){sess.i++;nextCard();return}const ok=norm(ti.value)===norm(target)||(rev&&m==='type'&&uaAlts(w.ua).some(a=>norm(ti.value)===norm(a)));ti.classList.add(ok?'ok':'bad');ti.disabled=true;mark(ok);fb(ok,target)};
     $('#ok').onclick=doCheck;ti.onkeydown=e=>{if(e.key==='Enter')doCheck()};
     $('#hint').onclick=()=>{$('#hn').textContent=target.split(' ').map(x=>x[0]+'…').join(' ')};
   }
@@ -1656,7 +1683,7 @@ function vHomework(app){
   }).join('');
   const att=hw.attach||{grammar:[],groups:[]};const hasAtt=(att.grammar||[]).length||(att.groups||[]).length;
   const attBody=attOpen?(attOpen.startsWith('g:')?`<div class="attbody">${ruleHTML(attOpen.slice(2))}</div>`:(()=>{const k=attOpen.slice(2);const ws=S.words.filter(w=>dateKey(w.added)===k);return `<div class="attbody"><table class="wlist">${ws.map(w=>`<tr><td><button class="speak sm" data-s="${esc(w.term)}" aria-label="Listen">🔊</button> <b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''}</td><td style="color:var(--pri);font-weight:700">${esc(w.ua)}</td></tr>`).join('')}</table><button class="btn sm" id="attPractice" style="margin-top:8px">Practise these words</button></div>`})()):'';
-  const attHTML=hasAtt?`<div class="attach"><b>📎 Look at this before you start</b><div class="row">${(att.grammar||[]).map(id=>`<button class="btn ${attOpen==='g:'+id?'':'ghost'} sm" data-att="g:${id}">📐 ${GRAMMAR_TITLE[id]} ${attOpen==='g:'+id?'▲':'▼'}</button>`).join('')}${(att.groups||[]).map(k=>`<button class="btn ${attOpen==='w:'+k?'':'ghost'} sm" data-att="w:${k}">🧠 Words · ${fmtD(keyToTs(k))} ${attOpen==='w:'+k?'▲':'▼'}</button>`).join('')}</div>${attBody}</div>`:'';
+  const attHTML=hasAtt?`<div class="attach"><b>📎 Look at this before you start</b><div class="row">${(att.grammar||[]).map(id=>`<button class="btn ${attOpen==='g:'+id?'':'ghost'} sm" data-att="g:${id}">📐 ${gTitle(id)} ${attOpen==='g:'+id?'▲':'▼'}</button>`).join('')}${(att.groups||[]).map(k=>`<button class="btn ${attOpen==='w:'+k?'':'ghost'} sm" data-att="w:${k}">🧠 Words · ${fmtD(keyToTs(k))} ${attOpen==='w:'+k?'▲':'▼'}</button>`).join('')}</div>${attBody}</div>`:'';
   app.innerHTML=`<div class="card ${locked?'':'hw-open'}">
     <div class="row"><h2 style="margin-right:auto">${esc(H.title)}</h2>${locked?`<span class="pill done">Sent ${fmtD(hw.at)}</span>`:`<span class="pill warn">Due ${H.due}</span>`}</div>
     ${attHTML}
@@ -1681,26 +1708,54 @@ function vHomework(app){
 function attachHTML(hw){
   const att=hw.attach||{grammar:[],groups:[]};if(!(att.grammar||[]).length&&!(att.groups||[]).length)return'';
   const attBody=attOpen?(attOpen.startsWith('g:')?`<div class="attbody">${ruleHTML(attOpen.slice(2))}</div>`:(()=>{const k=attOpen.slice(2);const ws=S.words.filter(w=>dateKey(w.added)===k);return `<div class="attbody"><table class="wlist">${ws.map(w=>`<tr><td><button class="speak sm" data-s="${esc(w.term)}" aria-label="Listen">🔊</button> <b>${esc(w.term)}</b></td><td style="color:var(--pri);font-weight:700">${esc(w.ua)}</td></tr>`).join('')}</table></div>`})()):'';
-  return `<div class="attach"><b>📎 Look at this before you start</b><div class="row">${(att.grammar||[]).map(id=>`<button class="btn ${attOpen==='g:'+id?'':'ghost'} sm" data-att="g:${id}">📐 ${GRAMMAR_TITLE[id]} ${attOpen==='g:'+id?'▲':'▼'}</button>`).join('')}${(att.groups||[]).map(k=>`<button class="btn ${attOpen==='w:'+k?'':'ghost'} sm" data-att="w:${k}">🧠 Words · ${fmtD(keyToTs(k))} ${attOpen==='w:'+k?'▲':'▼'}</button>`).join('')}</div>${attBody}</div>`;
+  return `<div class="attach"><b>📎 Look at this before you start</b><div class="row">${(att.grammar||[]).map(id=>`<button class="btn ${attOpen==='g:'+id?'':'ghost'} sm" data-att="g:${id}">📐 ${gTitle(id)} ${attOpen==='g:'+id?'▲':'▼'}</button>`).join('')}${(att.groups||[]).map(k=>`<button class="btn ${attOpen==='w:'+k?'':'ghost'} sm" data-att="w:${k}">🧠 Words · ${fmtD(keyToTs(k))} ${attOpen==='w:'+k?'▲':'▼'}</button>`).join('')}</div>${attBody}</div>`;
 }
+/* exercises of an HTML homework where Check was never pressed (titles come from the page itself) */
+/* a gap left empty when Check was pressed too early is not a mistake to practise */
+const realWrong=l=>(l||[]).filter(m=>!/^\((empty|no answer)\)$/.test(String(m.given||'')));
+function hwMissing(hw){const parts=hw&&hw.parts||[];if(!parts.length)return[];const done=new Set((hw.results||[]).map(x=>x.task));return parts.filter(t=>!done.has(t))}
 function vHomeworkHtml(app){
   const hw=S.hw,h=hw.html,locked=hw.status==='submitted',r=hw.results||[];
   app.innerHTML=`<div class="card ${locked?'':'hw-open'}">
     <div class="row"><h2 style="margin-right:auto">${esc(h.title)}</h2>${locked?`<span class="pill done">Sent ${fmtD(hw.at)}</span>`:'<span class="pill warn">Due before our next lesson</span>'}</div>
     ${attachHTML(hw)}
+    ${!locked&&hw.reopened?`<div class="hw-alert calmalert" style="margin-top:12px"><div class="hw-alert-ico">↩</div><div><b>Olia sent this homework back to you.</b><div>Finish the exercises you haven't done, press <b>💾 Save</b> in each one, then send it again.</div></div></div>`:''}
     ${hw.comment?`<div class="comment" style="margin-top:12px"><b>💬 Olia:</b> ${esc(hw.comment)}</div>`:''}
     ${h.instr?`<p style="white-space:pre-wrap">${esc(h.instr)}</p>`:''}
-    <p class="muted" style="font-size:14px">Do the exercises below and press <b>Check</b> in each one — your results are saved. Then press <b>Send to Olia</b>.</p>
+    ${locked?hwHtmlResult(hw):`<p class="muted" style="font-size:14px">Do the exercises and press <b>💾 Save</b> in each one. You'll see the right answers after you send your homework to Olia.</p>`}
     <iframe class="lesson-frame" id="hwf" title="${esc(h.title)}"></iframe>
-    <div class="row" style="margin-top:12px"><span class="muted" id="hwSaved" style="margin-right:auto">${r.length?`Saved: ${r.map(x=>`${esc(x.task)} ${x.last.ok}/${x.last.total}`).join(' · ')}`:'No results saved yet.'}</span>
-    ${locked?'':`<button class="btn acc" id="send">${hwConfirm?'Sure? Tap again to send ✔':'📤 Send to Olia'}</button>${hwConfirm?'<button class="btn ghost" id="cancel">Not yet</button>':''}`}</div></div>`;
-  const f=$('#hwf');if(h.keep)f.onload=()=>{try{f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*')}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');
+    <div class="row" style="margin-top:12px"><span class="muted" id="hwSaved" style="margin-right:auto">${locked?'':hwSavedTxt(hw)}</span>
+    ${locked?'':`<button class="btn acc" id="send">📤 Send to Olia</button>`}</div><div id="sendAsk"></div></div>`;
+  hwConfirm=false;
+  if(!locked&&!hw.blind){hw.blind=1;save()}
+  const f=$('#hwf');f.onload=()=>{try{const w=f.contentWindow;if(h.keep)w.postMessage({type:'only-parts',keep:h.keep},'*');
+    if(!locked){w.postMessage({type:'list-parts',probe:'hwf'},'*');w.postMessage({type:'hw-blind'},'*')}
+    /* after sending (or when sent back): the student's own answers, exactly as saved */
+    if(hw.states&&Object.keys(hw.states).length&&(locked||hw.reopened))setTimeout(()=>{try{w.postMessage({type:'hw-restore',states:hw.states,label:locked?'✏️ Your answers':''},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');
   app.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{attOpen=attOpen===b.dataset.att?null:b.dataset.att;draw()});
   app.querySelectorAll('.attbody [data-s]').forEach(b=>b.onclick=()=>speak(b.dataset.s));
   if(locked)return;
-  $('#send').onclick=()=>{if(!hwConfirm){hwConfirm=true;draw();return}hwConfirm=false;hw.status='submitted';hw.at=now();(hw.results||[]).forEach(x=>{addMistakes(x.first.wrong,h.title);addStars(x.last.ok)});save();toast('Homework sent to Olia 📤');draw();window.scrollTo(0,0)};
-  if($('#cancel'))$('#cancel').onclick=()=>{hwConfirm=false;draw()};
+  /* the question appears under the button — the exercises above are NOT reloaded, so nothing the student typed is lost */
+  const doSend=()=>{hw.status='submitted';hw.at=now();delete hw.reopened;(hw.results||[]).forEach(x=>{if(!x.sent){addMistakes(realWrong(x.first.wrong),h.title);addStars(x.last.ok);x.sent=1}});save();toast('Homework sent to Olia 📤');draw();window.scrollTo(0,0)};
+  $('#send').onclick=()=>{const box=$('#sendAsk');box.innerHTML='<p class="muted" style="margin:10px 0 0">Saving your answers…</p>';
+    /* first save every exercise the student worked on (their latest answers), then ask */
+    let done=false;const go=()=>{if(done)return;done=true;hwSavedCb=null;askSend(box)};hwSavedCb=go;setTimeout(go,2500);
+    try{$('#hwf').contentWindow.postMessage({type:'save-all'},'*')}catch(e){go()}};
+  const askSend=box=>{const miss=hwMissing(hw);
+    box.innerHTML=miss.length?`<div class="warnbox" style="margin-top:10px"><b>You haven't finished everything yet 🙂</b><div style="margin:4px 0">${miss.length===1?'You haven’t done this exercise yet:':`You haven’t done ${miss.length} exercises yet:`}</div><ul style="margin:4px 0 6px 18px;padding:0">${miss.slice(0,6).map(t=>`<li>${esc(t)}</li>`).join('')}${miss.length>6?`<li>…and ${miss.length-6} more</li>`:''}</ul><div>Do ${miss.length===1?'it':'them'} and send again. Once you send, you can’t change your homework.</div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="keepOn">← I'll finish it</button><button class="btn ghost" id="sendAny">Send anyway</button></div></div>`
+     :`<div class="row" style="margin-top:10px;justify-content:flex-end"><span class="muted" style="margin-right:auto">All done? After sending you can’t change it.</span><button class="btn ghost" id="keepOn">Not yet</button><button class="btn acc" id="sendAny">Yes, send ✔</button></div>`;
+    $('#keepOn').onclick=()=>{box.innerHTML=''};$('#sendAny').onclick=doSend;box.scrollIntoView({block:'nearest',behavior:'smooth'})};
 }
+let hwSavedCb=null;
+function hwSavedTxt(hw){const r=hw.results||[],n=(hw.parts||[]).length;if(!r.length)return 'Nothing saved yet.';
+  return hw.blind?`💾 Saved: ${r.length}${n?' of '+n:''} exercise${(n||r.length)===1?'':'s'}`:`Saved: ${r.map(x=>`${esc(x.task)} ${x.last.ok}/${x.last.total}`).join(' · ')}`}
+/* after sending: the score and every mistake with the right answer */
+function hwHtmlResult(hw){const r=hw.results||[];if(!r.length)return '<p class="muted">You didn’t save any exercises.</p>';
+  const ok=r.reduce((n,x)=>n+x.last.ok,0),tot=r.reduce((n,x)=>n+x.last.total,0),mist=r.flatMap(x=>(x.last.wrong||[]).map(m=>({...m,task:x.task})));
+  return `<div class="result-box"><b>Your result: ${ok} / ${tot}</b> ${ok===tot?'🎉':''}<div class="muted" style="font-size:15px">${r.map(x=>`${esc(x.task)}: ${x.last.ok}/${x.last.total}`).join(' · ')}</div></div>
+   ${mist.length?`<details open style="margin:10px 0"><summary><b>❌ My mistakes and the right answers · ${mist.length}</b></summary><table class="mist"><tr><th>Sentence</th><th>My answer</th><th>Right answer</th></tr>${mist.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table></details>`:''}
+   <p class="muted" style="font-size:14px">Below are your answers: green = right, red = mistake. We'll talk about the mistakes in our lesson.</p>`}
 function pageHw(hw,locked){
   const c=hw.custom,P=c.page,A=hw.answers||{};
   const fs=t=>`font-size:${Math.max(1.2,Math.min(3.2,t*P.ratio*100*.62))}cqw`;
@@ -1733,8 +1788,11 @@ function hwCard(){
   if(hw.status==='none')body='<p class="muted">No homework right now.</p>';
   else if(hw.id==='html'){
     const r=hw.results||[];
-    body=`<p><b>${esc(hw.html.title)}</b> · ${hw.status==='submitted'?`<span class="pill done">submitted ${fmtD(hw.at,'en-GB')}</span>`:'<span class="pill warn">not submitted yet</span>'} <button class="btn ghost sm" id="hPreview">👁 Open</button></p>
-     ${r.length?r.map(x=>`<details><summary>${esc(x.task)} — first try ${x.first.ok}/${x.first.total}${x.attempts>1?`, last ${x.last.ok}/${x.last.total} (tries: ${x.attempts})`:''}</summary>${x.first.wrong.length?`<table class="mist"><tr><th>Sentence</th><th>Answer</th><th>Correct</th></tr>${x.first.wrong.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table>`:'<p>No mistakes 🎉</p>'}</details>`).join(''):'<p class="muted">No results yet — they appear when the student presses Check.</p>'}
+    const notDone=hwMissing(hw);
+    body=`<p><b>${esc(hw.html.title)}</b> · ${hw.status==='submitted'?`<span class="pill done">submitted ${fmtD(hw.at,'en-GB')}</span>`:hw.reopened?'<span class="pill warn">sent back to redo — not sent again yet</span>':'<span class="pill warn">not submitted yet</span>'} <button class="btn ghost sm" id="hPreview">👁 Open</button></p>
+     ${hw.status==='submitted'&&notDone.length?`<p class="warnbox" style="margin:6px 0">Not done (never saved): ${notDone.map(esc).join(' · ')}</p>`:''}
+     ${r.length?(hw.blind?'<p class="muted" style="font-size:13px;margin:4px 0">The student didn’t see right/wrong before sending — these are their own answers.</p>':'<p class="muted" style="font-size:13px;margin:4px 0">“First try” = the first time the student pressed Check (empty gaps count as mistakes); “last” = the latest Check.</p>'):''}
+     ${r.length?r.map(x=>`<details><summary>${esc(x.task)} — ${hw.blind?`${x.last.ok}/${x.last.total}`:`first try ${x.first.ok}/${x.first.total}${x.attempts>1?`, last ${x.last.ok}/${x.last.total} (tries: ${x.attempts})`:''}`}</summary>${x.first.wrong.length?`<table class="mist"><tr><th>Sentence</th><th>Answer</th><th>Correct</th></tr>${x.first.wrong.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table>`:'<p>No mistakes 🎉</p>'}</details>`).join(''):'<p class="muted">No results yet — they appear when the student presses Check.</p>'}
      ${hw.status==='submitted'?`<div class="field" style="margin-top:10px"><label for="cm">Comment for the student</label><input id="cm" value="${esc(hw.comment||'')}"></div><div class="row"><button class="btn sm" id="cmS">Send comment</button><button class="btn ghost sm" id="reopen">Send back to redo</button></div>`:''}`;
   }
   else if(hw.id!=='custom'&&hw.id!=='ex')body=`<p><b>${esc(hwMeta(hw).title)}</b> — ${hw.status==='submitted'?'submitted — see Lesson results':'assigned, not submitted yet'}.</p>`;
@@ -1760,7 +1818,7 @@ const courseTitle=id=>(LIB.courses.find(c=>c.id===id)||{title:'—'}).title;
 function attachPick(px){
   const gs=groups();
   return `${gs.length?`<div class="muted" style="font-size:14px;margin-top:8px">📎 Attach words (the student opens them with a button):</div><div class="row">${gs.slice(0,6).map(g=>`<label class="chk"><input type="checkbox" data-${px}g="${g.key}"> ${esc(groupLabel(g,'en-GB'))}</label>`).join('')}</div>`:''}
-    ${S.assigned.grammar.length?`<div class="muted" style="font-size:14px;margin-top:6px">📎 Attach grammar:</div><div class="row">${S.assigned.grammar.map(id=>`<label class="chk"><input type="checkbox" data-${px}gr="${id}"> ${GRAMMAR_TITLE[id]}</label>`).join('')}</div>`:''}`;
+    ${S.assigned.grammar.length?`<div class="muted" style="font-size:14px;margin-top:6px">📎 Attach grammar:</div><div class="row">${S.assigned.grammar.map(id=>`<label class="chk"><input type="checkbox" data-${px}gr="${id}"> ${gTitle(id)}</label>`).join('')}</div>`:''}`;
 }
 const readAttach=(app,px)=>({grammar:[...app.querySelectorAll(`[data-${px}gr]`)].filter(c=>c.checked).map(c=>c.getAttribute(`data-${px}gr`)),groups:[...app.querySelectorAll(`[data-${px}g]`)].filter(c=>c.checked).map(c=>c.getAttribute(`data-${px}g`))});
 /* one form for a new homework item, used in the student card (assign) and in Materials → Homework (save to bank) */
@@ -1835,6 +1893,7 @@ function previewItem(h){const m=$('#prevModal');m.hidden=false;const f=$('#prevF
   const H=h.html||h;f.onload=()=>{if(H.keep)try{f.contentWindow.postMessage({type:'only-parts',keep:H.keep},'*')}catch(e){}};
   if(H.src)frameSrc(f,H.src);else f.srcdoc=htmlSrcdoc(H.code||'')}
 function bindHwCard(app){
+  bindHwTeacherBtns(app);
   if($('#hwCancel'))$('#hwCancel').onclick=()=>{const b=$('#hwCancel'),hw=S.hw;
     if(!b.dataset.c){b.dataset.c=1;b.classList.remove('ghost');b.textContent=hw.status==='submitted'?'Sure? The student’s answers and mistakes from it will be deleted':'Sure? The student will no longer see it';return}
     const title=hwMeta(hw).title,from=hw.assignedAt||0;
@@ -1973,7 +2032,7 @@ function vStudents(app){
      ${STUDENTS.map(x=>{const h=DB.students[x.id].hw;return `<button class="${x.id===DB.cur?'on':''}" data-st="${x.id}"><b>${esc(x.name)}</b>${h.status==='assigned'?' <span title="homework assigned">✏️</span>':h.status==='submitted'?' <span title="homework submitted">✅</span>':''}</button>`}).join('')}</div><button class="btn ghost sm" id="slM" style="margin-top:6px">⚙️ Manage students</button>
    </aside>
    <section>
-    <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" id="slT" aria-expanded="${slOpen}" title="Choose a student (Alt+S)">👥 Change student</button><h2 style="margin-right:auto">${esc(st.name)}</h2><button class="btn ghost sm" id="repBtn">📄 Report for parents</button><button class="btn ghost sm" id="asStudent">👁 Student view</button></div>
+    <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" id="slT" aria-expanded="${slOpen}" title="Choose a student (Alt+S)">👥 Change student</button><h2 style="margin-right:auto">${esc(st.name)}</h2><button class="btn ghost sm" id="repBtn">📄 Report for parents</button>${pvToggle(true)}</div>
 
     ${secNav()}<div class="ssec" ${sh('programme')}><div class="card"><div class="row"><h3 style="margin-right:auto">📘 Programme</h3>
       <select id="courseSel" class="gap" style="font-size:15px"><option value="">— not selected —</option>${LIB.courses.filter(cc=>!cc.hidden).map(cc=>`<option value="${cc.id}" ${cc.id===S.course?'selected':''}>${esc(cc.title)}</option>`).join('')}</select></div>${prog}</div>
@@ -2001,7 +2060,7 @@ function vStudents(app){
    </section></div>`;
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.st);selGroups=[];openRes=null;tFilter='all';slOpen=false;sSec=null;draw();window.scrollTo(0,0)});
   $('#slT').onclick=()=>{slOpen=true;draw()};$('#slX').onclick=$('#sDrop').onclick=()=>{slOpen=false;draw()};$('#slM').onclick=()=>{slOpen=false;tTab='roster';draw()};
-  $('#asStudent').onclick=()=>go('home');
+  app.querySelectorAll('.pvseg [data-vw="s"]').forEach(b=>b.onclick=()=>go('home'));
   $('#courseSel').onchange=e=>{S.course=e.target.value||null;save();draw()};
   app.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>openLessonFor(b.dataset.lesson));
   app.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{S.progView=b.dataset.pv;save();draw()});
@@ -2064,8 +2123,13 @@ function bindResultBlocks(app){
   app.querySelectorAll('[data-unacc]').forEach(b=>b.onclick=()=>{const k=b.dataset.unacc,v=norm(S.hw.answers[k]);S.accepted[k]=(S.accepted[k]||[]).filter(a=>norm(a)!==v);save();draw()});
   app.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>{noteOpen=noteOpen===b.dataset.note?null:b.dataset.note;draw();const i=$('#ni');if(i)i.focus()});
   if($('#ns'))$('#ns').onclick=()=>{S.notes[noteOpen]=$('#ni').value.trim();noteOpen=null;save();toast('The student will see this under the task');draw()};
-  if($('#cmS'))$('#cmS').onclick=()=>{S.hw.comment=$('#cm').value.trim();save();toast('Comment sent ✔')};
-  if($('#reopen'))$('#reopen').onclick=()=>{S.hw.status='assigned';save();toast('Homework reopened for the student');draw()};
+  bindHwTeacherBtns(app);
+}
+/* "Send comment" / "Send back to redo" can be on the page more than once — each button reads the comment box next to it */
+function bindHwTeacherBtns(app){
+  const cmOf=b=>{const box=b.closest('.card,.lres,details')||app;const i=box.querySelector('#cm');return i?i.value.trim():''};
+  app.querySelectorAll('#cmS').forEach(b=>b.onclick=()=>{S.hw.comment=cmOf(b);save();toast('Comment sent ✔')});
+  app.querySelectorAll('#reopen').forEach(b=>b.onclick=()=>{const c=cmOf(b);if(c)S.hw.comment=c;S.hw.status='assigned';S.hw.reopened=now();save();toast('Sent back ↩ The student can finish it and send again');draw()});
 }
 function addWordsForm(){
   return `<div class="seg" style="margin:10px 0"><button class="on" data-aw="one">One by one</button><button data-aw="list">Paste a list</button><button data-aw="qz">Import from Quizlet</button></div>
@@ -2138,10 +2202,10 @@ function lessonMode(app){
        <div style="padding:4px 12px 10px"><div class="row" style="margin-bottom:6px"><button type="button" class="btn ghost sm" id="wAll">Select all</button><button type="button" class="btn ghost sm" id="wNone">Clear all</button><span class="muted" style="font-size:13px">Untick words the student already knows. They will appear in the student's vocabulary under: ${fmtD(now(),'en-GB')}</span></div>
        <label class="chk" style="margin:4px 0 8px"><input type="checkbox" id="wAsHw" checked> 📌 Also give these words as homework (learn for the next lesson)</label>
        <div class="wpick">${ws.map((w,i)=>{const h=has(w);return `<label class="chk ${h?'muted':''}"><input type="checkbox" data-wi="${i}" ${h?'disabled':anyIn?'':'checked'}> <span><b>${esc(w[0])}</b> — ${esc(trOf(w))}${h?' <span class="pill done">already in vocabulary</span>':''}</span></label>`}).join('')}</div></div></details>`})():''}
-     ${g.map(id=>`<label class="chk"><input type="checkbox" data-ag="${id}" ${S.assigned.grammar.includes(id)?'checked disabled':'checked'}> 📐 ${GRAMMAR_TITLE[id]} ${S.assigned.grammar.includes(id)?'<span class="pill done">already sent</span>':''}</label>`).join('')}
+     ${g.map(id=>`<label class="chk"><input type="checkbox" data-ag="${id}" ${S.assigned.grammar.includes(id)?'checked disabled':'checked'}> 📐 ${gTitle(id)} ${S.assigned.grammar.includes(id)?'<span class="pill done">already sent</span>':''}</label>`).join('')}
      ${L.hw?`<label class="chk"><input type="checkbox" id="a-h" ${hwDone?'checked disabled':'checked'}> ✏️ ${esc(HW[L.hw].title)} ${hwDone?'<span class="pill done">assigned</span>':''}</label>
        ${hwDone?'':`<div class="sub"><div class="muted" style="font-size:14px">📎 Attach to the homework (the student opens it with a button):</div>
-         ${g.map(id=>`<label class="chk"><input type="checkbox" data-att-g="${id}" checked> 📐 ${GRAMMAR_TITLE[id]}</label>`).join('')}
+         ${g.map(id=>`<label class="chk"><input type="checkbox" data-att-g="${id}" checked> 📐 ${gTitle(id)}</label>`).join('')}
          ${L.words?`<label class="chk"><input type="checkbox" id="att-w" checked> 🧠 Lesson words</label>`:''}</div>`}`:''}
      <button class="btn acc" id="send" style="margin-top:8px">Send to ${esc(st.name)}</button></div>`;
   const fr=$('#lf');const post=m=>{try{fr.contentWindow.postMessage(m,'*')}catch(e){}};
@@ -2365,6 +2429,7 @@ function bookView(app){
 
 /* ---- big files on Drive (working version): books, page images, audio — so they open on any of Olia's devices ---- */
 const DCH=4*1024*1024;
+async function runPool(items,k,fn){let i=0;await Promise.all(Array.from({length:Math.min(k,items.length)},async()=>{while(i<items.length){const it=items[i++];await fn(it)}}))}
 function b64enc(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
 function b64dec(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 async function dPack(v){if(v instanceof Blob)return{kind:'blob',mime:v.type||'audio/mpeg',bytes:new Uint8Array(await v.arrayBuffer())};
@@ -2372,19 +2437,24 @@ async function dPack(v){if(v instanceof Blob)return{kind:'blob',mime:v.type||'au
 function dUnpack(m,bytes){if(m.kind==='blob')return new Blob([bytes],{type:m.mime});if(m.kind==='pdf')return{pdf:bytes.buffer};return{imgs:JSON.parse(new TextDecoder().decode(bytes))}}
 let dQueue=Promise.resolve();
 function driveSave(key,label,done){if(EO.role!=='teacher')return;dQueue=dQueue.then(async()=>{try{const v=await FILES.get(key);if(!v)return;const P=await dPack(v),n=Math.max(1,Math.ceil(P.bytes.length/DCH));
-    for(let i=0;i<n;i++){eoStatus(`☁️ Saving “${label}” to your Drive… ${Math.round(i/n*100)}% — keep this page open`);
-      await eoCall({a:'bput',name:key,i,data:b64enc(P.bytes.subarray(i*DCH,(i+1)*DCH)),meta:i===n-1?{n,size:P.bytes.length,kind:P.kind,mime:P.mime||null,at:Date.now()}:undefined})}
+    /* 4 pieces at a time; the last piece (with the "complete" mark) only after all the others */
+    let cnt=0;const put=async i=>{for(let t=0;;t++){try{await eoCall({a:'bput',name:key,i,data:b64enc(P.bytes.subarray(i*DCH,(i+1)*DCH)),meta:i===n-1?{n,size:P.bytes.length,kind:P.kind,mime:P.mime||null,at:Date.now()}:undefined});break}catch(e){if(t>=2||String(e.message)==='bad-action')throw e;await new Promise(r=>setTimeout(r,1500*(t+1)))}}
+      cnt++;eoStatus(`☁️ Saving “${label}” to your Drive… ${Math.round(cnt/n*100)}% — you can keep working, just don't close the page`)};
+    eoStatus(`☁️ Saving “${label}” to your Drive… 0% — you can keep working, just don't close the page`);
+    await runPool([...Array(Math.max(0,n-1)).keys()],4,put);await put(n-1);
     eoStatus('');done();save();toast(`☁️ “${label}” is on your Drive ✔`)}
   catch(e){eoStatus('');const m=String(e&&e.message||e);
     toast(m==='bad-action'?'⚠️ Not saved to Drive: the Google script is the old version. Paste the new Code.gs and deploy a New version (see the chat)'
       :/too large|exceeded|limit/i.test(m)?`⚠️ “${label}” is too big for one go — tell Claude: ${m}`
       :`⚠️ “${label}” was not saved to Drive (${m.slice(0,80)}) — try again with ☁️`,9000)}})}
 async function driveLoad(key,onp){const r=await eoCall({a:'binfo',name:key});if(!r.meta)return null;const m=r.meta,out=new Uint8Array(m.size);let o=0;
-  for(let i=0;i<m.n;i++){onp&&onp(i/m.n);const c=b64dec((await eoCall({a:'bget',name:key,i})).data);out.set(c,o);o+=c.length}
+  const parts=new Array(m.n);let got=0;onp&&onp(0);
+  await runPool([...Array(m.n).keys()],4,async i=>{for(let t=0;;t++){try{parts[i]=b64dec((await eoCall({a:'bget',name:key,i})).data);break}catch(e){if(t>=2)throw e;await new Promise(r=>setTimeout(r,1500*(t+1)))}}got++;onp&&onp(got/m.n)});
+  parts.forEach(c=>{out.set(c,o);o+=c.length});
   onp&&onp(1);const v=dUnpack(m,out);await FILES.put(key,v);return v}
 function driveDel(key){if(EO.role==='teacher')eoCall({a:'bdel',name:key}).catch(()=>{})}
-const bookToDrive=b=>driveSave(b.id,b.title,()=>{b.drive=true;draw()});
-const trackToDrive=t=>driveSave('aud:'+t.id,t.name,()=>{t.drive=true});
+const bookToDrive=b=>driveSave(b.id,b.title,()=>{const x=(DB.books||[]).find(z=>z.id===b.id);if(x)x.drive=true;draw()}); /* the DB may have been refreshed meanwhile: mark the current copy */
+const trackToDrive=t=>driveSave('aud:'+t.id,t.name,()=>{(DB.books||[]).forEach(b=>(b.tracks||[]).forEach(z=>{if(z.id===t.id)z.drive=true}))});
 async function bookSource(){
   if(bkDoc||bkImgs)return true;
   let v=await FILES.get(tBook.id);
@@ -3344,15 +3414,34 @@ function syncUpWords(){(DB.library||[]).forEach(x=>{if(x.words&&x.words.length)W
 function parseWordsJSON(s){s=(s||'').trim();if(!s)return[];try{const a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1));return Array.isArray(a)?a.filter(r=>Array.isArray(r)&&r[0]).map(r=>r.map(x=>String(x==null?'':x))):null}catch(e){return null}}
 async function uploadLessons(files,course,cat){
   files=[...files].filter(f=>/\.html?$/i.test(f.name)||f.type==='text/html');if(!files.length){toast('Choose .html lesson files');return}
-  DB.library=DB.library||[];let n=0;
+  DB.library=DB.library||[];let n=0,nw=0,ng=0;
   for(const f of files){const code=await f.text();const id='up'+Date.now().toString(36)+n;
     let title=f.name.replace(/\.html?$/i,'').replace(/[-_]+/g,' ');try{const t=new DOMParser().parseFromString(code,'text/html').title;if(t&&t.trim())title=t.trim()}catch(e){}
     const lc=lessonCode(f.name,title),C=course?LIB.courses.find(c=>c.id===course):null,ex=!!C&&EXTRA_RE.test(f.name+' '+title);
-    await FILES.put('lib:'+id,code);DB.library.push({id,title,file:f.name,code:lc,course:course||null,cat:course?'':(cat||LIB_CATS[0]),words:[],at:now(),...(ex?{extra:true,of:guessParent(C,lc)}:{})});n++}
+    await FILES.put('lib:'+id,code);const R=readLessonExtras(code);
+    DB.library.push({id,title,file:f.name,code:lc,course:course||null,cat:course?'':(cat||LIB_CATS[0]),words:R.words,at:now(),...(ex?{extra:true,of:guessParent(C,lc)}:{})});
+    const gids=await saveLessonGrammar(id,R.grammar,C);if(gids.length)DB.library[DB.library.length-1].grammar=gids;
+    nw+=R.words.length;ng+=gids.length;n++}
   /* extras uploaded together with (or before) their main lesson: attach them now */
   DB.library.forEach(x=>{if(x.extra&&!x.of&&x.course&&x.code){x.of=guessParent(LIB.courses.find(c=>c.id===x.course),x.code)}});
-  save();toast(`Uploaded: ${n} ✔`);draw();
+  syncUpWords();save();toast(`Uploaded: ${n} ✔`+(nw?` · ${nw} words`:'')+(ng?` · ${ng} grammar topic${ng>1?'s':''} → Grammar`:''),4000);draw();
 }
+/* a lesson file can carry its word list and its grammar rules:
+   a JSON script tag with id="eo-words": [[term, ua, def, example, col, ru], …]
+   <… data-eo-grammar="Present perfect" data-eo-level="B1"> the rule … </…> */
+function readLessonExtras(code){const out={words:[],grammar:[]};try{
+  const d=new DOMParser().parseFromString(code,'text/html');
+  const w=d.getElementById('eo-words');if(w){const l=parseWordsJSON(w.textContent);if(l)out.words=l}
+  const css=[...d.querySelectorAll('style')].map(x=>x.outerHTML).join('')+[...d.querySelectorAll('link[rel=stylesheet]')].map(x=>x.outerHTML).join('');
+  const meta=d.querySelector('meta[name="eo-level"]'),lvl0=meta?meta.content:'';
+  d.querySelectorAll('[data-eo-grammar]').forEach(el=>{const title=(el.dataset.eoGrammar||'').trim()||((el.querySelector('h1,h2,h3')||{}).textContent||'').trim();if(!title)return;
+    out.grammar.push({title,lvl:el.dataset.eoLevel||lvl0,html:`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${css}<style>html,body{margin:0;padding:0;background:transparent!important;min-height:0!important}body{padding:4px 2px 10px}[data-eo-grammar],[data-eo-grammar] *{animation:none!important}[data-eo-grammar]{display:block!important;visibility:visible!important;opacity:1!important;margin:0!important}</style></head><body>${el.outerHTML}<script>document.querySelectorAll('button').forEach(b=>{if(/українськ|ukrainian/i.test(b.textContent)){const t=b.nextElementSibling;if(t){b.removeAttribute('onclick');b.onclick=()=>{const h=t.hidden||getComputedStyle(t).display==='none';t.hidden=!h;t.style.display=h?'block':'none'}}}})<\/script></body></html>`})})}catch(e){}
+  return out}
+async function saveLessonGrammar(libId,list,C){const E=gEd(),ids=[];
+  for(let i=0;i<list.length;i++){const g=list[i],id='u:'+libId+'-'+i;await FILES.put('gram:'+id,g.html);
+    E.added=E.added.filter(x=>x.id!==id);E.added.push({id,k:id,title:g.title,cat:C?C.title:'From lessons',lvl:g.lvl||'',from:libId});ids.push(id)}
+  if(ids.length&&!E.cats.includes(C?C.title:'From lessons'))E.cats.push(C?C.title:'From lessons');
+  return ids}
 function upItemRow(x){
   const used=STUDENTS.filter(s=>DB.students[s.id].log['up:'+x.id]).map(s=>s.name);
   return `<div class="hwitem"><span>${x.extra?'<span class="xtag">➕ Extra</span> ':x.code?`<span class="lcode">${esc(x.code)}</span> `:''}🌐 ${esc(x.title)} <small class="muted">${x.words&&x.words.length?x.words.length+' words':'no word list'}${used.length?` · <span title="${esc(used.join(', '))}">✓ used</span>`:''}</small></span><button class="iconbtn" data-upopen="${x.id}" title="Open with ${esc(me().name)}" aria-label="Open">▶</button><button class="iconbtn" data-upedit="${x.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-updel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>
@@ -3363,6 +3452,7 @@ function upItemRow(x){
     <div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="ueC">Where</label><select id="ueC"><option value="">🎁 Lesson library (no programme)</option>${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===x.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div>
     <div class="field" style="flex:1;margin:0"><label for="ueK">Category (library)</label><input id="ueK" list="libCats" value="${esc(x.cat||'')}"></div></div>
     <div class="field" style="margin-top:8px"><label for="ueW">Lesson words — paste the word list I give you with the lesson (JSON)</label><textarea id="ueW" class="mono" style="min-height:70px" placeholder='[["gingerbread","пряник","a sweet biscuit…","We baked [gingerbread] men.","col","пряник"]]'>${x.words&&x.words.length?esc(JSON.stringify(x.words)):''}</textarea></div>
+    <div class="muted" style="font-size:13px;margin:-4px 0 8px">${(x.grammar||[]).length?'📐 Grammar from this lesson: '+x.grammar.map(g=>esc(gTitle(g))).join(' · '):'📐 No grammar rules marked in this file.'} <button type="button" class="linkbtn" id="ueRe">↻ Read words & grammar from the file again</button></div>
     <div class="row"><button class="btn sm" id="ueS">💾 Save</button><button class="btn ghost sm" id="ueX">Cancel</button><label class="btn ghost sm upl">🔁 Replace file<input type="file" id="ueF" accept=".html,text/html" hidden></label></div></div>`:''}`;
 }
 function libraryCard(){
@@ -3394,6 +3484,7 @@ function bindLibrary(app){
   if(libEdit&&$('#ueS')){const x=upById(libEdit);
     $('#ueX').onclick=()=>{libEdit=null;draw()};
     if($('#ueX2'))$('#ueX2').onchange=e=>{$('#ueOfW').style.display=e.target.value?'':'none'};
+    if($('#ueRe'))$('#ueRe').onclick=async()=>{const code=await FILES.get('lib:'+x.id);if(!code){toast('The file is not here — upload it again');return}const R=readLessonExtras(code);if(R.words.length){x.words=R.words;syncUpWords()}const g=await saveLessonGrammar(x.id,R.grammar,x.course?LIB.courses.find(c=>c.id===x.course):null);x.grammar=g;save();toast(`Read: ${R.words.length} words · ${g.length} grammar topic${g.length===1?'':'s'}`);draw()};
     $('#ueS').onclick=()=>{const w=parseWordsJSON($('#ueW').value);if(w===null){toast('The word list is not valid — paste it exactly as I gave it');return}x.title=$('#ueT').value.trim()||x.title;x.code=$('#ueN').value.trim();const nc=$('#ueC').value||null;if($('#ueX2')&&nc===x.course){if($('#ueX2').value){x.extra=true;x.of=$('#ueOf').value||null}else{delete x.extra;delete x.of}}if(nc!==x.course){delete x.extra;delete x.of}x.course=nc;x.cat=x.course?'':($('#ueK').value.trim()||LIB_CATS[LIB_CATS.length-1]);x.words=w;if(w.length)WORDSETS['up:'+x.id]=w;else delete WORDSETS['up:'+x.id];libEdit=null;save();toast('Saved ✔');draw()};
     $('#ueF').onchange=async e=>{const f=e.target.files[0];if(!f)return;await FILES.put('lib:'+x.id,await f.text());toast('File replaced ✔')};
   }
@@ -3598,7 +3689,7 @@ function vReview(app){
   else if(hw.id==='custom'){body.innerHTML=customParts(hw,true,g)}
   else if(hw.id==='html'){const h=hw.html,states=hw.states||{};
     body.innerHTML=`<p class="muted" style="font-size:14px;margin:0 0 8px">${Object.keys(states).length?'The exercises are shown exactly as the student left them after pressing Check.':'The student\'s answers were not saved for this homework (homework given before this update) — see the results below.'}</p><iframe class="lesson-frame" id="rvf" title="${esc(h.title)}"></iframe>`;
-    const f=$('#rvf');f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>f.contentWindow.postMessage({type:'hw-restore',states},'*'),700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');}
+    const f=$('#rvf');f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');}
   else{body.innerHTML='<p class="muted">See the results below.</p>'}
   $('#rvBack').onclick=()=>{tTab=reviewFrom||'students';draw()};
   if($('#rvSeen'))$('#rvSeen').onclick=()=>{hw.seenAt=now();save();toast('Marked as checked ✔');draw()};
@@ -3620,7 +3711,7 @@ function vRoster(app){
    ${arc.length?`<div class="card"><h3>📦 Archived · ${arc.length}</h3>${arc.map(r=>`<div class="rrow"><span style="flex:1">${esc(r.name)}</span><button class="btn ghost sm" data-rback="${r.id}">↩ Bring back</button><button class="btn ghost sm" data-rdel="${r.id}">🗑 Delete forever</button></div>`).join('')}</div>`:''}`;
   const apply=()=>{initDB();draw()};
   $('#rBack').onclick=()=>{tTab='students';draw()};
-  $('#rnAdd').onclick=()=>{const n=$('#rnN').value.trim();if(!n){toast('Enter a name');return}const id='s'+Date.now().toString(36);R.push({id,name:n,lang:$('#rnL').value,pay:null,token:newToken()});DB.students[id]=emptyStudent();save();toast(n+' added ✔');apply()};
+  $('#rnAdd').onclick=()=>{const n=$('#rnN').value.trim();if(!n){toast('Enter a name');return}const id='s'+Date.now().toString(36);R.push({id,name:n,lang:$('#rnL').value,token:newToken()});DB.students[id]=emptyStudent();save();toast(n+' added ✔');apply()};
   app.querySelectorAll('[data-rname]').forEach(i=>i.onchange=()=>{const r=rosterOf(i.dataset.rname);r.name=i.value.trim()||r.name;save();apply()});
   app.querySelectorAll('[data-rlang]').forEach(i=>i.onchange=()=>{rosterOf(i.dataset.rlang).lang=i.value;save();toast('Saved ✔')});
   app.querySelectorAll('[data-rarch]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure?';return}rosterOf(b.dataset.rarch).archived=now();save();apply()});
@@ -3638,20 +3729,6 @@ function vRoster(app){
     DB.dayOffset=0;DB.best={};save();toast('Cleared ✔');apply()};
   app.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure? All data will be lost';return}const id=b.dataset.rdel;DB.roster=DB.roster.filter(r=>r.id!==id);delete DB.students[id];save();apply()});
 }
-function vPay(app){
-  const ym=new Date(now());const rows=STUDENTS.map(x=>{const p=x.pay,b=balInfo(p);const vs=(DB.students[x.id].visits||[]).map(v=>v.at).filter(t=>{const d=new Date(t);return d.getMonth()===ym.getMonth()&&d.getFullYear()===ym.getFullYear()}).sort((a,b)=>a-b);const dates=vs.length?`${vs.length}: `+vs.map(t=>fmtD(t,'en-GB')).join(', '):'';
-    return `<tr><td><b>${esc(x.name)}</b></td><td>${p?esc(p.type):'—'}</td><td>${p?p.price:'—'}</td><td>${p?p.lessons:'—'}</td><td>${p?p.paid:'—'}</td><td>${p?p.cost:'—'}</td><td><span class="chipbal ${b.cls}">${p?p.balance:'—'}</span></td><td class="muted" style="font-size:13px">${dates||'—'}</td></tr>`}).join('');
-  const sum=k=>STUDENTS.reduce((n,x)=>n+(x.pay?x.pay[k]:0),0);
-  app.innerHTML=`<button class="back" id="payBack">← Students</button><div class="card"><div class="row"><h2 style="margin-right:auto">💳 Payments</h2><span class="muted" style="font-size:13px">from Google Sheet · snapshot ${fmtD(PAY_AT,'en-GB')}</span></div>
-   <p class="muted" style="margin:4px 0 10px;font-size:14px">Amounts are hidden until you press “Show amounts”, and hidden again when you leave this page. Each student sees only their own line at the bottom of their page (in Ukrainian, for parents).</p>
-   <div class="row" style="margin-bottom:8px"><button class="btn ${payShow?'ghost':''} sm" id="payShow">${payShow?'🙈 Hide amounts':'👁 Show amounts'}</button></div>
-   <div style="overflow-x:auto" class="${payShow?'':'blurred'}"><table class="mist"><tr><th>Student</th><th>Payment</th><th>Price</th><th>Lessons</th><th>Paid</th><th>Charged</th><th>Balance</th><th>Lessons this month (platform)</th></tr>${rows}
-   <tr><td><b>Total</b></td><td></td><td></td><td><b>${sum('lessons')}</b></td><td><b>${sum('paid')}</b></td><td><b>${sum('cost')}</b></td><td><b>${sum('balance')}</b></td><td></td></tr></table></div></div>`;
-  $('#payShow').onclick=()=>{payShow=!payShow;draw()};
-  $('#payBack').onclick=()=>{payShow=false;tTab='students';draw()};
-}
-let payShow=false;
-function openPay(){$('#moreMenu').hidden=true;payShow=false;cur='teacher';tTab='pay';resetSub();draw();window.scrollTo(0,0)}
 
 /* =================== TEACHER: WEEK SCHEDULE (drag to move, like a phone calendar) =================== */
 let calWeek=0,calPop=null,calUndo=null,calDrag=null;
@@ -3804,7 +3881,7 @@ function eoBuild(L){
   const docs=L.role==='teacher'?L.students:{[L.id]:L.student};
   Object.keys(docs).forEach(id=>{const d=docs[id]||{data:{},rev:{}};S0[id]=d.data;EO.rev.st[id]={...d.rev};EO.sent.st[id]={};Object.keys(d.data).forEach(k=>EO.sent.st[id][k]=JSON.stringify(d.data[k]))});
   const db={...L.shared.data,students:S0,v:4,dayOffset:0,theme:keep.theme||L.shared.data.theme||null};
-  if(L.role==='student'){EO.id=L.id;db.roster=[{id:L.me.id,name:L.me.name,lang:L.me.lang,pay:L.me.pay}];db.cur=L.id}
+  if(L.role==='student'){EO.id=L.id;db.roster=[{id:L.me.id,name:L.me.name,lang:L.me.lang}];db.cur=L.id}
   else db.cur=keep.cur&&S0[keep.cur]?keep.cur:((db.roster||[]).find(r=>!r.archived)||{}).id;
   return db;
 }
@@ -3823,8 +3900,8 @@ async function eoBoot(){
   if(EO.role==='student')document.documentElement.classList.add('eo-student');
   /* lessons you upload are kept on the Drive too, so students can open them */
   const put=FILES.put,get=FILES.get,del=FILES.del;
-  FILES.put=(id,v)=>{const p=put(id,v);if(EO.role==='teacher'&&/^lib:/.test(id))eoCall({a:'fput',name:id,data:v}).catch(()=>toast('⚠️ The lesson was not uploaded to Drive — check the internet'));return p};
-  FILES.get=id=>get(id).then(v=>v!==undefined||!/^lib:/.test(id)?v:eoCall({a:'fget',name:id}).then(r=>{if(r.data!=null)put(id,r.data);return r.data==null?undefined:r.data}).catch(()=>undefined));
+  FILES.put=(id,v)=>{const p=put(id,v);if(EO.role==='teacher'&&/^(lib|gram):/.test(id))eoCall({a:'fput',name:id,data:v}).catch(()=>toast('⚠️ The lesson was not uploaded to Drive — check the internet'));return p};
+  FILES.get=id=>get(id).then(v=>v!==undefined||!/^(lib|gram):/.test(id)?v:eoCall({a:'fget',name:id}).then(r=>{if(r.data!=null)put(id,r.data);return r.data==null?undefined:r.data}).catch(()=>undefined));
   FILES.del=id=>{if(EO.role==='teacher'&&/^lib:/.test(id))eoCall({a:'fdel',name:id}).catch(()=>{});return del(id)};
   addEventListener('focus',eoRefresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)eoRefresh()});
   setInterval(()=>{if(!document.hidden)eoRefresh()},120000);
@@ -3863,7 +3940,9 @@ function eoAdopt(doc,key,v,rev){
   if(doc==='shared'){if(v===undefined)delete DB[key];else DB[key]=v;EO.rev.shared[key]=rev;EO.sent.shared[key]=JSON.stringify(v)}
   else{const d=DB.students[doc]=DB.students[doc]||{};if(v===undefined)delete d[key];else d[key]=v;(EO.rev.st[doc]=EO.rev.st[doc]||{})[key]=rev;(EO.sent.st[doc]=EO.sent.st[doc]||{})[key]=JSON.stringify(v)}
 }
-function eoRedraw(){initDB();const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#app'))return;if(sess||game||mx)return;draw()}
+/* an open lesson / homework page / book must never be rebuilt by a background sync: it would reload and jump back to the first tab */
+const frameOpen=()=>!!document.querySelector('#app iframe.lesson-frame,#app .bkpage,#app .blk');
+function eoRedraw(){initDB();const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT|IFRAME/.test(a.tagName)&&a.closest('#app'))return;if(sess||game||mx||frameOpen())return;draw()}
 async function eoRefresh(){
   if(!EO.role||EO.busy||EO.timer||Date.now()-EO.lastLoad<45000)return;EO.lastLoad=Date.now();
   try{const L=await eoCall({a:'load'});if(EO.busy||EO.timer)return;let n=0;
@@ -3993,7 +4072,6 @@ function startFollow(){let t=null,alive=true,last='';follow={live:null,stop:()=>
   const tick=async()=>{if(!alive)return;try{const r=await eoCall({a:'lget'});const j=JSON.stringify(r.data);if(follow&&j!==last){last=j;follow.live=r.data;if(cur==='teacher'&&tTab==='check')draw()}}catch(e){}t=setTimeout(tick,document.hidden?5000:1200)};tick();draw()}
 document.addEventListener('keydown',e=>{
   if(e.altKey&&(e.key==='n'||e.key==='N'||e.code==='KeyN')&&cur==='teacher'){e.preventDefault();toggleDict();return}
-  if(e.altKey&&e.code==='KeyP'&&cur==='teacher'){e.preventDefault();openPay();return}
   if(e.altKey&&e.code==='KeyT'&&cur==='teacher'){e.preventDefault();tTab='todo';resetSub();draw();return}
   if(e.altKey&&e.code==='KeyS'&&cur==='teacher'){e.preventDefault();if(tTab!=='students'){tTab='students';resetSub()}slOpen=!slOpen;draw();return}
   if(e.key==='Escape'&&slOpen){slOpen=false;draw();return}
@@ -4031,11 +4109,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-addword]')
 /* translation suggestions — asked from Claude, using the sentence the word came from */
 let samplerP=null,sugAbort=null;
 function sampler(){if(!samplerP){samplerP=(window.claude&&typeof claude.use==='function')?claude.use('sample').catch(()=>null):Promise.resolve(null)}return samplerP}
+/* the working site (GitHub) has no Claude inside — translations come from Google Translate through the script */
+async function suggestTrServer(box,word,ctx){
+  const RU=ruFor()&&addTarget==='student';box.innerHTML='<span class="muted">✨ Finding translations…</span>';
+  try{const r=await eoCall({a:'tr',q:word,ctx,to:RU?'ru':'uk'});
+    if($('#awT').value.trim()!==word)return;
+    const list=(r.t||[]).slice(0,4);if(!list.length){box.innerHTML='';return}
+    if(!$('#awU').value.trim())$('#awU').value=list[0];
+    box.innerHTML=`<span class="muted" style="font-size:13px">✨ Suggestions:</span> `+list.map(t=>`<button type="button" class="sugchip ${$('#awU').value===t?'on':''}" data-tr="${esc(t)}">${esc(t)}</button>`).join('')+(r.ctx?`<div class="muted" style="font-size:13px;margin-top:4px">In the sentence: ${esc(r.ctx)}</div>`:'')+`<div class="muted" style="font-size:12px;margin-top:2px">${r.by==='deepl'?'DeepL':'Google Translate'}${r.note?' · ⚠️ '+esc(r.note):''}</div>`;
+    box.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{$('#awU').value=b.dataset.tr;box.querySelectorAll('[data-tr]').forEach(x=>x.classList.toggle('on',x===b))});
+  }catch(e){box.innerHTML=String(e.message)==='bad-action'?'<span class="muted" style="font-size:13px">Translations need the updated script (Code.gs) — see the update note.</span>':''}}
 async function suggestTr(){
   const box=$('#awSug'),word=$('#awT').value.trim(),ctx=$('#awC').value.trim();
   if(!word){box.innerHTML='';return}
   const s=await sampler();
-  if(!s){box.innerHTML='';return}
+  if(!s){if(EO.api&&EO.role==='teacher')return suggestTrServer(box,word,ctx);box.innerHTML='';return}
   if(sugAbort)sugAbort.abort();sugAbort=new AbortController();
   box.innerHTML='<span class="muted">✨ Finding translations…</span>';
   try{
@@ -4168,7 +4256,8 @@ function renderLmHw(){
 window.addEventListener('message',e=>{
   const d=e.data;if(!d)return;
   if(d.type==='add-word'){openAddWord(d);return}
-  if(d.type==='parts'){if(probeCb)probeCb(d);return}
+  if(d.type==='saved-all'){if(hwSavedCb)hwSavedCb();return}
+  if(d.type==='parts'){if(d.probe==='hwf'){if(cur!=='teacher'&&S.hw&&S.hw.id==='html'&&S.hw.status==='assigned'){const t=(d.titles||[]).filter((x,i)=>!S.hw.html.keep||S.hw.html.keep.includes(i));if(t.length&&JSON.stringify(t)!==JSON.stringify(S.hw.parts||[])){S.hw.parts=t;save()}}return}if(probeCb)probeCb(d);return}
   if(d.type==='hw-info'){if(lmHw){lmHw.titles=d.titles||[];lmHw.kind=d.kind;lmHw.panel=d.panel||[];lmHw.sel=d.sel||lmHw.sel;renderLmHw()}return}
   if(d.type==='hw-state'){if(cur!=='teacher'&&S.hw&&S.hw.id==='html'&&S.hw.status==='assigned'&&d.idx>=0&&(d.html||'').length<80000){S.hw.states=S.hw.states||{};S.hw.states[d.idx]={html:d.html,vals:d.vals};try{save()}catch(e){}}return}
   if(d.type==='hw-sel'){if(lmHw){lmHw.sel=d.sel||[];lmHw.confirm=false;renderLmHw()}return}
@@ -4176,19 +4265,18 @@ window.addEventListener('message',e=>{
   if(cur!=='teacher'){
     if(S.hw.id!=='html'||S.hw.status!=='assigned')return;
     const list=S.hw.results=S.hw.results||[];let r=list.find(x=>x.task===d.task);const res={ok:d.ok,total:d.total,wrong:d.wrong||[]};
-    if(!r){r={task:d.task,attempts:0,first:res};list.push(r)}r.attempts++;r.last=res;save();toast('Result saved ✔');
-    const sv=$('#hwSaved');if(sv)sv.textContent='Saved: '+list.map(x=>`${x.task} ${x.last.ok}/${x.last.total}`).join(' · ');
+    if(!r){r={task:d.task,attempts:0,first:res};list.push(r)}r.attempts++;r.last=res;if(d.blind)r.first=res;save();toast(d.blind?'Saved 💾':'Result saved ✔');
+    const sv=$('#hwSaved');if(sv)sv.innerHTML=hwSavedTxt(S.hw);
     return;
   }
   const id=tLesson||d.lesson;if(!id)return;S.log[id]=S.log[id]||{at:now(),results:[]};const list=S.log[id].results=S.log[id].results||[];
   let r=list.find(x=>x.task===d.task);const res={ok:d.ok,total:d.total,wrong:d.wrong||[]};
-  if(!r){r={task:d.task,attempts:0,first:res};list.push(r);addMistakes(res.wrong,lessonById(id).title)}
+  if(!r){r={task:d.task,attempts:0,first:res};list.push(r);addMistakes(realWrong(res.wrong),lessonById(id).title)}
   r.attempts++;r.last=res;save();toast('Result saved ✔');
 });
 
 document.addEventListener('click',e=>{const m=$('#moreMenu');if(m&&!m.hidden&&!e.target.closest('#moreMenu'))m.hidden=true});
 $('#moreNotes').onclick=()=>{$('#moreMenu').hidden=true;toggleDict(true)};
-$('#morePay').onclick=openPay;
 $('#moreTodo').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='todo';resetSub();draw();window.scrollTo(0,0)};
 $('#moreBackup').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='backup';resetSub();draw();window.scrollTo(0,0)};
 $('#moreRoster').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='roster';resetSub();draw();window.scrollTo(0,0)};
@@ -4198,7 +4286,11 @@ if(EO.api&&!(await eoBoot()))return;
 initDB();if(DB.zoom)ZOOM=DB.zoom;$('#zoomTop').href=ZOOM;if(EO.api)$('#demo').hidden=true;syncUpWords();applyTheme();
 try{speechSynthesis.getVoices()}catch(e){}
 {const h=location.hash.slice(1);cur=[...TABS.map(t=>t[0]),'teacher'].includes(h)?h:'teacher';if(EO.role==='student'&&cur==='teacher')cur='home'}
-draw();
+const navBook=navLoad();
+draw();if(navBook&&(DB.books||[]).some(x=>x.id===navBook))try{openBook(navBook)}catch(e){}
+navOn=true;
+{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();try{fillRules(document)}catch(e){}return r}}
+navSave();
 {const sp=$('#splash');if(sp){sp.classList.add('gone');setTimeout(()=>sp.remove(),400)}}
 
 })();

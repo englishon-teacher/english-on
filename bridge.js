@@ -12,33 +12,60 @@
   function snap(el){try{const P=partsInfo();let sec=exOf(el)||el;const idx=P.els.indexOf(sec);if(idx<0)return;
     const vals=[...sec.querySelectorAll('input,select,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value);
     const c=sec.cloneNode(true);c.querySelectorAll('.eo-hwbtn,canvas').forEach(x=>x.remove());send({type:'hw-state',idx,html:c.innerHTML,vals})}catch(e){}}
-  function restore(states){const P=partsInfo();Object.keys(states||{}).forEach(k=>{const el=P.els[+k],s=states[k];if(!el||!s)return;el.innerHTML=s.html;
+  function restore(states,label){const P=partsInfo();Object.keys(states||{}).forEach(k=>{const el=P.els[+k],s=states[k];if(!el||!s)return;el.innerHTML=s.html;
     [...el.querySelectorAll('input,select,textarea')].forEach((i,j)=>{if(i.type==='checkbox'||i.type==='radio')i.checked=!!s.vals[j];else if(s.vals[j]!=null)i.value=s.vals[j];i.disabled=true});
     el.querySelectorAll('button').forEach(x=>{x.disabled=true});el.style.pointerEvents='none'});
-    const b0=document.createElement('div');b0.textContent='👁 The student\'s answers';b0.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#2d6fe0;color:#fff;font:700 13px system-ui;padding:6px 12px;border-radius:999px';document.body.appendChild(b0)}
+    if(label==='')return;const b0=document.createElement('div');b0.textContent=label||'👁 The student\'s answers';b0.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#2d6fe0;color:#fff;font:700 13px system-ui;padding:6px 12px;border-radius:999px';document.body.appendChild(b0)}
   const ctxOf=el=>{const host=el.closest('li')||el.closest('label')||el.closest('p');if(!host)return'';const orig=[...host.querySelectorAll('input,select')];const c=host.cloneNode(true);const oc=[...host.querySelectorAll('.choice')];[...c.querySelectorAll('.choice')].forEach((x,i)=>x.replaceWith(document.createTextNode(oc[i]===el?' _____ ':' … ')));[...c.querySelectorAll('input,select')].forEach((x,i)=>x.replaceWith(document.createTextNode(orig[i]===el?' _____ ':' … ')));return clean(c.textContent).slice(0,160)};
   /* context for "My mistakes": instruction, topic, options, word bank */
   const instrOf=t=>{if(!t||!t.querySelector)return'';const i=t.querySelector('.instr,.rubric');if(i)return clean(i.textContent).slice(0,240);const p=t.querySelector('h2+p,h3+p,h4+p');return p?clean(p.textContent).slice(0,240):''};
   const topicOf=t=>{const x=t&&t.closest&&t.closest('[data-topic]');if(x)return clean(x.dataset.topic);const m=document.querySelector('meta[name="eo-topic"]');return m?clean(m.content):''};
   const bankOf=t=>{const b=t&&t.querySelector&&t.querySelector('.bank,.wordbank,.wbank,.word-bank,.box-words');if(!b)return null;const it=[...b.querySelectorAll('span,b,li,button')].map(x=>clean(x.textContent)).filter(Boolean);return it.length>1?it.slice(0,16):null};
   const ctxAll=(t,title,list)=>{const instr=instrOf(t),topic=topicOf(t),bank=bankOf(t);list.forEach(w=>{w.instr=instr;w.task=title;if(topic)w.topic=topic;if(bank&&!w.opts)w.bank=bank});return list};
+  /* ---------- homework "blind" mode: the student saves answers but does not see right/wrong until the homework is sent ---------- */
+  let blind=false;const touched=new Set();
+  const isChk=b=>b&&(b.dataset.eoChk==='1'||/check|перевір/i.test(b.textContent));
+  const isShow=b=>/show|answer|reveal|solution|відповід|підказ|hint/i.test(b.textContent)&&!isChk(b);
+  const FORM='input,select,textarea,button';
+  /* before a Check: remember every small piece of text, so whatever Check changes (scores, ✔, "Total") can be hidden afterwards */
+  function preSnap(){if(!blind)return null;const pre=new Map();document.querySelectorAll('body *').forEach(el=>{if(el.closest('#eo-add')||el.matches(FORM))return;if(el.children.length===0||!el.querySelector(FORM))pre.set(el,[el.textContent,el.getAttribute('style')||'',el.disabled])});return pre}
+  const MARKC=/^(ok|bad|good|mid|low|correct|incorrect|wrong|right|locked|show|revealed|success|error|fail|pass)$/;
+  function scrub(box,pre){if(!blind||!pre)return;
+    const changed=[];document.querySelectorAll('body *').forEach(el=>{if(el.closest('#eo-add')||el.matches(FORM)||el.querySelector(FORM)||el.classList.contains('eo-canvas'))return;const p=pre&&pre.get(el);
+      if(!p){if(el.textContent.trim()||el.children.length===0)changed.push(el);return}if(p[0]!==el.textContent||p[1]!==(el.getAttribute('style')||''))changed.push(el)});
+    changed.forEach(el=>el.setAttribute('data-eo-hide','1'));
+    (box?[box,...box.querySelectorAll('*')]:[]).forEach(el=>{const had=[...el.classList].filter(c=>MARKC.test(c));if(!had.length)return;
+      had.forEach(c=>el.classList.remove(c));if(had.some(c=>/^(ok|bad|correct|incorrect|wrong|right)$/.test(c))&&!el.matches('input,select,textarea'))el.classList.add('sel','eo-picked')});
+    if(pre)pre.forEach((v,el)=>{if(el.matches&&el.matches('input,select,textarea,button')&&!v[2])el.disabled=false});
+    document.querySelectorAll('input:disabled,select:disabled,textarea:disabled').forEach(i=>{if(box&&box.contains(i))i.disabled=false});
+  }
+  function blindOn(){blind=true;
+    if(!document.getElementById('eo-blind')){const st=document.createElement('style');st.id='eo-blind';st.textContent=`[data-eo-hide]{visibility:hidden!important}.eo-picked{outline:3px solid #3567c9!important;outline-offset:1px}input.eo-picked{outline:none!important}button[data-eo-show]{display:none!important}`;document.head.appendChild(st)}
+    document.querySelectorAll('button').forEach(b=>{if(b.id==='eo-add')return;if(isChk(b)){b.dataset.eoChk='1';b.textContent='💾 Save'}else if(isShow(b))b.dataset.eoShow='1'});
+    document.addEventListener('input',e=>{const x=exOf(e.target);if(x)touched.add(x)},true);
+    document.addEventListener('click',e=>{const b=e.target.closest('button,[data-c],.opt,.choice,label,li');if(!b||isChk(e.target.closest('button')))return;const bt=e.target.closest('button,.opt');if(bt&&bt.parentElement)bt.parentElement.querySelectorAll('.eo-picked').forEach(z=>{if(z!==bt)z.classList.remove('eo-picked','sel')});const x=exOf(e.target);if(x)touched.add(x)},true);
+    document.addEventListener('change',e=>{const x=exOf(e.target);if(x)touched.add(x)},true)}
+  /* Send: save every exercise the student worked on, so the last answers are the ones sent */
+  function saveAll(){const P=exBlocks().filter(x=>x.offsetParent!==null||x.style.display!=='none');let n=0;
+    P.forEach(x=>{if(!touched.has(x))return;const b=[...x.querySelectorAll('button')].find(isChk);if(b){b.click();n++}});
+    setTimeout(()=>send({type:'saved-all',n}),n?450:50)}
   if(typeof window.check==='function'&&document.querySelector('section.task .g, section.task .choice')){
     /* lessons built on the platform template */
     const orig=window.check;
     window.check=function(task){
-      const r=orig.apply(this,arguments);if(!(task instanceof Element))return r;
+      const pre=preSnap();const r=orig.apply(this,arguments);if(!(task instanceof Element))return r;
       let ok=0,total=0;const wrong=[];
       task.querySelectorAll('.g').forEach(el=>{total++;if(el.classList.contains('ok'))ok++;else wrong.push({q:ctxOf(el),given:el.value||'(empty)',right:el.dataset.a.split('|')[0]})});
       task.querySelectorAll('.choice').forEach(c=>{total++;const opts=[...c.querySelectorAll('.opt')],right=+c.dataset.a;const sel=opts.findIndex(o=>o.classList.contains('ok')||o.classList.contains('bad')||o.classList.contains('sel'));
         if(opts[right]&&opts[right].classList.contains('ok'))ok++;else{const li=c.closest('li');wrong.push({q:li?ctxOf(c):clean((task.querySelector('.instr')||{}).textContent),given:sel>-1?clean(opts[sel].textContent):'(no answer)',right:clean(opts[right].textContent),opts:opts.map(o=>clean(o.textContent))})}});
       const ttl=clean((task.querySelector('h3')||{}).textContent);ctxAll(task,ttl,wrong);
-      send({type:'lesson-result',task:ttl,ok,total,wrong});snap(task);return r;
+      send({type:'lesson-result',task:ttl,ok,total,wrong,blind});snap(task);scrub(task,pre);return r;
     };
   } else {
     /* any other lesson: after a "Check" button, read which answers turned green/red */
     const OK=/(^|\s)(ok|correct|right)(\s|$)/, MARK=/(^|\s)(ok|bad|correct|wrong|right|incorrect)(\s|$)/;
     document.addEventListener('click',e=>{
-      const b=e.target.closest('button');if(!b||!/check|перевір/i.test(b.textContent))return;
+      const b=e.target.closest('button');if(!b||!isChk(b))return;const pre=preSnap();
       setTimeout(()=>{
         let c=b.parentElement,d=0;
         c=exOf(b)||c;
@@ -56,7 +83,7 @@
         const h=c.querySelector('h2,h3,h4'),tab=document.querySelector('nav .on,nav .active,[role=tab][aria-selected=true]');
         const P0=partsInfo(),bi=P0.kind==='sec'?P0.els.indexOf(c):-1;
         const ttl=(bi>=0?P0.titles[bi]:clean((h&&h.textContent)||(tab&&tab.textContent)||document.title)).slice(0,90);ctxAll(c,ttl,wrong);
-        send({type:'lesson-result',task:ttl,ok,total,wrong});snap(c);
+        send({type:'lesson-result',task:ttl,ok,total,wrong,blind});snap(c);scrub(c,pre);
       },80);
     },true);
   }
@@ -111,9 +138,15 @@
       x.appendChild(btn);upd()});
     send({type:'hw-info',titles:P.titles,kind:P.kind,panel:panelIdx,sel:[...hwSel]});
   }
+  /* remember the open tab, so a reload (or a page refresh) comes back to the same tab */
+  const TK='eo-tab:'+(document.title||location.pathname);
+  document.addEventListener('click',e=>{try{const PN=panelsAndNav();const i=PN.findIndex(({b})=>b&&(b===e.target||b.contains(e.target)));if(i>=0)sessionStorage.setItem(TK,String(i))}catch(_){}},true);
+  setTimeout(()=>{try{const i=+sessionStorage.getItem(TK);if(!i)return;const f=panelsAndNav()[i];if(f&&f.b&&f.b.style.display!=='none'&&!f.p.dataset.eoEmpty)f.b.click()}catch(_){}},700);
   addEventListener('message',e=>{const d=e.data||{};
     if(d.type==='hw-pick')hwPick(!!d.on);
-    if(d.type==='hw-restore')restore(d.states);
+    if(d.type==='hw-restore')restore(d.states,d.label);
+    if(d.type==='hw-blind')blindOn();
+    if(d.type==='save-all')saveAll();
     if(d.type==='hw-set'){hwSel=new Set(d.sel||[]);hwPick(true)}
     if(d.type==='list-parts')setTimeout(()=>send({type:'parts',titles:partsInfo().titles,probe:d.probe}),350);
     if(d.type==='only-parts'){keep=d.keep;setTimeout(()=>applyKeep(true),350)}
