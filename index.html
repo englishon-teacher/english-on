@@ -242,7 +242,7 @@ summary{cursor:pointer;font-weight:700}
 .mcard.up{background:var(--card);color:var(--ink);border:2px solid var(--pri)}
 .mcard.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 @media(max-width:520px){.memory{grid-template-columns:repeat(3,1fr)}}
-.wsearch{display:grid;gap:3px;max-width:520px;margin:0 auto}
+.wsearch{display:grid;gap:3px;max-width:520px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .wsearch button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:6px;font-weight:800;font-size:clamp(12px,2.6vw,18px);padding:0;color:var(--ink)}
 .wsearch button.sel{background:var(--gold);color:var(--on)}
 .wsearch button.found{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
@@ -1454,7 +1454,9 @@ function bindGamePicker(app){app.querySelectorAll('[data-game]').forEach(b=>b.on
 const gameWords=()=>selWords();
 function puzzleItems(words){
   const seen=new Set();
-  return shuffle(words).map(w=>{const g=gapAnsOf(w)||clean(w.term);const ans=g.toUpperCase().replace(/[^A-Z]/g,'');const full=clean(w.term);const ctx=norm(g)!==norm(full)?full.replace(new RegExp(g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'___'):'';return{id:w.id,ans,clue:w.ua+(ctx?` (${ctx})`:''),raw:g}})
+  const STOP=new Set('the a an to of in on at for and or with from by into your my his her its our their be is are was were have has do does not up out off about'.split(' '));
+  const keyOf=t=>{const ws=t.split(/[^A-Za-z']+/).filter(x=>x.replace(/[^A-Za-z]/g,'').length>=3&&!STOP.has(x.toLowerCase()));return ws.sort((a,b)=>b.length-a.length).find(x=>x.replace(/[^A-Za-z]/g,'').length<=12)||''};
+  return shuffle(words).map(w=>{let g=gapAnsOf(w)||clean(w.term);if(g.replace(/[^A-Za-z]/g,'').length>12){const k=keyOf(g);if(k)g=k}const ans=g.toUpperCase().replace(/[^A-Z]/g,'');const full=clean(w.term);const ctx=norm(g)!==norm(full)?full.replace(new RegExp(g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'___'):'';return{id:w.id,ans,clue:w.ua+(ctx?` (${ctx})`:''),raw:g}})
    .filter(x=>x.ans.length>=3&&x.ans.length<=12&&!seen.has(x.ans)&&seen.add(x.ans));
 }
 function startGame(type){
@@ -1463,7 +1465,7 @@ function startGame(type){
   game={type,start:Date.now()};
   if(type==='match'){const ws=shuffle(words).slice(0,6);game.cards=shuffle([...ws.map(w=>({id:w.id,t:w.term,k:'t'})),...ws.map(w=>({id:w.id,t:w.ua,k:'d'}))]);game.left=ws.length;game.sel=null;game.mist=0}
   if(type==='memory'){const ws=shuffle(words).slice(0,6);game.cards=shuffle([...ws.map(w=>({id:w.id,t:w.term})),...ws.map(w=>({id:w.id,t:w.ua}))]);game.open=[];game.done=new Set();game.moves=0;game.lock=false}
-  if(type==='search'){Object.assign(game,buildSearch(puzzleItems(words).slice(0,8)));game.first=null}
+  if(type==='search'){Object.assign(game,buildSearch(puzzleItems(words).slice(0,16),8));game.first=null}
   if(type==='cross'){let best=null;const items=puzzleItems(words).slice(0,10);for(let i=0;i<30;i++){const c=buildCross(shuffle(items));if(!best||c.placed.length>best.placed.length)best=c}Object.assign(game,best);game.checked=false}
   if(type==='hang'){game.list=shuffle(words);game.idx=0;game.guessed=new Set();game.lives=6;game.score=0}
   if(type==='speed'){game.words=words;game.end=Date.now()+60000;game.score=0;game.total=0;nextSpeed()}
@@ -1513,21 +1515,29 @@ function drawGame(app){
     const left=game.words.filter(w=>!w.found).length;
     if(!left)return gameWin(app,t,`All ${game.words.length} words found in ${secs()} seconds`);
     const foundCells=new Set(game.words.filter(w=>w.found).flatMap(w=>w.cells.map(c=>c.join(','))));
-    gameShell(app,t,`<p class="muted" style="margin:4px 0 10px;font-size:14px">Tap the first letter, then the last letter of a word.</p>
+    gameShell(app,t,`<p class="muted" style="margin:4px 0 10px;font-size:14px">Drag your finger (or mouse) along a word — or tap its first and then its last letter.</p>
       <div class="wsearch" style="grid-template-columns:repeat(${game.n},1fr)">${game.grid.map((row,r)=>row.map((ch,c)=>`<button data-r="${r}" data-c="${c}" class="${foundCells.has(r+','+c)?'found':''} ${game.first&&game.first[0]===r&&game.first[1]===c?'sel':''}">${ch}</button>`).join('')).join('')}</div>
       <ul class="clues">${game.words.map(w=>`<li class="${w.found?'done':''}">${w.found?'✔ <b>'+esc(w.raw)+'</b> — ':''}${esc(w.clue)}</li>`).join('')}</ul>`,`<span class="muted">${game.words.length-left} / ${game.words.length}</span>`);
-    app.querySelectorAll('.wsearch button').forEach(b=>b.onclick=()=>{
-      const r=+b.dataset.r,c=+b.dataset.c;
-      if(!game.first){game.first=[r,c];drawGame(app);return}
-      const [r0,c0]=game.first;game.first=null;
-      const dr=Math.sign(r-r0),dc=Math.sign(c-c0),len=Math.max(Math.abs(r-r0),Math.abs(c-c0))+1;
-      if((r!==r0&&c!==c0&&Math.abs(r-r0)!==Math.abs(c-c0))||len<2){drawGame(app);return}
-      let s='';for(let i=0;i<len;i++)s+=game.grid[r0+dr*i][c0+dc*i];
-      const rev=s.split('').reverse().join('');
-      const hit=game.words.find(w=>!w.found&&(w.ans===s||w.ans===rev));
-      if(hit){hit.found=true;speak(hit.raw);toast('✔ '+hit.raw)}
-      drawGame(app);
-    });
+    const G=app.querySelector('.wsearch'),cell=(r,c)=>G.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+    /* the straight line (row, column or diagonal) from the start cell towards the finger */
+    const lineTo=([r0,c0],[r,c])=>{let dr=r-r0,dc=c-c0;if(!dr&&!dc)return[[r0,c0]];
+      const ang=Math.round(Math.atan2(dr,dc)/(Math.PI/4)),D=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]][(ang+8)%8];
+      const len=Math.max(Math.abs(dr),Math.abs(dc));const out=[];for(let i=0;i<=len;i++){const rr=r0+D[0]*i,cc=c0+D[1]*i;if(rr<0||cc<0||rr>=game.n||cc>=game.n)break;out.push([rr,cc])}return out};
+    const paint=cells=>{G.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));cells.forEach(([r,c])=>{const e=cell(r,c);if(e)e.classList.add('sel')})};
+    const tryCells=cells=>{if(cells.length<2)return false;const s=cells.map(([r,c])=>game.grid[r][c]).join(''),rev=s.split('').reverse().join('');
+      const hit=game.words.find(w=>!w.found&&(w.ans===s||w.ans===rev));if(hit){hit.found=true;speak(hit.raw);toast('✔ '+hit.raw)}return !!hit};
+    const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest('.wsearch button');return b?[+b.dataset.r,+b.dataset.c]:null};
+    let drag=null;
+    G.onpointerdown=e=>{const p=at(e);if(!p)return;e.preventDefault();drag={start:p,cells:[p],moved:false};try{G.setPointerCapture(e.pointerId)}catch(_){}paint([p])};
+    G.onpointermove=e=>{if(!drag)return;const p=at(e);if(!p)return;const cells=lineTo(drag.start,p);if(cells.length>1)drag.moved=true;drag.cells=cells;paint(cells)};
+    const end=()=>{if(!drag)return;const d=drag;drag=null;
+      if(d.moved){game.first=null;tryCells(d.cells);drawGame(app);return}
+      /* a tap: first letter, then last letter */
+      const [r,c]=d.start;if(!game.first){game.first=[r,c];paint([[r,c]]);return}
+      const f=game.first;game.first=null;const dr=r-f[0],dc=c-f[1];
+      if((dr&&dc&&Math.abs(dr)!==Math.abs(dc))||(!dr&&!dc)){drawGame(app);return}
+      tryCells(lineTo(f,[r,c]));drawGame(app)};
+    G.onpointerup=end;G.onpointercancel=()=>{drag=null;drawGame(app)};
   }
   else if(game.type==='cross'){
     const cellMap={};game.placed.forEach(p=>{for(let i=0;i<p.ans.length;i++){const r=p.r+(p.dir?i:0),c=p.c+(p.dir?0:i);const k=r+','+c;cellMap[k]=cellMap[k]||{ch:p.ans[i]};if(i===0)cellMap[k].num=p.num}});
@@ -1590,11 +1600,12 @@ function drawGame(app){
     if($('#ex'))$('#ex').onclick=()=>{$('#exb').innerHTML=`<div class="ex">${exHTML(game.pick)}</div>`};
   }
 }
-function buildSearch(items){
-  const n=Math.max(10,Math.min(13,Math.max(...items.map(i=>i.ans.length))+2));
+function buildSearch(items,want){
+  want=want||items.length;
+  const n=Math.max(10,Math.min(14,Math.max(...items.slice(0,want).map(i=>i.ans.length))+2));
   const grid=Array.from({length:n},()=>Array(n).fill(''));
   const dirs=[[0,1],[1,0],[1,1],[-1,1]];const words=[];
-  for(const it of items){let ok=false;
+  for(const it of items.filter(i=>i.ans.length<=n)){if(words.length>=want)break;let ok=false;
     for(let tries=0;tries<300&&!ok;tries++){const[dr,dc]=dirs[Math.floor(Math.random()*dirs.length)];const r0=Math.floor(Math.random()*n),c0=Math.floor(Math.random()*n);const cells=[];let fit=true;
       for(let i=0;i<it.ans.length;i++){const r=r0+dr*i,c=c0+dc*i;if(r<0||r>=n||c<0||c>=n||(grid[r][c]&&grid[r][c]!==it.ans[i])){fit=false;break}cells.push([r,c])}
       if(fit){cells.forEach(([r,c],i)=>grid[r][c]=it.ans[i]);words.push({...it,cells,found:false});ok=true}}}
