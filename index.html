@@ -1342,7 +1342,8 @@ function nextStage(){
 function nextCard(){
   if(sess.i>=sess.queue.length){nextStage();return}
   const w=W(sess.queue[sess.i]),m=sess.stages[sess.si];
-  const d=sDir(),rev=d==='en-ua'||(d==='both'&&Math.random()<.5);
+  /* "Build" always builds the English phrase — putting Ukrainian letters together makes no sense */
+  const d=sDir(),rev=m!=='build'&&(d==='en-ua'||(d==='both'&&Math.random()<.5));
   Object.assign(sess,{w,mode:m,rev,answered:false,flipped:false,showDef:false});
   if(m==='mc') sess.opts=shuffle([w,...shuffle(S.words.filter(x=>x.id!==w.id&&x.kind===w.kind&&norm(x.term)!==norm(w.term)&&(!rev||norm(x.ua)!==norm(w.ua)))).slice(0,3)]);
   if(m==='gap'){const ans=gapAnsOf(w);const pool=[...new Set(S.words.filter(x=>x.kind===w.kind).map(gapAnsOf).filter(Boolean))].filter(a=>a!==ans);sess.gapAns=ans;sess.opts=shuffle([ans,...shuffle(pool).slice(0,3)])}
