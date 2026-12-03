@@ -348,6 +348,17 @@ table.t th{color:var(--on)}
 .attbody{margin-top:10px;background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--line)}
 .sub{margin-left:28px}
 /* modal */
+.fsbox{position:relative}
+.fsbox .fsx{display:none}
+.fsbox:fullscreen,.fsbox:-webkit-full-screen,.fsbox.fakefs{background:#fff;display:flex;flex-direction:column;width:100%;height:100%}
+.fsbox.fakefs{position:fixed;inset:0;z-index:55;height:100dvh}
+.fsbox:fullscreen .fsx,.fsbox:-webkit-full-screen .fsx,.fsbox.fakefs .fsx{display:block;position:absolute;top:8px;right:12px;z-index:5;border:0;border-radius:999px;padding:7px 13px;font-weight:700;background:rgba(30,30,40,.72);color:#fff;cursor:pointer}
+.fsbox:fullscreen .lesson-frame,.fsbox:-webkit-full-screen .lesson-frame,.fsbox.fakefs .lesson-frame{flex:1;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;margin:0!important;width:100%}
+body.fs-lock{overflow:hidden}
+.slist .selfbtn{border-bottom:1px dashed var(--line);margin-bottom:4px}
+.selfnote{background:var(--pri-soft,#eef3fc);border-radius:12px;padding:8px 12px;font-size:14px;margin:-6px 0 12px}
+.cl-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.btn.danger{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .modal .box{background:var(--card);color:var(--ink);border-radius:18px;max-width:480px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
@@ -788,8 +799,8 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 </form></div>
 <div class="modal" id="prevModal" hidden><div class="box" style="max-width:1000px;width:100%"><div class="row" style="margin-bottom:8px"><b style="margin-right:auto">Homework preview</b><button class="btn ghost sm" id="prevX">✕ Close</button></div><iframe id="prevFrame" class="lesson-frame" style="height:75vh" title="Preview"></iframe></div></div>
 <div class="modal" id="repModal" hidden><div class="box" id="repBox" style="max-width:640px"></div></div>
-<div id="moreMenu" class="moremenu" hidden><button id="moreTodo">📋 To do <small>Alt+T</small></button><button id="moreNotes">📝 Notes <small>Alt+N</small></button><button id="moreRoster">👥 Manage students</button><button id="moreBackup">💾 Backup data</button></div>
-<button id="mydict" title="Notes (Alt+N)" aria-label="Notes">✎</button>
+<div id="moreMenu" class="moremenu" hidden><button id="moreTodo">📋 To do <small>Alt+T</small></button><button id="moreNotes">📝 Word to My page <small>Alt+N</small></button><button id="moreSelf">👩‍🏫 My page</button><button id="moreRoster">👥 Manage students</button><button id="moreBackup">💾 Backup data</button></div>
+<button id="mydict" title="Add a word to My page (Alt+N)" aria-label="Add a word to My page">✎</button>
 <div id="dictPanel" hidden><div class="row" style="margin-bottom:6px"><b style="margin-right:auto">Notes <span class="muted" id="dictCount"></span></b><button class="btn ghost sm" id="dictCopy">Copy</button><button class="btn ghost sm" id="dictX" aria-label="Close">✕</button></div>
 <form id="dictForm"><input id="dw" placeholder="word / phrase" autocomplete="off"><input id="du" placeholder="translation (optional)" autocomplete="off"><button class="btn sm">Add</button></form><ul id="dictList"></ul></div>
 <script src="config.js"></script>
@@ -955,9 +966,15 @@ function initDB(){
   /* the student list lives in DB.roster (you can add, rename and archive students); first run: from the payment sheet */
   if(!DB.roster)DB.roster=STUDENTS.map(s=>({id:s.id,name:s.name,lang:RU_STUDENTS.includes(s.id)?'ru':'ua'}));
 
-  STUDENTS.length=0;DB.roster.filter(r=>!r.archived).forEach(r=>STUDENTS.push({id:r.id,name:r.name}));
+  /* Olia's own page: a place of her own that no student sees and that never counts for a student */
+  if(EO.role!=='student'&&!DB.roster.some(r=>r.self))DB.roster.push({id:SELF,name:'My page',self:true,lang:'ua'});
+  if(DB.students&&!DB.students[SELF]&&DB.roster.some(r=>r.self))DB.students[SELF]=emptyStudent();
+  if(DB.students&&DB.students[SELF]){const e=emptyStudent(),st=DB.students[SELF];Object.keys(e).forEach(k=>{if(st[k]===undefined)st[k]=e[k]})}
+  /* the old quick notes become words on My page (once) */
+  if(DB.students&&DB.students[SELF]&&(DB.myWords||[]).length&&!DB.myWordsMoved){DB.myWords.forEach(w=>{if(!w.t)return;DB.students[SELF].words.push(newWord({term:w.t,ua:w.u||'',ipa:w.ipa,ctx:w.ctx||''}))});DB.myWordsMoved=1}
+  STUDENTS.length=0;DB.roster.filter(r=>!r.archived&&!r.self).forEach(r=>STUDENTS.push({id:r.id,name:r.name}));
   STUDENTS.forEach(s=>{const e=emptyStudent(),st=DB.students[s.id];if(!st){DB.students[s.id]=e;return}Object.keys(e).forEach(k=>{if(st[k]===undefined)st[k]=e[k]})});
-  if(!STUDENTS.some(s=>s.id===DB.cur))DB.cur=(STUDENTS[0]||{}).id;
+  if(!STUDENTS.some(s=>s.id===DB.cur)&&!(DB.cur===SELF&&DB.students[SELF]))DB.cur=(STUDENTS[0]||{}).id;
   S=DB.students[DB.cur]||DB.students[(STUDENTS[0]||{}).id];
   /* migrate words scheduled by dates (older versions) */
   Object.values(DB.students).forEach(st=>(st.words||[]).forEach(w=>{if(w.due>1e6)w.due=0}));
@@ -970,7 +987,9 @@ function syncCourses(){if(!LIB_BASE)LIB_BASE=LIB.courses.slice();const mine=(DB.
 function save0(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function save(){save0();if(typeof EO!=='undefined'&&EO.role)eoQueue()}
 function selectStudent(id){DB.cur=id;S=DB.students[id];save()}
-const me=()=>STUDENTS.find(s=>s.id===DB.cur)||{id:'',name:'—'};
+const SELF='self';
+const isSelf=()=>DB&&DB.cur===SELF;
+const me=()=>isSelf()?{id:SELF,name:'My page',self:true}:STUDENTS.find(s=>s.id===DB.cur)||{id:'',name:'—'};
 const now=()=>Date.now()+DB.dayOffset*DAY;
 const W=id=>S.words.find(w=>w.id===id);
 const course=()=>LIB.courses.find(c=>c.id===S.course);
@@ -1093,6 +1112,20 @@ function navLoad(){try{const n=JSON.parse(sessionStorage.getItem(NAVK())||'null'
   if(n.y)setTimeout(()=>window.scrollTo(0,n.y),60);
   return n.book||null}catch(e){return null}}
 window.addEventListener('scroll',()=>{clearTimeout(window.__navT);window.__navT=setTimeout(navSave,300)},{passive:true});
+/* Full screen for a lesson or homework page: the frame AND its box go full screen, so the
+   "add to vocabulary" window and messages still show. Phones without real full screen get a fill-the-screen view. */
+function fsToggle(box){if(!box)return;
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(box.classList.contains('fakefs')){box.classList.remove('fakefs');document.body.classList.remove('fs-lock');fsHost();return}
+  const req=box.requestFullscreen||box.webkitRequestFullscreen;
+  const fake=()=>{box.classList.add('fakefs');document.body.classList.add('fs-lock');fsHost()};
+  if(!req)return fake();try{const p=req.call(box);if(p&&p.catch)p.catch(fake)}catch(e){fake()}}
+function fsHost(){const fe=document.fullscreenElement||document.webkitFullscreenElement||document.querySelector('.fsbox.fakefs');const host=fe&&fe.tagName!=='IFRAME'?fe:document.body;
+  ['#addModal','#toast'].forEach(q=>{const el=document.querySelector(q);if(el&&el.parentElement!==host)host.appendChild(el)})}
+document.addEventListener('fullscreenchange',fsHost);document.addEventListener('webkitfullscreenchange',fsHost);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fs],[data-fsx]');if(!b)return;
+  if(b.dataset.fs)fsToggle(document.getElementById(b.dataset.fs));else fsToggle(b.closest('.fsbox'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const f=document.querySelector('.fsbox.fakefs');if(f)fsToggle(f)}});
 /* Teacher view ⇄ Student view (only the teacher ever sees it) */
 const pvToggle=t=>`<div class="pvseg" role="group" aria-label="View"><button data-vw="t" class="${t?'on':''}">👩‍🏫 Teacher view</button><button data-vw="s" class="${t?'':'on'}" title="${t?'See the page as the student sees it':'You are seeing the student’s page'}">👁 Student view</button></div>`;
 function draw(){
@@ -1735,7 +1768,8 @@ function vHomeworkHtml(app){
     ${hw.comment?`<div class="comment" style="margin-top:12px"><b>💬 Olia:</b> ${esc(hw.comment)}</div>`:''}
     ${h.instr?`<p style="white-space:pre-wrap">${esc(h.instr)}</p>`:''}
     ${locked?hwHtmlResult(hw):`<p class="muted" style="font-size:14px">Do the exercises and press <b>💾 Save</b> in each one. You'll see the right answers after you send your homework to Olia.</p>`}
-    <iframe class="lesson-frame" id="hwf" title="${esc(h.title)}"></iframe>
+    <div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm" data-fs="hwBox">⛶ Full screen</button></div>
+    <div class="fsbox" id="hwBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="hwf" title="${esc(h.title)}"></iframe></div>
     <div class="row" style="margin-top:12px"><span class="muted" id="hwSaved" style="margin-right:auto">${locked?'':hwSavedTxt(hw)}</span>
     ${locked?'':`<button class="btn acc" id="send">📤 Send to Olia</button>`}</div><div id="sendAsk"></div></div>`;
   hwConfirm=false;
@@ -1988,9 +2022,40 @@ function openReport(){
 
 /* =================== TEACHER: STUDENTS =================== */
 
-const SECS=[['programme','📘','Programme'],['homework','✏️','Homework'],['dictionary','🧠','Vocabulary'],['schedule','📅','Schedule'],['mistakes','🔁','Mistakes'],['results','📊','Lesson results']];
+const SECS=[['programme','📘','Programme'],['homework','✏️','Homework'],['dictionary','🧠','Vocabulary'],['schedule','📅','Schedule'],['mistakes','🔁','Mistakes'],['results','📊','Lesson results'],['cleanup','🧹','Clean up']];
 function sh(k){return sSec===k?'':'hidden'}
+/* ---- clean up one student: each thing on its own (only this student) ---- */
+function cleanupHTML(){const nm=esc(me().name),del='🗑 Delete';
+  const lessons=Object.keys(S.log).sort((a,b)=>S.log[b].at-S.log[a].at);
+  const row=(main,sub,btn)=>`<div class="cl-row"><div style="flex:1;min-width:0"><b>${main}</b>${sub?`<div class="muted" style="font-size:13px">${sub}</div>`:''}</div>${btn}</div>`;
+  const B=(attr,label=del)=>`<button class="btn ghost sm" ${attr}>${label}</button>`;
+  const gs=groups(),hist=S.hwHistory||[];
+  return `<div class="card"><h3>🧹 Clean up · ${nm}</h3><p class="muted" style="font-size:14px;margin-top:0">Everything here is for ${nm} only. Each button asks once more before deleting — it can't be undone.</p></div>
+   <div class="card"><h3>📘 Lesson progress · ${lessons.length}</h3><p class="muted" style="font-size:13px;margin-top:0">Deletes the lesson's results and marks it as not done. Mistakes from it are removed too.</p>
+    ${lessons.length?lessons.map(id=>{const L=S.log[id];return row(esc(setTitle(id)),`${fmtD(L.at,'en-GB')}${(L.results||[]).length?` · ${(L.results||[]).length} exercise${L.results.length===1?'':'s'} checked`:''}`,B(`data-cl-lesson="${esc(id)}"`))}).join(''):'<p class="muted">No lessons yet.</p>'}</div>
+   <div class="card"><h3>✏️ Homework</h3>
+    ${S.hw&&S.hw.status!=='none'?row('Current: '+esc(hwMeta(S.hw).title),S.hw.status==='submitted'?'submitted':'not sent yet',B('data-cl-hwcur','🗑 Delete (the student loses it)')):'<p class="muted" style="margin:0 0 6px">No current homework.</p>'}
+    ${hist.length?`<details open><summary>Previous homework · ${hist.length}</summary>${hist.map((h,i)=>({h,i})).reverse().map(({h,i})=>row(esc(h.title),`${fmtD(h.at,'en-GB')} · ${h.status==='submitted'?'done':'not done'}${h.score!=null?` · ${h.score}%`:''}`,B(`data-cl-hw="${i}"`))).join('')}</details>`:''}</div>
+   <div class="card"><h3>🧠 Words · ${S.words.length}</h3>
+    ${gs.length?gs.map(g=>row(`📅 ${esc(groupLabel(g,'en-GB'))}`,`${g.words.length} words${g.lessons.length?' · '+g.lessons.map(esc).join(', '):''}`,`<span class="row" style="gap:6px;flex-wrap:nowrap">${B(`data-cl-gprog="${g.key}"`,'↺ Progress')}${B(`data-cl-group="${g.key}"`)}</span>`)).join(''):'<p class="muted">No words.</p>'}
+    ${S.words.length?`<div class="row" style="margin-top:8px">${B('data-cl-allprog','↺ Reset progress of all words')}</div>`:''}
+    <p class="muted" style="font-size:13px;margin-bottom:0">↺ Progress = the words stay, but the student learns them again from the start.</p></div>
+   <div class="card"><h3>🔁 Mistakes · ${(S.mistakes||[]).length} &nbsp; ⭐ Stars · ${S.stars||0}</h3><div class="row">${B('data-cl-mist','🗑 Delete all mistakes')}${B('data-cl-stars','↺ Stars to 0')}${B('data-cl-checks','🗑 Word-check history')}</div></div>`}
+function bindCleanup(app){
+  const sure=(b,fn)=>{if(!b.dataset.c){b.dataset.c=1;b.dataset.t=b.textContent;b.textContent='Sure? Click again';b.classList.add('danger');setTimeout(()=>{if(b.isConnected&&b.dataset.c){delete b.dataset.c;b.textContent=b.dataset.t;b.classList.remove('danger')}},4000);return}fn();save();toast('Done ✔');draw()};
+  const resetW=w=>Object.assign(w,{box:0,due:0,right:0,wrong:0,tOk:0,tFail:0,tLast:null,seen:false});
+  app.querySelectorAll('[data-cl-lesson]').forEach(b=>b.onclick=()=>sure(b,()=>{const id=b.dataset.clLesson,t=setTitle(id);delete S.log[id];S.visits=(S.visits||[]).filter(v=>(v.id||v.lesson||v)!==id);S.mistakes=(S.mistakes||[]).filter(m=>m.src!==t)}));
+  app.querySelectorAll('[data-cl-hwcur]').forEach(b=>b.onclick=()=>sure(b,()=>{S.hw={status:'none'}}));
+  app.querySelectorAll('[data-cl-hw]').forEach(b=>b.onclick=()=>sure(b,()=>{S.hwHistory.splice(+b.dataset.clHw,1)}));
+  app.querySelectorAll('[data-cl-group]').forEach(b=>b.onclick=()=>sure(b,()=>{const k=b.dataset.clGroup;S.words=S.words.filter(w=>dateKey(w.added)!==k)}));
+  app.querySelectorAll('[data-cl-gprog]').forEach(b=>b.onclick=()=>sure(b,()=>{const k=b.dataset.clGprog;S.words.filter(w=>dateKey(w.added)===k).forEach(resetW)}));
+  app.querySelectorAll('[data-cl-allprog]').forEach(b=>b.onclick=()=>sure(b,()=>{S.words.forEach(resetW);S.sess=0;S.sessDay=null}));
+  app.querySelectorAll('[data-cl-mist]').forEach(b=>b.onclick=()=>sure(b,()=>{S.mistakes=[]}));
+  app.querySelectorAll('[data-cl-stars]').forEach(b=>b.onclick=()=>sure(b,()=>{S.stars=0;S.weeks=[]}));
+  app.querySelectorAll('[data-cl-checks]').forEach(b=>b.onclick=()=>sure(b,()=>{S.checks=[]}));
+}
 function secSummary(k){
+  if(k==='cleanup')return{t:'Delete things for this student only',a:false};
   if(k==='programme'){const C=course();if(!C)return{t:'Not selected',a:false};const L=courseLessons(C);let cl=null;L.forEach(l=>{if(S.log[l.id]&&(!cl||S.log[l.id].at>S.log[cl.id].at))cl=l});return{t:esc(C.title),s:cl?'Current: '+esc(cl.title):L.length?'Not started yet':'',go:cl||L[0]}}
   if(k==='homework'){const h=S.hw,P=S.wordHw?wordHwProg():null,ws=P&&P.total?(S.wordHw.done?'Words: done ✔':`Words: ${P.done} of ${P.total} learned`):'';
     if(h.status==='submitted'&&!h.seenAt)return{t:'Sent — to check',s:ws,a:'chk'};
@@ -2041,10 +2106,12 @@ function vStudents(app){
   const fl=w=>tFilter==='all'||(tFilter==='weak'&&isWeak(w))||(tFilter==='dups'&&dc[norm(clean(w.term))]>1);
   app.innerHTML=`<div class="tlayout">
    <div class="sdrop ${slOpen?'open':''}" id="sDrop"></div><aside class="slist ${slOpen?'open':''}" aria-hidden="${!slOpen}"><div class="row" style="margin-bottom:8px"><b style="margin-right:auto">👥 Students</b><button class="iconbtn" id="slX" aria-label="Close">✕</button></div>${todayBar()}<div class="sl-items">
+     <button class="selfbtn ${isSelf()?'on':''}" data-st="${SELF}"><b>👩‍🏫 My page</b> <span class="muted" style="font-size:12px">only you</span></button>
      ${STUDENTS.map(x=>{const h=DB.students[x.id].hw;return `<button class="${x.id===DB.cur?'on':''}" data-st="${x.id}"><b>${esc(x.name)}</b>${h.status==='assigned'?' <span title="homework assigned">✏️</span>':h.status==='submitted'?' <span title="homework submitted">✅</span>':''}</button>`}).join('')}</div><button class="btn ghost sm" id="slM" style="margin-top:6px">⚙️ Manage students</button>
    </aside>
    <section>
-    <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" id="slT" aria-expanded="${slOpen}" title="Choose a student (Alt+S)">👥 Change student</button><h2 style="margin-right:auto">${esc(st.name)}</h2><button class="btn ghost sm" id="repBtn">📄 Report for parents</button>${pvToggle(true)}</div>
+    <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" id="slT" aria-expanded="${slOpen}" title="Choose a student (Alt+S)">👥 Change student</button><h2 style="margin-right:auto">${isSelf()?'👩‍🏫 My page':esc(st.name)}</h2>${isSelf()?'':'<button class="btn ghost sm" id="repBtn">📄 Report for parents</button>'}${pvToggle(true)}</div>
+    ${isSelf()?'<p class="selfnote">Your own space. Open lessons and try the exercises, keep your own words and practise them like a student (👁 Student view) — nothing here is seen by students or counts for them.</p>':''}
 
     ${secNav()}<div class="ssec" ${sh('programme')}><div class="card"><div class="row"><h3 style="margin-right:auto">📘 Programme</h3>
       <select id="courseSel" class="gap" style="font-size:15px"><option value="">— not selected —</option>${LIB.courses.filter(cc=>!cc.hidden).map(cc=>`<option value="${cc.id}" ${cc.id===S.course?'selected':''}>${esc(cc.title)}</option>`).join('')}</select></div>${prog}</div>
@@ -2068,8 +2135,10 @@ function vStudents(app){
 
     <div class="ssec" ${sh('results')}><div class="card"><h3>📊 Lesson results</h3>
       ${lessonsDone.length?lessonsDone.map(id=>lessonResultBlock(id)).join(''):'<p class="muted">No lessons yet.</p>'}</div></div>
+    <div class="ssec" ${sh('cleanup')}>${sSec==='cleanup'?cleanupHTML():''}</div>
 
    </section></div>`;
+  if(sSec==='cleanup')bindCleanup(app);
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.st);selGroups=[];openRes=null;tFilter='all';slOpen=false;sSec=null;draw();window.scrollTo(0,0)});
   $('#slT').onclick=()=>{slOpen=true;draw()};$('#slX').onclick=$('#sDrop').onclick=()=>{slOpen=false;draw()};$('#slM').onclick=()=>{slOpen=false;tTab='roster';draw()};
   app.querySelectorAll('.pvseg [data-vw="s"]').forEach(b=>b.onclick=()=>go('home'));
@@ -2079,7 +2148,7 @@ function vStudents(app){
   app.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tFilter=b.dataset.tf;draw()});
   app.querySelectorAll('[data-wimg]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const w=W(b.dataset.wimg);w.img=await imgToData(f,360);save();toast('Picture added');draw()}catch(e){toast('Failed')}};inp.click()});
   bindSched(app);bindMistakes(app);
-  $('#repBtn').onclick=openReport;
+  if($('#repBtn'))$('#repBtn').onclick=openReport;
   app.querySelectorAll('[data-today]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.today);draw();window.scrollTo(0,0)});
   app.querySelectorAll('[data-delw]').forEach(b=>b.onclick=()=>{S.words=S.words.filter(w=>w.id!==b.dataset.delw);save();toast('Word deleted');draw()});
   bindResultBlocks(app);
@@ -2154,9 +2223,8 @@ function addWordsForm(){
    <button class="btn" id="add">Add to student</button>`;
 }
 function ctxToEx(term,ctx){const t=clean(term);if(!ctx)return t;const re=new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');return re.test(ctx)?ctx.replace(re,m=>'['+m+']'):ctx}
-function addWordToStudent({term,ua,ipa,ctx,lesson}){
-  S.words.push({id:'w'+Date.now()+Math.random().toString(36).slice(2,6),term,ua,ipa:ipa||ipaOf(term),def:'',ex:ctxToEx(term,ctx),ctx:ctx||'',kind:'col',lesson:lesson||tLesson||'',added:now(),box:0,due:0,right:0,wrong:0,tOk:0,tFail:0,tLast:null});
-}
+function newWord({term,ua,ipa,ctx,lesson}){return{id:'w'+Date.now()+Math.random().toString(36).slice(2,6),term,ua,ipa:ipa||ipaOf(term),def:'',ex:ctxToEx(term,ctx),ctx:ctx||'',kind:'col',lesson:lesson||'',added:now(),box:0,due:0,right:0,wrong:0,tOk:0,tFail:0,tLast:null}}
+function addWordToStudent(o,st){(st||S).words.push(newWord({...o,lesson:o.lesson||tLesson||''}))}
 function bindAddWords(app){
   let mode='one';
   const nt=$('#nt');if(nt)nt.oninput=()=>{const i=ipaOf(nt.value);if(i)$('#ni2').value=i};
@@ -2205,10 +2273,10 @@ function lessonMode(app){
         :par?`<button class="btn ghost sm" data-xopen="${par.id}" style="margin-bottom:8px">↩ Back to ${esc((par.code&&!par.title.startsWith(par.code)?par.code+' · ':'')+par.title)}</button>`:''})()}
    <div class="drawbar"><button class="btn sm ${drawOn?'on':'ghost'}" id="dr">✏️ ${drawOn?'Drawing (turn off)':'Draw'}</button>
      ${colors.map(([c,n])=>`<button class="sw ${drawColor===c?'on':''}" data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
-     <button class="btn ghost sm" id="dundo">↶ Undo</button><button class="btn ghost sm" id="dclr">🧽 Clear all</button><button class="btn ghost sm" id="lfFull">⛶ Full screen</button><button class="btn sm" data-addword>➕ Word</button><button class="btn sm ${lmHw?'on':'acc'}" id="lmHwB">📤 Homework</button>
+     <button class="btn ghost sm" id="dundo">↶ Undo</button><button class="btn ghost sm" id="dclr">🧽 Clear all</button><button class="btn ghost sm" data-fs="lfBox">⛶ Full screen</button><button class="btn sm" data-addword>➕ Word</button><button class="btn sm ${lmHw?'on':'acc'}" id="lmHwB">📤 Homework</button>
      <span class="muted" style="font-size:13px;margin-left:auto">Drawings disappear when you close the lesson · select a word to add it to the vocabulary</span></div>
    <div id="lmHw"></div>
-   <iframe class="lesson-frame" id="lf" ${L.up||(EO.api&&/^lessons\//.test(L.file))?'':`src="${L.file}"`} title="${esc(L.title)}"></iframe>
+   <div class="fsbox" id="lfBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="lf" ${L.up||(EO.api&&/^lessons\//.test(L.file))?'':`src="${L.file}"`} title="${esc(L.title)}"></iframe></div>
    <div class="card" style="margin-top:14px"><h3>📤 After the lesson — send to the student</h3>
      ${L.words?(()=>{const ws=WORDSETS[L.words]||[];const has=w=>S.words.some(x=>norm(clean(x.term))===norm(clean(w[0])));const anyIn=ws.some(has);const fresh=anyIn?0:ws.filter(w=>!has(w)).length;return `<details class="dgroup" open style="margin:6px 0"><summary><b>🧠 Lesson words</b> <span class="muted" id="wcnt">${fresh} of ${ws.length} selected</span></summary>
        <div style="padding:4px 12px 10px"><div class="row" style="margin-bottom:6px"><button type="button" class="btn ghost sm" id="wAll">Select all</button><button type="button" class="btn ghost sm" id="wNone">Clear all</button><span class="muted" style="font-size:13px">Untick words the student already knows. They will appear in the student's vocabulary under: ${fmtD(now(),'en-GB')}</span></div>
@@ -2233,7 +2301,6 @@ function lessonMode(app){
   $('#dr').onclick=()=>{drawOn=!drawOn;sendDraw();$('#dr').className='btn sm '+(drawOn?'on':'ghost');$('#dr').textContent='✏️ '+(drawOn?'Drawing (turn off)':'Draw')};
   app.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{drawColor=b.dataset.col;drawOn=true;app.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));$('#dr').className='btn sm on';$('#dr').textContent='✏️ Drawing (turn off)';sendDraw()});
   $('#dclr').onclick=()=>post({type:'draw-clear'});
-  $('#lfFull').onclick=()=>{const f=$('#lf');try{(f.requestFullscreen?f.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen is blocked here — use the browser\'s full screen (F11)'))}catch(e){toast('Full screen is blocked here')}};
   $('#dundo').onclick=()=>post({type:'draw-undo'});
   $('#send').onclick=()=>{
     const t=now();
@@ -4095,7 +4162,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* =================== TEACHER'S OWN DICTIONARY (discreet) =================== */
-function toggleDict(force){const p=$('#dictPanel');const show=force===undefined?p.hidden:force;p.hidden=!show;if(show){drawDict();$('#dw').focus()}}
+function toggleDict(force){$('#dictPanel').hidden=true;if(force===false)return;if(!$('#addModal').hidden){$('#addModal').hidden=true;return}addTarget='me';openAddWord({word:'',context:''})}
 function drawDict(){
   $('#dictList').innerHTML=DB.myWords.slice().reverse().map((w,i)=>`<li><span><b>${esc(w.t)}</b>${w.ipa?` <span class="ipa">/${esc(w.ipa)}/</span>`:''}${w.u?' — '+esc(w.u):''}${w.ctx?`<br><span class="ctx">“${esc(w.ctx)}”</span>`:''}</span><button data-del="${DB.myWords.length-1-i}" aria-label="Delete">✕</button></li>`).join('')||'<li class="muted">Empty</li>';
   $('#dictList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{DB.myWords.splice(+b.dataset.del,1);save();drawDict()});
@@ -4112,7 +4179,8 @@ function openAddWord({word,context}){
   if(cur!=='teacher')return;
   const m=$('#addModal');m.hidden=false;
   $('#awT').value=word||'';$('#awU').value='';$('#awI').value=ipaOf(word||'');$('#awC').value=context||'';$('#awSug').innerHTML='';delete $('#awC').dataset.gen;
-  $('#awWho').innerHTML=`<button class="${addTarget==='student'?'on':''}" data-tg="student">🧑‍🎓 ${esc(me().name)}</button><button class="${addTarget==='me'?'on':''}" data-tg="me">📝 My notes</button>`;
+  if(isSelf())addTarget='me';
+  $('#awWho').innerHTML=isSelf()?'<button class="on" data-tg="me">👩‍🏫 My page</button>':`<button class="${addTarget==='student'?'on':''}" data-tg="student">🧑‍🎓 ${esc(me().name)}</button><button class="${addTarget==='me'?'on':''}" data-tg="me">👩‍🏫 My page</button>`;
   $('#awWho').querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{addTarget=b.dataset.tg;$('#awWho').querySelectorAll('[data-tg]').forEach(x=>x.classList.toggle('on',x===b));checkDup()});
   checkDup();setTimeout(()=>(word?$('#awU'):$('#awT')).focus(),30);
   suggestTr();
@@ -4158,7 +4226,7 @@ Rules: 2 to 4 short options; the first one must fit the sentence; for verbs use 
 }
 function checkDup(){
   const t=norm(clean($('#awT').value));const box=$('#awDup');
-  const hits=addTarget==='me'?DB.myWords.filter(w=>norm(w.t)===t):S.words.filter(w=>norm(clean(w.term))===t);
+  const hits=(addTarget==='me'?DB.students[SELF]:S).words.filter(w=>norm(clean(w.term))===t);
   box.hidden=!hits.length||!t;
   if(hits.length)box.innerHTML=`⚠️ This word is already ${addTarget==='me'?'in your notes':'in the student\'s vocabulary'}: `+hits.map(w=>addTarget==='me'?esc(w.u||''):`${esc(w.ua)} · ${fmtD(w.added,'en-GB')}`).join('; ')+'. You can add it again — it will be marked as a duplicate.';
 }
@@ -4169,7 +4237,7 @@ $('#addModal').onclick=e=>{if(e.target.id==='addModal')$('#addModal').hidden=tru
 $('#awForm').onsubmit=e=>{e.preventDefault();
   const term=$('#awT').value.trim(),ua=$('#awU').value.trim(),ipa=$('#awI').value.trim(),ctx=$('#awC').value.trim();
   if(!term){return}
-  if(addTarget==='me'){DB.myWords.push({t:term,u:ua,ipa,ctx,at:now()});save();toast('Added to notes')}
+  if(addTarget==='me'){addWordToStudent({term,ua,ipa,ctx},DB.students[SELF]);save();toast('Added to My page ✔')}
   else{if(!ua){toast('Add a translation');$('#awU').focus();return}addWordToStudent({term,ua,ipa,ctx});save();toast(`Added to vocabulary: ${me().name}`)}
   $('#addModal').hidden=true;if(!tLesson)draw();
 };
@@ -4235,7 +4303,6 @@ function fillDemo(){
     S.words.push(Object.assign(mkWord(['save energy','економити енергію','','Turn off the TV to [save energy].','col'],'demo','dup',now()),{lesson:'',ctx:'Turn off the TV to save energy.'}))}
   const plan={'combat climate change':[1,2],'alter your behaviour':[1,2],'rely on fossil fuels':[1,1],'Nevertheless, …':[1,1],'save energy':[3,0],'recycle plastic':[3,0],'cause global warming':[2,0],'emit carbon dioxide':[2,1]};
   S.words.forEach(w=>{const p=plan[w.term];if(p&&w.lesson==='4H'){w.box=p[0];w.wrong=p[1];w.right=p[0];w.seen=true;w.due=p[1]?0:GAP[p[0]]}});
-  if(!DB.myWords.length)DB.myWords=[{t:'to be on the fence',u:'вагатися, не визначитися',ipa:'',at:now()}];
   openRes=null;save();toast('Demo data added');draw();
 }
 
@@ -4289,6 +4356,7 @@ window.addEventListener('message',e=>{
 
 document.addEventListener('click',e=>{const m=$('#moreMenu');if(m&&!m.hidden&&!e.target.closest('#moreMenu'))m.hidden=true});
 $('#moreNotes').onclick=()=>{$('#moreMenu').hidden=true;toggleDict(true)};
+$('#moreSelf').onclick=()=>{$('#moreMenu').hidden=true;selectStudent(SELF);cur='teacher';tTab='students';sSec=null;tLesson=null;draw();window.scrollTo(0,0)};
 $('#moreTodo').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='todo';resetSub();draw();window.scrollTo(0,0)};
 $('#moreBackup').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='backup';resetSub();draw();window.scrollTo(0,0)};
 $('#moreRoster').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='roster';resetSub();draw();window.scrollTo(0,0)};

@@ -26,6 +26,15 @@
   let blind=false;const touched=new Set();
   const isChk=b=>b&&(b.dataset.eoChk==='1'||/check|перевір/i.test(b.textContent));
   const isShow=b=>/show|answer|reveal|solution|відповід|підказ|hint/i.test(b.textContent)&&!isChk(b);
+  /* Reset / Clear: ask first — it sits right next to Check/Save and is easy to hit by mistake */
+  const isReset=b=>b&&b.id!=='eo-add'&&/^\W*(reset|clear|try again|start (again|over)|скинути|очистити|почати знову|спробувати знову)/i.test(b.textContent.trim());
+  function askReset(b){if(document.getElementById('eo-ask'))return;const d=document.createElement('div');d.id='eo-ask';
+    d.innerHTML='<div style="background:#fff;color:#222;max-width:340px;margin:0 16px;border-radius:14px;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3);font:16px/1.4 system-ui,sans-serif"><b style="font-size:17px">Clear your answers?</b><p style="margin:8px 0 14px">Everything you wrote in this exercise will be deleted. You can\'t undo this.</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-k="no" style="font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;border:0;background:#2f5fc4;color:#fff;cursor:pointer">Keep my answers</button><button type="button" data-k="yes" style="font:inherit;padding:9px 14px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#b3261e;cursor:pointer">Yes, clear</button></div></div>';
+    d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
+    d.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(e.target===d||k==='no'){d.remove();return}if(k==='yes'){d.remove();b.__eoOk=1;b.click();b.__eoOk=0}});
+    document.body.appendChild(d);d.querySelector('[data-k="no"]').focus()}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,input[type=button],input[type=reset]');if(!b||b.__eoOk||e.target.closest('#eo-ask'))return;
+    if(isReset(b)||(b.matches('input')&&/reset|clear/i.test(b.value))){e.preventDefault();e.stopImmediatePropagation();askReset(b)}},true);
   const FORM='input,select,textarea,button';
   /* before a Check: remember every small piece of text, so whatever Check changes (scores, ✔, "Total") can be hidden afterwards */
   function preSnap(){if(!blind)return null;const pre=new Map();document.querySelectorAll('body *').forEach(el=>{if(el.closest('#eo-add')||el.matches(FORM))return;if(el.children.length===0||!el.querySelector(FORM))pre.set(el,[el.textContent,el.getAttribute('style')||'',el.disabled])});return pre}
