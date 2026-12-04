@@ -202,6 +202,12 @@ summary{cursor:pointer;font-weight:700}
 .choice-card small{color:var(--muted);font-size:14px}
 .tc-prompt{font-family:var(--head);font-size:34px;font-weight:600;text-align:center;margin:18px 0 6px}
 .tc-ans{text-align:center;font-size:22px;font-weight:800;color:var(--ok);min-height:34px}
+.flipcard{position:relative;border:2px solid var(--line);border-radius:16px;padding:34px 14px 14px;margin-top:12px;cursor:pointer;background:var(--card);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.flipcard:hover{box-shadow:0 4px 18px rgba(0,0,0,.08)}.flipcard:active{transform:scale(.99)}
+.flipcard.shown{cursor:pointer;background:var(--pri-soft,#eef3fc)}
+.flipcard .hint1{position:absolute;top:8px;left:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+.flipcard .hint1 b{font-size:18px;letter-spacing:.5px}
+.tap-hint{color:var(--muted);font-size:13px;margin-top:10px}
 .tc-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .tc-btns button{border:2px solid;border-radius:12px;padding:12px 6px;font-weight:800;font-size:16px;background:var(--card)}
 .tc-btns .y{border-color:var(--ok);color:var(--ok)}.tc-btns .h{border-color:var(--gold);color:var(--gold-ink)}.tc-btns .n{border-color:var(--bad);color:var(--bad)}
@@ -359,6 +365,9 @@ body.fs-lock{overflow:hidden}
 .selfnote{background:var(--pri-soft,#eef3fc);border-radius:12px;padding:8px 12px;font-size:14px;margin:-6px 0 12px}
 .cl-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .btn.danger{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
+.rdthumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.rdthumb{position:relative}.rdthumb img{height:90px;border:1px solid var(--line);border-radius:6px;display:block}.rdthumb button{position:absolute;top:2px;right:2px;padding:0 6px}
+.rdparts{display:flex;flex-direction:column;gap:10px}.rdparts img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.rdbox:fullscreen,.rdbox.fakefs{overflow:auto;padding:12px}.rdbox:fullscreen .rdparts,.rdbox.fakefs .rdparts{max-width:900px;margin:0 auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .modal .box{background:var(--card);color:var(--ink);border-radius:18px;max-width:480px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
@@ -1156,12 +1165,21 @@ function draw(){
 }
 
 /* =================== STUDENT: HOME =================== */
+function readView(app){const R=(S.reads||[]).find(x=>x.id===readOpen);if(!R){readOpen=null;return false}
+  app.innerHTML=`<button class="back" id="rdBack">← Home</button><div class="card"><h2 style="margin-top:0">📖 ${esc(R.title)}</h2>${R.instr?`<p>${esc(R.instr)}</p>`:''}
+   <div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm" data-fs="rdBox">⛶ Full screen</button></div>
+   <div class="fsbox rdbox" id="rdBox"><button class="fsx" data-fsx>✕ Exit full screen</button><div class="rdparts">${R.parts.map((im,i)=>`<img src="${im}" alt="${esc(R.title)} — part ${i+1}">`).join('')}</div></div>
+   <div class="row" style="margin-top:12px">${R.done?`<span class="pill done">✔ Read ${fmtD(R.doneAt,'en-GB')}</span>`:'<button class="btn acc" id="rdDone">✔ I\'ve read it</button>'}</div></div>`;
+  $('#rdBack').onclick=()=>{readOpen=null;draw();window.scrollTo(0,0)};
+  if($('#rdDone'))$('#rdDone').onclick=()=>{R.done=1;R.doneAt=now();save();toast('Well done! ⭐');readOpen=null;draw();window.scrollTo(0,0)};
+  return true}
 function vHome(app){
+  if(readOpen&&readView(app))return;
   const c={new:0,learning:0,strong:0};S.words.forEach(w=>c[strength(w)]++);
   const tot=S.words.length||1,due=dueWords().length,hw=S.hw,H=hw.status!=='none'?hwMeta(hw):null;
   const g=hw.status==='submitted'?gradeHW():null;
   const mx=openMistakes().length,learned=S.words.filter(w=>w.box>=5).length,P=wordHwOpen()?wordHwProg():null;
-  const todo=[hwOpen()?`<div class="todorow"><span class="tico">✏️</span><div style="flex:1"><b>Homework</b><div class="muted">${esc(H.title)} · due ${H.due}</div></div><button class="btn sm" data-g="homework">Start →</button></div>`:'',
+  const todo=[...(S.reads||[]).filter(r=>!r.done).map(r=>`<div class="todorow"><span class="tico">📖</span><div style="flex:1"><b>Read: ${esc(r.title)}</b><div class="muted">${r.instr?esc(r.instr):'Text to read'}</div></div><button class="btn sm" data-read="${r.id}">Open →</button></div>`),hwOpen()?`<div class="todorow"><span class="tico">✏️</span><div style="flex:1"><b>Homework</b><div class="muted">${esc(H.title)} · due ${H.due}</div></div><button class="btn sm" data-g="homework">Start →</button></div>`:'',
     P?`<div class="todorow"><span class="tico">🧠</span><div style="flex:1"><b>Words for the next lesson</b><div class="muted">${esc(S.wordHw.label)} · ${P.done} of ${P.total} learned</div><div class="wbar calm"><i style="width:${P.total?P.done/P.total*100:0}%"></i></div></div><button class="btn sm" id="whwGo">Learn now →</button></div>`:''].join('');
   app.innerHTML=`
   <h1 class="hello">Hi, ${esc(me().name)}! 👋</h1>
@@ -1172,12 +1190,14 @@ function vHome(app){
     <div class="stile" data-g="homework" role="button" tabindex="0">${hwOpen()?'<span class="sdot need"></span>':''}<div class="sico">✏️</div><b>Homework</b><div class="st1">${hwOpen()?'To do':g?`Sent · ${g.ok}/${g.total} correct`:'Nothing right now 🙂'}</div></div>
     <div class="stile" data-g="words" ${due?'data-learn="1"':''} role="button" tabindex="0">${due?'<span class="sdot chk"></span>':''}<div class="sico">🧠</div><b>My words</b><div class="st1">${due?due+' to review':S.words.length?'All reviewed 🎉':'No words yet'}</div><div class="st2">${c.strong} of ${S.words.length} strong</div></div>
     <div class="stile" data-g="grammar" role="button" tabindex="0"><div class="sico">📐</div><b>Grammar</b><div class="st1">${S.assigned.grammar.length?S.assigned.grammar.length+' topic'+(S.assigned.grammar.length===1?'':'s'):'No topics yet'}</div></div>
+    ${(S.reads||[]).some(r=>r.done)?`<div class="stile flat"><div class="sico">📖</div><b>Texts I've read</b><div class="st1">${(S.reads||[]).filter(r=>r.done).slice(-4).reverse().map(r=>`<button class="linkbtn" data-read="${r.id}">${esc(r.title)}</button>`).join(' · ')}</div></div>`:''}
     ${mx?`<div class="stile" id="toMx" role="button" tabindex="0"><div class="sico">🔁</div><b>My mistakes</b><div class="st1">${mx} to fix</div><div class="st2">get stars ⭐</div></div>`:''}
     <div class="stile flat"><div class="sico">🏆</div><b>My progress</b><div class="st1">⭐ ${S.stars||0} · 🔥 ${weekStreak()} week${weekStreak()===1?'':'s'} · ${learned} learned</div>
       <div class="bar" style="margin-top:8px"><i style="width:${c.strong/tot*100}%;background:var(--ok)"></i><i style="width:${c.learning/tot*100}%;background:var(--gold)"></i></div></div>
   </div>
 
   ${S.report?`<details class="card"><summary><b>📄 ${esc(S.report.title)}</b></summary><div class="report">${S.report.html}</div></details>`:''}`;
+  app.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>{readOpen=b.dataset.read;draw();window.scrollTo(0,0)});
   app.querySelectorAll('[data-g]').forEach(b=>{b.onclick=()=>go(b.dataset.g);b.onkeydown=e=>{if(e.key==='Enter')go(b.dataset.g)}});
   app.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>{go('words');wSec='learn';draw()});
   if($('#toMx'))$('#toMx').onclick=()=>{go('words');wSec='mx';draw()};
@@ -1330,7 +1350,7 @@ function vWords(app){
   const due=dueWords().length,gs=groups();
   const size=6;
   const sel=selWords(),selDue=sel.filter(isDue);
-  const WS=[['learn','📖','Learn and review',due?due+' to review':'Nothing to review 🎉',`${c.new} new · ${c.learning} learning · ${c.strong} strong`],...(openMistakes().length?[['mx','🔁','My mistakes',openMistakes().length+' to fix','get stars ⭐']]:[]),['games','🎮','Games','Just for fun','']];
+  const WS=[['learn','📖','Learn and review',due?due+' to review':'Nothing to review 🎉',`${c.new} new · ${c.learning} learning · ${c.strong} strong`],...(openMistakes().length?[['mx','🔁','My mistakes',openMistakes().length+' to fix','get stars ⭐']]:[]),['games','🎮','Games','Just for fun',''],['list','📋','My word list',S.words.length+' words',gs.length?gs.length+' day'+(gs.length===1?'':'s'):'']];
   const ws=k=>wSec===k?'':'hidden';
   const wnav=wSec?`<div class="secbar"><button class="back" data-wsec="" style="margin:0">← My words</button><div class="sectabs">${WS.map(([k,i,l])=>`<button class="${k===wSec?'on':''}" data-wsec="${k}">${i} ${l}</button>`).join('')}</div></div>`
     :`<div class="stiles">${WS.map(([k,i,l,t,t2])=>`<div class="stile" data-wsec="${k}" role="button" tabindex="0">${k==='learn'&&due?'<span class="sdot chk"></span>':''}<div class="sico">${i}</div><b>${l}</b><div class="st1">${t}</div>${t2?`<div class="st2">${t2}</div>`:''}</div>`).join('')}</div>`;
@@ -1347,9 +1367,9 @@ function vWords(app){
    </div>
    </div>${openMistakes().length?`<div class="ssec" ${ws('mx')}>${mxTopicsHTML()}</div>`:''}
    <div class="ssec" ${ws('games')}><div class="card"><h3>🎮 Games</h3><p class="muted" style="margin:2px 0 8px;font-size:14px">Just for fun — games don't change your word strength. They use the days you chose above.</p>${gamePicker()}</div></div>
-   <div class="ssec" ${wSec?'hidden':''}><div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin-right:auto">📋 My word list · ${S.words.length}</h3>
-     ${[['all','All'],['new','New'],['learning','Learning'],['strong','Strong'],['weak','Difficult']].map(([k,l])=>`<button class="mode ${wFilter===k?'on':''}" data-f="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
-     ${[...gs].reverse().map(g=>{const list=g.words.filter(w=>wFilter==='all'||strength(w)===wFilter||(wFilter==='weak'&&isWeak(w)));return list.length?`<details class="dgroup" open><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary><table class="wlist"><tr><th>Word</th><th>Strength</th><th>Next review</th></tr>${list.map(w=>wordRow(w)).join('')}</table></details>`:''}).join('')||'<p class="muted">No words here.</p>'}
+   <div class="ssec" ${ws('list')}><div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin-right:auto">📋 My word list · ${S.words.length}</h3>
+     ${[['all','All'],['new','New'],['learning','Learning'],['strong','Strong'],['weak','Difficult'],['unsure','≈ Not sure'],['dk','✘ Didn’t know']].map(([k,l])=>`<button class="mode ${wFilter===k?'on':''}" data-f="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
+     ${[...gs].reverse().map((g,gi,A)=>{const list=g.words.filter(w=>wFilter==='all'||strength(w)===wFilter||(wFilter==='weak'&&isWeak(w))||(wFilter==='unsure'&&w.tLast==='hint')||(wFilter==='dk'&&w.tLast==='fail'));return list.length?`<details class="dgroup" ${gi===A.length-1||wFilter!=='all'?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary><table class="wlist"><tr><th>Word</th><th>Strength</th><th>Next review</th></tr>${list.map(w=>wordRow(w)).join('')}</table></details>`:''}).join('')||'<p class="muted">No words here.</p>'}
    </div></div>
 `;
   bindGroupChips(app,'gk');
@@ -1377,7 +1397,7 @@ function nextCard(){
   const w=W(sess.queue[sess.i]),m=sess.stages[sess.si];
   /* "Build" always builds the English phrase — putting Ukrainian letters together makes no sense */
   const d=sDir(),rev=m!=='build'&&(d==='en-ua'||(d==='both'&&Math.random()<.5));
-  Object.assign(sess,{w,mode:m,rev,answered:false,flipped:false,showDef:false});
+  Object.assign(sess,{w,mode:m,rev,answered:false,flipped:false,showDef:false,h1:false});
   if(m==='mc') sess.opts=shuffle([w,...shuffle(S.words.filter(x=>x.id!==w.id&&x.kind===w.kind&&norm(x.term)!==norm(w.term)&&(!rev||norm(x.ua)!==norm(w.ua)))).slice(0,3)]);
   if(m==='gap'){const ans=gapAnsOf(w);const pool=[...new Set(S.words.filter(x=>x.kind===w.kind).map(gapAnsOf).filter(Boolean))].filter(a=>a!==ans);sess.gapAns=ans;sess.opts=shuffle([ans,...shuffle(pool).slice(0,3)])}
   if(m==='build'){const target=clean(rev?w.ua:w.term),parts=target.split(' ');sess.target=target;sess.tileWords=parts.length>=3;const raw=sess.tileWords?parts:target.split('').map(ch=>ch===' '?'␣':ch);sess.tiles=shuffleDiff(raw).map((t,i)=>({t,i}));sess.built=[]}
@@ -1395,6 +1415,8 @@ function finishSession(){
     return{w,ok}});
   addStars(sess.results.filter(x=>x.ok).length);save();sess.finished=true;draw();
 }
+/* only the first letter of the answer (of the first word for a phrase); "to …" verbs skip the "to" */
+const firstLetter=a=>{const s0=String(a||'').trim(),to=/^to\s+/i.test(s0)?'to ':'',m=s0.slice(to.length).match(/[\p{L}\d]/u);return to+(m?m[0]:'')};
 const uaAlts=u=>String(u||'').split(/[,;\/]/).map(x=>clean(x.replace(/\(.*?\)/g,''))).filter(x=>x.length>1);
 const exHTML=w=>esc(w.ex).replace(/\[([^\]]+)\]/,'<mark>$1</mark>');
 const exGap=w=>esc(w.ex).replace(/\[([^\]]+)\]/,'<mark>_____</mark>');
@@ -1414,10 +1436,11 @@ function drawStudy(app){
   let body='';
   if(m==='flash'){
     const fUA=!rev;/* flash: Ukrainian → English shows Ukrainian first */
-    body=`${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}${fUA?`<div class="tr">${esc(w.ua)}</div>`:`<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>`}
+    body=`<div class="flipcard ${sess.flipped?'shown':''}" id="fcCard" role="button" tabindex="0">${sess.flipped?'':`<button class="hint1" id="h1" type="button">${sess.h1?`<b>${esc(firstLetter(fUA?clean(w.term):w.ua))}…</b>`:'💡 First letter'}</button>`}${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}${fUA?`<div class="tr">${esc(w.ua)}</div>`:`<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>`}
      ${sess.flipped?`${fUA?`<div class="front">${esc(w.term)}</div><button class="speak" id="sp" aria-label="Listen">🔊</button>`:`<div class="tr">${esc(w.ua)}</div>`}${w.def?`<div class="defsm">📖 ${esc(w.def)}</div>`:''}<div class="ex">${exHTML(w)}</div>
+</div>
        <div class="rate"><button class="btn ghost" id="no">😕 I didn't know</button><button class="btn" id="yes">🙂 I knew it</button></div>`
-     :`<div class="rate"><button class="btn" id="flip">${fUA?'Show English':'Show translation'}</button></div>`}`;
+     :`<div class="tap-hint">tap the card to turn it</div></div>`}`;
   } else if(m==='mc'){
     body=`${w.img?`<img class="wimg" src="${w.img}" alt="">`:''}<div class="muted">${rev?'Choose the translation':'Choose the English phrase'}</div>${prompt}<div class="opts">${sess.opts.map(o=>`<button class="opt" data-id="${o.id}">${esc(rev?o.ua:o.term)}</button>`).join('')}</div>`;
   } else if(m==='build'){
@@ -1442,7 +1465,8 @@ function drawStudy(app){
   $('#quit').onclick=()=>{sess=null;draw()};
   if($('#sp'))$('#sp').onclick=()=>speak(w.term);
   if($('#sd'))$('#sd').onclick=()=>{sess.showDef=true;$('#sd').outerHTML=`<div class="defsm">📖 ${esc(w.def)}</div>`};
-  if($('#flip'))$('#flip').onclick=()=>{sess.flipped=true;draw();speak(w.term)};
+  if($('#fcCard')&&!sess.flipped)$('#fcCard').onclick=e=>{if(e.target.closest('button'))return;sess.flipped=true;draw();speak(w.term)};
+  if($('#h1'))$('#h1').onclick=e=>{e.stopPropagation();sess.h1=true;draw()};
   if($('#yes'))$('#yes').onclick=()=>{mark(true);sess.i++;nextCard()};
   if($('#no'))$('#no').onclick=()=>{mark(false);sess.i++;nextCard()};
   const fb=(ok,right)=>{$('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✔ Correct!':'✘ The answer is: '+esc(right)}</div><div class="ex">${exHTML(w)}</div><div class="rate"><button class="btn" id="nx">Next →</button></div>`;$('#nx').onclick=()=>{sess.i++;nextCard()};$('#nx').focus()};
@@ -2116,7 +2140,7 @@ function vStudents(app){
     ${secNav()}<div class="ssec" ${sh('programme')}><div class="card"><div class="row"><h3 style="margin-right:auto">📘 Programme</h3>
       <select id="courseSel" class="gap" style="font-size:15px"><option value="">— not selected —</option>${LIB.courses.filter(cc=>!cc.hidden).map(cc=>`<option value="${cc.id}" ${cc.id===S.course?'selected':''}>${esc(cc.title)}</option>`).join('')}</select></div>${prog}</div>
 
-    </div><div class="ssec" ${sh('homework')}>${hwCard()}</div><div class="ssec" ${sh('dictionary')}>
+    </div><div class="ssec" ${sh('homework')}>${hwCard()}${readsCard()}</div><div class="ssec" ${sh('dictionary')}>
 
     <div class="card"><div class="row"><h3 style="margin-right:auto">🧠 Vocabulary</h3><button class="btn sm" data-addword>➕ Word</button><button class="btn ghost sm" id="toGames">🎮 Games</button><button class="btn acc sm" id="toCheck">🗣 Check words</button></div>
      <div class="row" style="margin:8px 0"><span class="pill strong">${c.strong} strong</span><span class="pill learning">${c.learning} learning</span><span class="pill new">${c.new} new</span><span class="pill warn">${S.words.filter(isWeak).length} difficult</span>${dups.length?`<span class="dupe">${dups.length} duplicates</span>`:''}</div>
@@ -2124,7 +2148,7 @@ function vStudents(app){
      <p class="muted" style="font-size:13px;margin:0 0 6px">Reviews are counted in practice sessions, not days: a session is a day the student opened the trainer (several times a day = one session). ✔ → the word comes back next session, then in 2, 4 and 8 sessions; 5 correct in a row = learned. A mistake → next session.</p>
      <div class="row" style="margin-bottom:6px">${[['all','All'],['weak','Difficult'],['dups','Duplicates']].map(([k,l])=>`<button class="mode ${tFilter===k?'on':''}" data-tf="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
      ${[...gs].reverse().map(g=>{const list=g.words.filter(fl);return list.length?`<details class="dgroup" ${tFilter!=='all'||g===gs[0]?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary>
-       <table class="mist"><tr><th>Word</th><th>Trainer</th><th>Your check</th><th></th></tr>${list.map(w=>`<tr class="${isWeak(w)?'wr':''}"><td><b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} ${dc[norm(clean(w.term))]>1?'<span class="dupe">duplicate</span>':''}<div class="muted" style="font-size:13px">${esc(w.ua)}</div>${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td><td><span class="pill ${strength(w)}">${SLABEL_UA[strength(w)]}</span><div class="muted" style="font-size:13px">✔ ${w.right} · ✘ ${w.wrong}</div></td><td>${w.tLast?({ok:'✔ knows',hint:'≈ with a hint',fail:'✘ doesn\'t know'})[w.tLast]:'<span class="muted">—</span>'}</td><td style="white-space:nowrap">${w.img?`<img class="wthumb" src="${w.img}" alt="">`:''}<button class="iconbtn" data-wimg="${w.id}" title="${w.img?'Change picture':'Add picture'}" aria-label="Picture">🖼</button><button class="iconbtn" data-delw="${w.id}" title="Delete" aria-label="Delete">🗑</button></td></tr>`).join('')}</table></details>`:''}).join('')||'<p class="muted">No words yet.</p>'}
+       <table class="mist"><tr><th>Word</th><th>Trainer</th><th>Your check</th><th></th></tr>${list.map(w=>`<tr class="${isWeak(w)?'wr':''}"><td><b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} ${dc[norm(clean(w.term))]>1?'<span class="dupe">duplicate</span>':''}<div class="muted" style="font-size:13px">${esc(w.ua)}</div>${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td><td><span class="pill ${strength(w)}">${SLABEL_UA[strength(w)]}</span><div class="muted" style="font-size:13px">✔ ${w.right} · ✘ ${w.wrong}</div></td><td>${w.tLast?({ok:'✔ knows',hint:'≈ not sure',fail:'✘ doesn\'t know'})[w.tLast]:'<span class="muted">—</span>'}</td><td style="white-space:nowrap">${w.img?`<img class="wthumb" src="${w.img}" alt="">`:''}<button class="iconbtn" data-wimg="${w.id}" title="${w.img?'Change picture':'Add picture'}" aria-label="Picture">🖼</button><button class="iconbtn" data-delw="${w.id}" title="Delete" aria-label="Delete">🗑</button></td></tr>`).join('')}</table></details>`:''}).join('')||'<p class="muted">No words yet.</p>'}
      <details style="margin-top:8px"><summary>➕ Add words</summary>${addWordsForm()}</details>
      <p class="muted" style="font-size:13px">Tip: during a lesson just select a word in the text — an “+ add to vocabulary” button appears.</p>
     </div>
@@ -2139,6 +2163,7 @@ function vStudents(app){
 
    </section></div>`;
   if(sSec==='cleanup')bindCleanup(app);
+  app.querySelectorAll('[data-rddel]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure?';return}S.reads=(S.reads||[]).filter(r=>r.id!==b.dataset.rddel);save();draw()});
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.st);selGroups=[];openRes=null;tFilter='all';slOpen=false;sSec=null;draw();window.scrollTo(0,0)});
   $('#slT').onclick=()=>{slOpen=true;draw()};$('#slX').onclick=$('#sDrop').onclick=()=>{slOpen=false;draw()};$('#slM').onclick=()=>{slOpen=false;tTab='roster';draw()};
   app.querySelectorAll('.pvseg [data-vw="s"]').forEach(b=>b.onclick=()=>go('home'));
@@ -2455,7 +2480,7 @@ async function addPagesToBook(id,files){
 }
 function openBook(id){const b=(DB.books||[]).find(x=>x.id===id);if(!b)return;S.bookPos=S.bookPos||{};bkHist=[];tBook={id,page:Math.min(S.bookPos[id]||1,b.pages)};bkDoc=null;bkImgs=null;bkStrokes={};bkClip=false;bkCut=null;drawOn=false;bkResetPage();bkEdit=false;bkAns={};ocrStatus('');draw();window.scrollTo(0,0)}
 function bkResetPage(){bkOptOpen=false;bkOptRead=false;bkWords=null;bkRules=null;bkChecked=false;bkFsel=null;bkMulti=[];bkUndo=[];bkFind=false;bkGroup=null;bkHwOpen=false;bkKeyOpen=false}
-function closeBook(){bkLM=null;bkHist=[];stopAudio();bkEdit=false;bkConv=false;bkPlace=null;bkAns={};tBook=null;bkDoc=null;bkImgs=null;bkStrokes={};bkClip=false;bkCut=null;drawOn=false;const sb=$('#selBtn');if(sb)sb.hidden=true}
+function closeBook(){readDraft=null;bkLM=null;bkHist=[];stopAudio();bkEdit=false;bkConv=false;bkPlace=null;bkAns={};tBook=null;bkDoc=null;bkImgs=null;bkStrokes={};bkClip=false;bkCut=null;drawOn=false;const sb=$('#selBtn');if(sb)sb.hidden=true}
 
 function bookView(app){
   const b=(DB.books||[]).find(x=>x.id===tBook.id);if(!b){closeBook();return draw()}
@@ -2610,16 +2635,38 @@ function makeClip(x,y,w,h){
   bkClip=false;$('#bkC').className='btn sm ghost';$('#bkPage').classList.remove('clip');
   showClipBox();
 }
-function showClipBox(){
+/* ---- a text to read: one or more clips (or whole pages) from the book, sent to the student to read ---- */
+let readDraft=null,readOpen=null;
+function readsCard(){const L=S.reads||[];if(!L.length)return '';
+  return `<div class="card"><h3>📖 Texts to read · ${L.length}</h3>${L.slice().reverse().map(r=>`<div class="cl-row"><div style="flex:1"><b>${esc(r.title)}</b><div class="muted" style="font-size:13px">sent ${fmtD(r.at,'en-GB')} · ${r.parts.length} part${r.parts.length===1?'':'s'}</div></div>${r.done?`<span class="pill done">✔ read ${fmtD(r.doneAt,'en-GB')}</span>`:'<span class="pill warn">not yet</span>'}<button class="btn ghost sm" data-rddel="${r.id}" aria-label="Delete">🗑</button></div>`).join('')}
+   <p class="muted" style="font-size:13px;margin-bottom:0">To send a text: open the book → ✂️ Clip the text → 📖 Text to read.</p></div>`}
+function renderReadDraft(){const box=$('#bkClipBox');if(!box||!readDraft)return;const R=readDraft;
+  box.innerHTML=`<div class="card bkcut"><div class="row"><h3 style="margin-right:auto">📖 Text to read · ${R.parts.length} part${R.parts.length===1?'':'s'}</h3><button class="btn ghost sm" id="rdX">✕</button></div>
+   <div class="rdthumbs">${R.parts.map((im,i)=>`<div class="rdthumb"><img src="${im}" alt="Part ${i+1}"><button class="btn ghost sm" data-rdrm="${i}" aria-label="Remove part ${i+1}">✕</button></div>`).join('')}</div>
+   <div class="field"><label for="rdT">Title</label><input id="rdT" value="${esc(R.title)}"></div>
+   <div class="field"><label for="rdI">Task for the student</label><input id="rdI" value="${esc(R.instr)}"></div>
+   <div class="row"><button class="btn ghost sm" id="rdClip">✂️ Clip another part</button><button class="btn ghost sm" id="rdPage">📄 Add this whole page</button><button class="btn acc sm" id="rdGo" ${R.parts.length?'':'disabled'}>📤 Send to ${esc(me().name)}</button></div>
+   <p class="muted" style="font-size:13px;margin:6px 0 0">You can turn pages and add parts from several pages. The student sees the parts one under another and taps “✔ I've read it”.</p></div>`;
+  const keep=()=>{R.title=$('#rdT').value;R.instr=$('#rdI').value};
+  $('#rdX').onclick=()=>{readDraft=null;box.innerHTML=''};
+  box.querySelectorAll('[data-rdrm]').forEach(x=>x.onclick=()=>{keep();R.parts.splice(+x.dataset.rdrm,1);renderReadDraft()});
+  $('#rdClip').onclick=()=>{keep();$('#bkC').click()};
+  $('#rdPage').onclick=async()=>{keep();try{const c=await pageCanvas(1400);R.parts.push(c.toDataURL('image/jpeg',.78));renderReadDraft()}catch(e){toast('Could not take this page')}};
+  $('#rdGo').onclick=()=>{keep();S.reads=S.reads||[];S.reads.push({id:'rd'+Date.now().toString(36),title:R.title.trim()||'Text to read',instr:R.instr.trim(),parts:R.parts,at:now(),done:0});
+    try{save();toast(`📖 Sent to ${me().name} — it's on their Home page`);readDraft=null;box.innerHTML=''}catch(e){S.reads.pop();toast('Too big — try fewer parts')}};
+}
+function showClipBox(){if(readDraft){readDraft.parts.push(bkCut.img);bkCut=null;bkClip=false;renderReadDraft();return}
   const b=DB.books.find(z=>z.id===tBook.id),box=$('#bkClipBox');
   box.innerHTML=`<div class="card bkcut"><div class="row" style="align-items:flex-start;gap:14px"><img src="${bkCut.img}" alt="Clip" class="bkcutimg">
    <div style="flex:1;min-width:240px"><div class="field"><label for="cutT">Title</label><input id="cutT" value="${esc(bkCut.title)}"></div>
     <div class="row"><button class="btn sm" id="cutCard">📌 Rule card → ${esc(me().name)}</button><button class="btn ghost sm" id="cutSave">💾 Only save to ${esc(courseTitle(b.course))}</button></div>
     <div class="row" style="margin-top:6px"><button class="btn acc sm" id="cutHw">✏️ Homework for ${esc(me().name)}</button><button class="btn ghost sm" id="cutBank">📝 Programme Homework</button><button class="btn ghost sm" id="cutX">✕ Cancel</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="cutRead">📖 Text to read → ${esc(me().name)}</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">Rule cards appear in the student's Grammar tab and in Materials → ${esc(courseTitle(b.course))}. For homework you add a key on the next screen.</p></div></div></div>`;
   const card=send=>{const c={id:'rc'+Date.now().toString(36),course:b.course,title:$('#cutT').value.trim()||bkCut.title,img:bkCut.img,at:now()};(DB.cards=DB.cards||[]).push(c);if(send){S.cards=S.cards||[];S.cards.push(c.id)}try{save();toast(send?`Sent to ${me().name} ✔`:'Saved to Materials ✔')}catch(e){DB.cards.pop();if(send)S.cards.pop();toast('Browser storage is full — delete old cards')}bkCut=null;box.innerHTML=''};
   $('#cutCard').onclick=()=>card(true);$('#cutSave').onclick=()=>card(false);
   $('#cutX').onclick=()=>{bkCut=null;box.innerHTML=''};
+  $('#cutRead').onclick=()=>{readDraft=readDraft||{title:$('#cutT').value.trim().replace(/ · p\. \d+$/,'')||b.title,parts:[],instr:'Read the text.'};readDraft.parts.push(bkCut.img);bkCut=null;renderReadDraft()};
   $('#cutHw').onclick=()=>{clipForHw={img:bkCut.img,title:$('#cutT').value.trim()};const c=b.course;closeBook();tTab='students';sSec='homework';if(!S.course)S.course=c;draw();setTimeout(()=>{const f=$('#n-form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)};
   $('#cutBank').onclick=()=>{clipForHw={img:bkCut.img,title:$('#cutT').value.trim()};matAdd=b.course;mCourse=b.course;closeBook();tTab='materials';draw();setTimeout(()=>{const f=$('#matAddCard');if(f)f.scrollIntoView({behavior:'smooth'})},60)};
 }
@@ -4079,7 +4126,7 @@ function vCheck(app){
    <div class="row" style="margin-top:18px"><button class="btn acc" id="go" ${n?'':'disabled'}>Start check · ${n} words</button></div>`:'<p class="muted">This student has no words yet.</p>'}</div>
   ${EO.role==='teacher'?`<div class="card"><div class="row"><div style="flex:1"><b>📱 Follow a check on this device</b><div class="muted" style="font-size:14px">Open this page on your tablet: while you run the check on the laptop, it shows each answer and the next words — only to you.</div></div><button class="btn ghost" id="follow">Follow on this device</button></div></div>`:''}
   <div class="card"><h3>Check history</h3>
-   ${S.checks.length?`<table class="mist"><tr><th>Date</th><th>Words</th><th>Result</th><th>Didn't know / with a hint</th></tr>${S.checks.slice().reverse().map(c=>`<tr><td>${fmtD(c.at,'en-GB')}</td><td>${esc(c.label)}</td><td><b>${c.ok} / ${c.total}</b></td><td>${c.missed.map(m=>`<span class="pill ${m.r==='fail'?'warn':'learning'}">${esc(m.term)}</span>`).join(' ')||'—'}</td></tr>`).join('')}</table>`:'<p class="muted">No checks yet.</p>'}</div>`;
+   ${S.checks.length?`<table class="mist"><tr><th>Date</th><th>Words</th><th>Result</th><th>Didn't know / not sure</th></tr>${S.checks.slice().reverse().map(c=>`<tr><td>${fmtD(c.at,'en-GB')}</td><td>${esc(c.label)}</td><td><b>${c.ok} / ${c.total}</b></td><td>${c.missed.map(m=>`<span class="pill ${m.r==='fail'?'warn':'learning'}">${esc(m.term)}</span>`).join(' ')||'—'}</td></tr>`).join('')}</table>`:'<p class="muted">No checks yet.</p>'}</div>`;
   app.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{tcSel=JSON.parse(b.dataset.sel);draw()});
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const k=b.dataset.day;let keys=tcSel.type==='days'?tcSel.keys.slice():[];keys=keys.includes(k)?keys.filter(x=>x!==k):[...keys,k];tcSel=keys.length?{type:'days',keys}:{type:'last'};draw()});
   app.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{tcDir=b.dataset.dir;draw()});
@@ -4092,7 +4139,7 @@ function tcMark(r){
   if(r==='ok'){w.tOk++;schedule(w,true)}
   else if(r==='hint'){w.due=sessNo()+1}
   else{w.tFail++;w.box=0;w.due=sessNo()+1}
-  tc.i++;tc.shown=false;
+  tc.i++;tc.shown=false;tc.h1=false;
   if(tc.i>=tc.queue.length){const ids=tc.queue;S.checks.push({at:now(),label:tc.label,ok:ids.filter(id=>tc.res[id]==='ok').length,total:ids.length,missed:ids.filter(id=>tc.res[id]!=='ok').map(id=>({term:W(id).term,r:tc.res[id]}))});tc.done=true}
   save();draw();
 }
@@ -4112,18 +4159,21 @@ function drawTC(app){
    <div class="card study" style="max-width:640px">
     <div class="prog">${esc(tc.label)} · ${tc.i+1} / ${tc.queue.length}</div>
     <div class="bar"><i style="width:${tc.i/tc.queue.length*100}%;background:var(--pri)"></i></div>
-    <div class="muted" style="margin-top:14px">${tcDir==='ua-en'?'Ask: how do you say it in English?':'Ask: what does it mean?'}</div>
-    <div class="tc-prompt">${esc(prompt)}</div>
-    ${tcDir==='en-ua'?`<button class="speak sm" id="sp" aria-label="Listen">🔊</button>`:''}
-    <div class="tc-ans">${tc.shown?esc(answer):''}</div>
-    ${tc.shown?`<div class="ex" style="font-size:16px">${exHTML(w)}</div>`:`<button class="btn ghost" id="show">👁 Show answer</button>`}
-    <div class="tc-btns"><button class="y" data-r="ok">✔ Knows</button><button class="h" data-r="hint">≈ With a hint</button><button class="n" data-r="fail">✘ Doesn't know</button></div>
-    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — show answer · 1 knows · 2 with a hint · 3 doesn't know</p>
+    <div class="flipcard ${tc.shown?'shown':''}" id="tcCard" role="button" tabindex="0" title="Tap to turn the card">
+     ${tc.shown?'':`<button class="hint1" id="h1" type="button">${tc.h1?`<b>${esc(firstLetter(answer))}…</b>`:'💡 First letter'}</button>`}
+     <div class="tc-prompt">${esc(prompt)}</div>
+     ${tcDir==='en-ua'?`<button class="speak sm" id="sp" aria-label="Listen">🔊</button>`:''}
+     <div class="tc-ans">${tc.shown?esc(answer):''}</div>
+     ${tc.shown?`<div class="ex" style="font-size:16px">${exHTML(w)}</div>`:'<div class="tap-hint">tap the card to see the answer</div>'}
+    </div>
+    <div class="tc-btns"><button class="n" data-r="fail">✘ Doesn't know</button><button class="h" data-r="hint">≈ Not sure</button><button class="y" data-r="ok">✔ Knows</button></div>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — turn the card · 1 doesn't know · 2 not sure · 3 knows · F — first letter</p>
     </div>`;
   tcLive(w);
   $('#quit').onclick=()=>{tc=null;tcLiveEnd();draw()};
   if($('#sp'))$('#sp').onclick=()=>speak(w.term);
-  if($('#show'))$('#show').onclick=()=>{tc.shown=true;draw()};
+  $('#tcCard').onclick=e=>{if(e.target.closest('button'))return;tc.shown=!tc.shown;draw()};
+  if($('#h1'))$('#h1').onclick=e=>{e.stopPropagation();tc.h1=true;draw()};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>tcMark(b.dataset.r));
 }
 /* ---- answers on a second device (tablet), only for the teacher: the laptop publishes the current card ---- */
@@ -4157,8 +4207,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#dictPanel').hidden){toggleDict(false);return}
   if(!(cur==='teacher'&&tTab==='check'&&tc&&!tc.done))return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
-  if(e.key===' '){e.preventDefault();tc.shown=true;draw()}
-  else if(e.key==='1')tcMark('ok');else if(e.key==='2')tcMark('hint');else if(e.key==='3')tcMark('fail');
+  if(e.key===' '){e.preventDefault();tc.shown=!tc.shown;draw()}
+  else if(e.key==='1')tcMark('fail');else if(e.key==='2')tcMark('hint');else if(e.key==='3')tcMark('ok');
+  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А'){tc.h1=true;draw()}
 });
 
 /* =================== TEACHER'S OWN DICTIONARY (discreet) =================== */
@@ -4239,7 +4290,8 @@ $('#awForm').onsubmit=e=>{e.preventDefault();
   if(!term){return}
   if(addTarget==='me'){addWordToStudent({term,ua,ipa,ctx},DB.students[SELF]);save();toast('Added to My page ✔')}
   else{if(!ua){toast('Add a translation');$('#awU').focus();return}addWordToStudent({term,ua,ipa,ctx});save();toast(`Added to vocabulary: ${me().name}`)}
-  $('#addModal').hidden=true;if(!tLesson)draw();
+  /* in a lesson or an open book page nothing is redrawn — the page stays exactly where you were reading */
+  $('#addModal').hidden=true;if(!tLesson&&!frameOpen())draw();
 };
 /* select text on teacher pages (outside lessons) */
 /* the sentence around the selected word: follows the real text (also PDF text layers broken into lines), joins words split by a hyphen at a line end */
