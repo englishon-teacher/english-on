@@ -12,9 +12,21 @@
   function snap(el){try{const P=partsInfo();let sec=exOf(el)||el;const idx=P.els.indexOf(sec);if(idx<0)return;
     const vals=[...sec.querySelectorAll('input,select,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value);
     const c=sec.cloneNode(true);c.querySelectorAll('.eo-hwbtn,canvas').forEach(x=>x.remove());send({type:'hw-state',idx,html:c.innerHTML,vals})}catch(e){}}
-  function restore(states,label){const P=partsInfo();Object.keys(states||{}).forEach(k=>{const el=P.els[+k],s=states[k];if(!el||!s)return;el.innerHTML=s.html;
+  /* the student's answers as they were, plus the right answer next to every mistake */
+  function showRight(el){
+    if(!document.getElementById('eo-rst')){const st=document.createElement('style');st.id='eo-rst';st.textContent='.eo-right{display:inline-block;margin:0 4px;padding:1px 7px;border-radius:7px;background:#e3f6e8;color:#17703a;font-weight:700;font-size:.92em;white-space:nowrap}.eo-should{outline:3px solid #2e9e5b!important;outline-offset:2px;border-radius:6px}';document.head.appendChild(st)}
+    const OKc=/(^|\s)(ok|correct|right)(\s|$)/;
+    el.querySelectorAll('input[data-a],select[data-a],input[data-ans],select[data-ans],textarea[data-ans],.g[data-a]').forEach(x=>{if(OKc.test(x.className))return;const r=(x.dataset.a||x.dataset.ans||'').split('|')[0];if(!r)return;
+      if(!/(^|\s)(bad|wrong|incorrect)(\s|$)/.test(x.className))x.classList.add('bad');const sp=document.createElement('span');sp.className='eo-right';sp.textContent='✔ '+r;x.after(sp)});
+    el.querySelectorAll('.choice[data-a]').forEach(c=>{const o=c.querySelectorAll('.opt')[+c.dataset.a];if(o&&!o.classList.contains('ok'))o.classList.add('eo-should')});
+    [...el.querySelectorAll('*')].filter(g=>g.querySelector(':scope > [data-c="1"]')).forEach(g=>{const r=g.querySelector(':scope > [data-c="1"]');if(!OKc.test(r.className))r.classList.add('eo-should')})}
+  /* the page's own "Total score: 0 / 86" knows nothing about the restored answers — hide it so it can't mislead */
+  function hideTotals(P){document.querySelectorAll('body *').forEach(x=>{if(P.els.some(e=>e.contains(x))||x.querySelector('input,select,textarea,button')||x.closest('#eo-ask'))return;
+    const t=(x.textContent||'').trim();if((/score|result|total|points/i.test(t)&&/\d+\s*\/\s*\d+/.test(t)&&t.length<60)||/overall|totalbar|total-bar/i.test((x.id||'')+' '+(typeof x.className==='string'?x.className:'')))x.style.display='none'})}
+  function restore(states,label,withAns){const P=partsInfo();if(Object.keys(states||{}).length)hideTotals(P);Object.keys(states||{}).forEach(k=>{const el=P.els[+k],s=states[k];if(!el||!s)return;el.innerHTML=s.html;
     [...el.querySelectorAll('input,select,textarea')].forEach((i,j)=>{if(i.type==='checkbox'||i.type==='radio')i.checked=!!s.vals[j];else if(s.vals[j]!=null)i.value=s.vals[j];i.disabled=true});
-    el.querySelectorAll('button').forEach(x=>{x.disabled=true});el.style.pointerEvents='none'});
+    el.querySelectorAll('button').forEach(x=>{x.disabled=true});el.style.pointerEvents='none';
+    if(withAns)showRight(el)});
     if(label==='')return;const b0=document.createElement('div');b0.textContent=label||'👁 The student\'s answers';b0.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#2d6fe0;color:#fff;font:700 13px system-ui;padding:6px 12px;border-radius:999px';document.body.appendChild(b0)}
   const ctxOf=el=>{const host=el.closest('li')||el.closest('label')||el.closest('p');if(!host)return'';const orig=[...host.querySelectorAll('input,select')];const c=host.cloneNode(true);const oc=[...host.querySelectorAll('.choice')];[...c.querySelectorAll('.choice')].forEach((x,i)=>x.replaceWith(document.createTextNode(oc[i]===el?' _____ ':' … ')));[...c.querySelectorAll('input,select')].forEach((x,i)=>x.replaceWith(document.createTextNode(orig[i]===el?' _____ ':' … ')));return clean(c.textContent).slice(0,160)};
   /* context for "My mistakes": instruction, topic, options, word bank */
@@ -153,7 +165,7 @@
   setTimeout(()=>{try{const i=+sessionStorage.getItem(TK);if(!i)return;const f=panelsAndNav()[i];if(f&&f.b&&f.b.style.display!=='none'&&!f.p.dataset.eoEmpty)f.b.click()}catch(_){}},700);
   addEventListener('message',e=>{const d=e.data||{};
     if(d.type==='hw-pick')hwPick(!!d.on);
-    if(d.type==='hw-restore')restore(d.states,d.label);
+    if(d.type==='hw-restore')restore(d.states,d.label,d.answers);
     if(d.type==='hw-blind')blindOn();
     if(d.type==='save-all')saveAll();
     if(d.type==='hw-set'){hwSel=new Set(d.sel||[]);hwPick(true)}

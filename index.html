@@ -368,6 +368,18 @@ body.fs-lock{overflow:hidden}
 .rdthumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.rdthumb{position:relative}.rdthumb img{height:90px;border:1px solid var(--line);border-radius:6px;display:block}.rdthumb button{position:absolute;top:2px;right:2px;padding:0 6px}
 .rdparts{display:flex;flex-direction:column;gap:10px}.rdparts img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .rdbox:fullscreen,.rdbox.fakefs{overflow:auto;padding:12px}.rdbox:fullscreen .rdparts,.rdbox.fakefs .rdparts{max-width:900px;margin:0 auto}
+.fmtbar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}.fmtbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px;min-width:34px}
+.exbig{font-size:1.3em}.exq li.exh,.excloze .exh{list-style:none;font-weight:700;font-size:1.1em;margin:12px 0 4px}.exq li.exsp,.excloze .exsp{list-style:none;height:14px}
+.exseq{padding-left:24px}.exseq li{margin:6px 0}.seqline{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit}.seqline.on{background:var(--pri-soft,#eef3fc)}
+.exseq li.ok .seqline{border-color:#2e9e5b;background:#e3f6e8}.exseq li.bad .seqline{border-color:#c0392b;background:#fdecea}.seqpool{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.exwrite li{margin-bottom:10px}.exwrite textarea{width:100%;margin-top:4px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--ink)}
+.dragghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%);opacity:.9;box-shadow:0 4px 14px rgba(0,0,0,.25)}input.exg.dropover{outline:3px dashed var(--pri);outline-offset:2px}
+.exbank .chip{touch-action:none}
+.modal.awmini{background:transparent;pointer-events:none;align-items:flex-end;justify-content:flex-end;padding:12px}
+.modal.awmini .box{pointer-events:auto;max-width:360px;padding:12px 14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:75vh;border:1px solid var(--line)}
+.modal.awmini .field{margin-bottom:8px}.modal.awmini .field label{font-size:12px}.modal.awmini input{padding:7px 9px}
+.awmore summary{font-size:13px;color:var(--muted);cursor:pointer;margin:2px 0 6px}
+@media (max-width:520px){.modal.awmini{padding:6px}.modal.awmini .box{max-width:none}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .modal .box{background:var(--card);color:var(--ink);border-radius:18px;max-width:480px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
@@ -796,15 +808,17 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 <main id="app"></main>
 <div id="toast" role="status"></div>
 <button id="selBtn" hidden>+ add to vocabulary</button>
-<div class="modal" id="addModal" hidden><form class="box" id="awForm">
-  <h3>➕ Add a word</h3>
-  <div class="seg" id="awWho" style="margin-bottom:10px"></div>
+<div class="modal awmini" id="addModal" hidden><form class="box" id="awForm">
+  <div class="row" style="margin:0 0 6px"><b style="margin-right:auto">➕ Add a word</b><button class="btn ghost sm" type="button" id="awCancel" aria-label="Close">✕</button></div>
+  <div class="seg" id="awWho" style="margin-bottom:8px"></div>
   <div class="warnbox" id="awDup" hidden></div>
   <div class="field"><label for="awT">Word / phrase</label><input id="awT" autocomplete="off"></div>
-  <div class="field"><label for="awI">Transcription</label><input id="awI" autocomplete="off" placeholder="filled in automatically — you can edit it"></div>
   <div class="field"><label for="awU">Translation</label><input id="awU" autocomplete="off"><div id="awSug" class="sug"></div></div>
-  <div class="field"><label for="awC">Context — filled in automatically from the selected text; for a typed word ✨ an example is suggested</label><textarea id="awC" style="min-height:70px"></textarea></div>
-  <div class="row"><button class="btn" type="submit">Add</button><button class="btn ghost" type="button" id="awCancel">Cancel</button></div>
+  <details class="awmore"><summary>Transcription & context</summary>
+  <div class="field"><label for="awI">Transcription</label><input id="awI" autocomplete="off" placeholder="filled in automatically"></div>
+  <div class="field"><label for="awC">Context (from the selected text)</label><textarea id="awC" style="min-height:54px"></textarea></div>
+  </details>
+  <div class="row" style="margin-top:6px"><button class="btn" type="submit">Add</button></div>
 </form></div>
 <div class="modal" id="prevModal" hidden><div class="box" style="max-width:1000px;width:100%"><div class="row" style="margin-bottom:8px"><b style="margin-right:auto">Homework preview</b><button class="btn ghost sm" id="prevX">✕ Close</button></div><iframe id="prevFrame" class="lesson-frame" style="height:75vh" title="Preview"></iframe></div></div>
 <div class="modal" id="repModal" hidden><div class="box" id="repBox" style="max-width:640px"></div></div>
@@ -1348,7 +1362,7 @@ function vWords(app){
   if(game) return drawGame(app);
   const c={new:0,learning:0,strong:0};S.words.forEach(w=>c[strength(w)]++);
   const due=dueWords().length,gs=groups();
-  const size=6;
+  const size=S.sessSize||6;
   const sel=selWords(),selDue=sel.filter(isDue);
   const WS=[['learn','📖','Learn and review',due?due+' to review':'Nothing to review 🎉',`${c.new} new · ${c.learning} learning · ${c.strong} strong`],...(openMistakes().length?[['mx','🔁','My mistakes',openMistakes().length+' to fix','get stars ⭐']]:[]),['games','🎮','Games','Just for fun','']];
   const ws=k=>wSec===k?'':'hidden';
@@ -1362,7 +1376,9 @@ function vWords(app){
      <p class="muted" style="font-size:14px;margin:4px 0 0">Which words? Choose one or more days (nothing chosen = all words).</p>
      ${groupChips('gk')}
      <h4 style="margin:12px 0 0">How do you want to learn?</h4>${modePicker()}
-     <div class="row">${selDue.length?`<button class="btn acc" id="start">Review · ${Math.min(selDue.length,size)} words</button>`:''}${sel.length?`<button class="btn ${selDue.length?'ghost':''}" id="extra">Practise ${selGroups.length?'these days':'all words'} · ${Math.min(sel.length,size)}</button>`:'<span class="muted">No words yet.</span>'}</div>
+     <div class="muted" style="font-size:13px;margin-top:8px">How many words at a time?</div><div class="row" style="margin:6px 0 2px">${[6,10,20,999].map(n=>`<button class="mode ${size===n?'on':''}" data-size="${n}">${n===999?'All':n}</button>`).join('')}</div>
+     <div class="row">${selDue.length?`<button class="btn acc" id="start">Review · ${Math.min(selDue.length,size)} words</button>`:''}${sel.length?`<button class="btn ${selDue.length?'ghost':''}" id="extra">Practise ${size>=sel.length?'all':''} ${selGroups.length?(size>=sel.length?'words of these days':'these days'):'words'} · ${Math.min(sel.length,size)}</button>`:'<span class="muted">No words yet.</span>'}</div>
+     <p class="muted" style="font-size:13px;margin:4px 0 0">“Review” = only the words that are due (the ones you didn't know come back first). “Practise” = any words from the days you chose, also the ones you already know.</p>
      <p class="muted" style="font-size:14px;margin-bottom:0">Every day you practise is one session. ✔ Correct → the word comes back next session, then in 2, 4 and 8 sessions. 5 correct answers in a row = learned ⭐. A mistake → the word comes back next time.</p>
    </div>
    </div>${openMistakes().length?`<div class="ssec" ${ws('mx')}>${mxTopicsHTML()}</div>`:''}
@@ -1381,6 +1397,7 @@ function vWords(app){
   bindGamePicker(app);
   if($('#start'))$('#start').onclick=()=>startSession(shuffle(selDue).slice(0,size));
   if($('#extra'))$('#extra').onclick=()=>startSession(shuffle(sel).slice(0,size));
+  app.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{S.sessSize=+b.dataset.size;save();draw()});
 }
 function startSession(words){if(!words.length)return;sess={words:words.map(w=>w.id),stages:stagesFor(prefModes()),si:-1,err:{}};nextStage()}
 function nextStage(){
@@ -1426,8 +1443,10 @@ function drawStudy(app){
     app.innerHTML=`<div class="card study"><h2>Great work! 🎉</h2><p class="def">${ok} / ${r.length} words without mistakes</p>
       <ul class="res-list">${r.map(x=>`<li class="${x.ok?'ok':'bad'}">${x.ok?'✔':'✘'} <b>${esc(x.w.term)}</b> — ${esc(x.w.ua)}</li>`).join('')}</ul>
       <p class="muted">Words without mistakes are now stronger. Words with mistakes will come back soon.</p>
-      <div class="rate"><button class="btn" id="fin">Back to my words</button></div></div>`;
-    $('#fin').onclick=()=>{sess=null;draw()};return;
+      <div class="rate"><button class="btn ghost" id="again">🔁 Again — all ${r.length} words</button>${r.some(x=>!x.ok)?`<button class="btn ghost" id="againBad">🔁 Only the ${r.filter(x=>!x.ok).length} with mistakes</button>`:''}<button class="btn" id="fin">Back to my words</button></div></div>`;
+    $('#fin').onclick=()=>{sess=null;draw()};
+    $('#again').onclick=()=>startSession(shuffle(r.map(x=>x.w)));
+    if($('#againBad'))$('#againBad').onclick=()=>startSession(shuffle(r.filter(x=>!x.ok).map(x=>x.w)));return;
   }
   const w=sess.w,m=sess.mode;
   const defLine=w.def?(sess.showDef?`<div class="defsm">📖 ${esc(w.def)}</div>`:`<button class="defbtn" id="sd">📖 Show definition</button>`):'';
@@ -1718,7 +1737,7 @@ function gradeHW(){
     out.writing={text:writing,sentences:0,phrases:[]};return out;
   }
   if(S.hw.id==='ex'){const g=gradeEx(S.hw.ex,S.hw.answers||{});g.items.forEach(i=>{const acc=!i.ok&&!!i.given&&isAccepted(i.k,i.given),good=i.ok||acc;out.items.push({k:i.k,pi:0,part:'Answers',q:i.q,given:i.given||'(empty)',key:i.key.split('|').join(' / '),ok:good,acc,opts:i.opts,instr:S.hw.ex.instr||'',task:S.hw.ex.title||''});if(good)out.ok++});out.total=g.total;out.parts.push({title:'Answers',ok:out.ok,total:out.total});out.writing={text:'',sentences:0,phrases:[]};return out}
-  if(S.hw.id==='html'){const r=S.hw.results||[];r.forEach(x=>{out.ok+=x.first.ok;out.total+=x.first.total});out.writing={text:'',sentences:0,phrases:[]};return out}
+  if(S.hw.id==='html'){const r=S.hw.results||[];r.forEach(x=>{const y=S.hw.blind?x.last:x.first;out.ok+=y.ok;out.total+=y.total});out.writing={text:'',sentences:0,phrases:[]};return out}
   const H=HW[S.hw.id];
   H.parts.forEach((p,pi)=>{
     if(p.writing)return;let ok=0,t=0;
@@ -1801,12 +1820,12 @@ function vHomeworkHtml(app){
   const f=$('#hwf');f.onload=()=>{try{const w=f.contentWindow;if(h.keep)w.postMessage({type:'only-parts',keep:h.keep},'*');
     if(!locked){w.postMessage({type:'list-parts',probe:'hwf'},'*');w.postMessage({type:'hw-blind'},'*')}
     /* after sending (or when sent back): the student's own answers, exactly as saved */
-    if(hw.states&&Object.keys(hw.states).length&&(locked||hw.reopened))setTimeout(()=>{try{w.postMessage({type:'hw-restore',states:hw.states,label:locked?'✏️ Your answers':''},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');
+    if(hw.states&&Object.keys(hw.states).length&&(locked||hw.reopened))setTimeout(()=>{try{w.postMessage({type:'hw-restore',states:hw.states,label:locked?'✏️ Your answers':'',answers:locked},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');
   app.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{attOpen=attOpen===b.dataset.att?null:b.dataset.att;draw()});
   app.querySelectorAll('.attbody [data-s]').forEach(b=>b.onclick=()=>speak(b.dataset.s));
   if(locked)return;
   /* the question appears under the button — the exercises above are NOT reloaded, so nothing the student typed is lost */
-  const doSend=()=>{hw.status='submitted';hw.at=now();delete hw.reopened;(hw.results||[]).forEach(x=>{if(!x.sent){addMistakes(realWrong(x.first.wrong),h.title);addStars(x.last.ok);x.sent=1}});save();toast('Homework sent to Olia 📤');draw();window.scrollTo(0,0)};
+  const doSend=()=>{hw.status='submitted';hw.at=now();delete hw.reopened;(hw.results||[]).forEach(x=>{if(!x.sent){addMistakes(realWrong((hw.blind?x.last:x.first).wrong),h.title);addStars(x.last.ok);x.sent=1}});save();toast('Homework sent to Olia 📤');draw();window.scrollTo(0,0)};
   $('#send').onclick=()=>{const box=$('#sendAsk');box.innerHTML='<p class="muted" style="margin:10px 0 0">Saving your answers…</p>';
     /* first save every exercise the student worked on (their latest answers), then ask */
     let done=false;const go=()=>{if(done)return;done=true;hwSavedCb=null;askSend(box)};hwSavedCb=go;setTimeout(go,2500);
@@ -1862,7 +1881,10 @@ function hwCard(){
     body=`<p><b>${esc(hw.html.title)}</b> · ${hw.status==='submitted'?`<span class="pill done">submitted ${fmtD(hw.at,'en-GB')}</span>`:hw.reopened?'<span class="pill warn">sent back to redo — not sent again yet</span>':'<span class="pill warn">not submitted yet</span>'} <button class="btn ghost sm" id="hPreview">👁 Open</button></p>
      ${hw.status==='submitted'&&notDone.length?`<p class="warnbox" style="margin:6px 0">Not done (never saved): ${notDone.map(esc).join(' · ')}</p>`:''}
      ${r.length?(hw.blind?'<p class="muted" style="font-size:13px;margin:4px 0">The student didn’t see right/wrong before sending — these are their own answers.</p>':'<p class="muted" style="font-size:13px;margin:4px 0">“First try” = the first time the student pressed Check (empty gaps count as mistakes); “last” = the latest Check.</p>'):''}
-     ${r.length?r.map(x=>`<details><summary>${esc(x.task)} — ${hw.blind?`${x.last.ok}/${x.last.total}`:`first try ${x.first.ok}/${x.first.total}${x.attempts>1?`, last ${x.last.ok}/${x.last.total} (tries: ${x.attempts})`:''}`}</summary>${x.first.wrong.length?`<table class="mist"><tr><th>Sentence</th><th>Answer</th><th>Correct</th></tr>${x.first.wrong.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table>`:'<p>No mistakes 🎉</p>'}</details>`).join(''):'<p class="muted">No results yet — they appear when the student presses Check.</p>'}
+     ${hw.status==='submitted'&&!inReview&&sSec==='homework'&&hw.states&&Object.keys(hw.states).length?`<div class="row" style="justify-content:space-between;margin:8px 0 4px"><span class="muted" style="font-size:14px">The work as sent: green = right, red = mistake, ✔ = the right answer.</span><button class="btn ghost sm" data-fs="hrBox">⛶ Full screen</button></div><div class="fsbox" id="hrBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="hrf" title="${esc(hw.html.title)}"></iframe></div>`:''}
+     ${r.length&&hw.status==='submitted'&&!inReview&&sSec==='homework'&&hw.states&&Object.keys(hw.states).length?'<details style="margin-top:8px"><summary><b>📋 Mistakes as a list</b></summary>':''}
+     ${r.length?r.map(x=>`<details><summary>${esc(x.task)} — ${hw.blind?`${x.last.ok}/${x.last.total}`:`first try ${x.first.ok}/${x.first.total}${x.attempts>1?`, last ${x.last.ok}/${x.last.total} (tries: ${x.attempts})`:''}`}</summary>${(hw.blind?x.last:x.first).wrong.length?`<table class="mist"><tr><th>Sentence</th><th>Answer</th><th>Correct</th></tr>${(hw.blind?x.last:x.first).wrong.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table>`:'<p>No mistakes 🎉</p>'}</details>`).join(''):'<p class="muted">No results yet — they appear when the student presses Check.</p>'}
+     ${r.length&&hw.status==='submitted'&&!inReview&&sSec==='homework'&&hw.states&&Object.keys(hw.states).length?'</details>':''}
      ${hw.status==='submitted'?`<div class="field" style="margin-top:10px"><label for="cm">Comment for the student</label><input id="cm" value="${esc(hw.comment||'')}"></div><div class="row"><button class="btn sm" id="cmS">Send comment</button><button class="btn ghost sm" id="reopen">Send back to redo</button></div>`:''}`;
   }
   else if(hw.id!=='custom'&&hw.id!=='ex')body=`<p><b>${esc(hwMeta(hw).title)}</b> — ${hw.status==='submitted'?'submitted — see Lesson results':'assigned, not submitted yet'}.</p>`;
@@ -1962,8 +1984,12 @@ function previewItem(h){const m=$('#prevModal');m.hidden=false;const f=$('#prevF
   if(h.custom){f.srcdoc=`<body style="font-family:system-ui;padding:16px"><h2>${esc(h.title||h.custom.title)}</h2><p style="white-space:pre-wrap">${esc(h.custom.instr||'')}</p>${h.custom.img?`<img src="${h.custom.img}" style="max-width:100%">`:''}${h.custom.page?`<img src="${h.custom.page.img}" style="max-width:100%;border:1px solid #ddd">`:''}${(h.custom.key||[]).length?`<h3>Key</h3><ol>${h.custom.key.map(k=>`<li>${esc(k.split('|').join(' / '))}</li>`).join('')}</ol>`:''}</body>`;return}
   const H=h.html||h;f.onload=()=>{if(H.keep)try{f.contentWindow.postMessage({type:'only-parts',keep:H.keep},'*')}catch(e){}};
   if(H.src)frameSrc(f,H.src);else f.srcdoc=htmlSrcdoc(H.code||'')}
+let inReview=false;
 function bindHwCard(app){
   bindHwTeacherBtns(app);
+  {const f=$('#hrf'),hw=S.hw;if(f&&hw&&hw.html){const h=hw.html,states=hw.states||{};
+    f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states,answers:true,label:''},'*')}catch(e){}},700)}catch(e){}};
+    if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'')}}
   if($('#hwCancel'))$('#hwCancel').onclick=()=>{const b=$('#hwCancel'),hw=S.hw;
     if(!b.dataset.c){b.dataset.c=1;b.classList.remove('ghost');b.textContent=hw.status==='submitted'?'Sure? The student’s answers and mistakes from it will be deleted':'Sure? The student will no longer see it';return}
     const title=hwMeta(hw).title,from=hw.assignedAt||0;
@@ -2909,7 +2935,7 @@ function renderEd(){
 
 /* =================== EXERCISES (converted from the book or typed) · PRESENT MODE · QUIZ GAME · LESSON BUILDER =================== */
 let tExEdit=null,tBL=null,tBuild=null,bkConv=false,bkPlace=null;
-const EXT=[['gaps','✍️ Gaps'],['choose','🔘 Choose'],['cloze','🔢 Text + options A/B/C'],['bank','🧺 Word bank'],['match','🔗 Match'],['order','🔀 Word order'],['tf','✅ True / False'],['fix','🔎 Find the mistakes']];
+const EXT=[['gaps','✍️ Gaps'],['choose','🔘 Choose'],['cloze','🔢 Text + options A/B/C'],['bank','🧺 Word bank'],['match','🔗 Match'],['order','🔀 Word order'],['seq','🔢 Put in order'],['tf','✅ True / False'],['fix','🔎 Find the mistakes'],['write','📝 Open answers']];
 const EXHELP={
   gaps:'One sentence per line. A gap is <code>[ ]</code>. Easiest way to add the answers: <b>do the exercise yourself in the preview → press “💾 Save my answers as the key”</b>. You can also type them: <code>She [went] (go)…</code>, several correct answers: <code>[has gone/\'s gone]</code>.',
   choose:'One sentence per line, options in curly brackets: <code>I {have/has} got a dog.</code> Then <b>click the right options in the preview → “💾 Save my answers as the key”</b>.',
@@ -2918,6 +2944,8 @@ const EXHELP={
   order:'One item per line, with the words as in the book (mixed up is fine). Keep phrases together with “/”: <code>never / I / a whale / have / seen</code>. Then <b>put them in order in the preview → “💾 Save my answers as the key”</b>.',
   tf:'One statement per line. Then <b>click True or False for each one in the preview → “💾 Save my answers as the key”</b>.',
   cloze:'A text with numbered gaps and the options for each gap listed under it (<code>1 A went B gone C goes</code>, or A / B / C on separate lines). Choosing this type puts the options into the gaps by themselves — or write them yourself: <code>Last year we (1) {went/gone/goes} to…</code>. Then <b>choose the right options in the preview → “💾 Save my answers as the key”</b>.',
+  seq:'Lines, sentences or parts of a dialogue <b>in the right order</b>, one per line. The student sees them mixed up and puts them in order. (To change the order later, just move the lines here.)',
+  write:'One question or task per line. The student writes their own answer under each one — there is no key; you read the answers yourself.',
   fix:'One sentence per line, as in the book. Then <b>in the preview click each wrong word and write the correct one; for a correct sentence press “✔ No mistakes” → “💾 Save my answers as the key”</b>. In the text a mistake looks like <code>She [[go => goes]] to school.</code>'
 };
 const exById=id=>(DB.exercises||[]).find(x=>x.id===id);
@@ -2927,6 +2955,9 @@ const blsOf=c=>(DB.blessons||[]).filter(x=>x.course===c);
 function hashS(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function seeded(a0,seed){const a=a0.slice();let h=hashS(String(seed))||1;const r=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.length>1&&a.join('\u0001')===a0.join('\u0001')){a.push(a.shift())}return a}
 const exLines=ex=>(ex.text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+/* simple formatting in exercises: **bold**  *italic*  __underline__  ++bigger++ ; a line "## …" is a heading, a line "---" is a space */
+const exFmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/\+\+(.+?)\+\+/g,'<span class="exbig">$1</span>').replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\w)/g,'$1<i>$2</i>');
+const exDeco=s=>/^-{3,}$/.test(s)?'sp':/^##\s/.test(s)?'h':'';
 const inlineType=t=>t==='gaps'||t==='choose'||t==='bank'||t==='tf'||t==='cloze';
 /* ---- "Find and correct the mistakes": a mistake is written [[wrong => right]]; a line without one is correct ---- */
 function fixModel(s){const toks=[],groups=[];let last=0,x;const re=/\[\[(.+?)\s*=>\s*(.*?)\]\]/g;
@@ -2988,6 +3019,8 @@ function gradeEx(ex,A){
     else if(ex.type==='fix'){const r=fixGrade(s,A['x'+li]);items.push({k:'x'+li,...r})}
     else if(ex.type==='order'){const t=orderTokens(s),sh=seeded(t,ex.id+'o'+li);const given=(A['o'+li]||'').split(',').filter(z=>z!=='').map(n=>sh[+n]).join(' ');items.push({k:'o'+li,q:'Order: '+sh.join(' / '),given,key:t.join(' '),ok:norm(given)===norm(t.join(' '))})}
   });
+  if(ex.type==='seq'){const t=exLines(ex),sh=seeded(t,ex.id+'seq'),pick=(A.q||'').split(',').filter(z=>z!=='').map(Number);
+    t.forEach((line,i)=>{const g=pick[i]!==undefined?sh[pick[i]]:'';items.push({k:'q'+i,q:`Line ${i+1}`,given:g,key:line,ok:g===line})})}
   return{ok:items.filter(i=>i.ok).length,total:items.length,items};
 }
 function confetti(){const box=document.createElement('div');box.className='confetti';const cs=['#e0312b','#f5a400','#1f9a55','#2d6fe0','#b44fd6'];for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cs[i%5];s.style.animationDelay=Math.random()*.4+'s';s.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(s)}document.body.appendChild(box);setTimeout(()=>box.remove(),2200)}
@@ -3002,10 +3035,14 @@ function exPlayer(el,ex,st){
       const used=Object.values(A).map(norm);const pool=seeded(all,ex.id+'bank'+off);const cnt={};
       bank=`<div class="exbank">${pool.map(w=>{const n=norm(w);cnt[n]=(cnt[n]||0)+1;const u=used.filter(x=>x===n).length>=cnt[n];return `<button type="button" class="chip ${u?'used':''}" data-bank="${esc(w)}" ${st.locked||u?'disabled':''}>${esc(w)}</button>`}).join('')}</div>`}
     const cz=ex.type==='cloze';
-    body=bank+`<${cz?'div class="excloze"':'ol class="exq"'} ${off&&!cz?`start="${off+1}"`:''}>${lines.map((s,i)=>{const L=parseLine(s,i+off,ex.type==='tf');
-      return `<${cz?'p':'li'}>${L.parts.map(p=>{
+    let num=off;
+    body=bank+`<${cz?'div class="excloze"':'ol class="exq"'} ${off&&!cz?`start="${off+1}"`:''}>${lines.map((s,i)=>{const dk=exDeco(s);
+      if(dk==='sp')return cz?'<div class="exsp"></div>':'<li class="exsp" aria-hidden="true"></li>';
+      if(dk==='h')return cz?`<h4 class="exh">${exFmt(s.replace(/^##\s*/,''))}</h4>`:`<li class="exh">${exFmt(s.replace(/^##\s*/,''))}</li>`;
+      num++;const L=parseLine(s,i+off,ex.type==='tf');
+      return `<${cz?'p':`li value="${num}"`}>${L.parts.map(p=>{
         if(cz&&p.t==='ch'){const v=A[p.k]||'',r=res(p.k);let cls=r?(r.ok?'ok':'bad'):'';return `<select class="czsel ${cls}" data-cz="${p.k}" ${st.locked?'disabled':''} aria-label="Choose"><option value="">▾</option>${p.opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>${r&&!r.ok&&p.right>=0?`<span class="fix">→ ${esc(p.opts[p.right])}</span>`:''}`}
-        if(p.t==='txt')return esc(p.s);
+        if(p.t==='txt')return exFmt(p.s);
         if(p.t==='gap'){const r=res(p.k),v=A[p.k]||'',w=Math.max(5,(p.a[0]||'').length+3);const cls=r?(r.ok?'ok':'bad'):'';
           return `<input class="gap exg ${cls} ${st.sel===p.k?'sel':''}" data-k="${p.k}" value="${esc(v)}" style="width:${w}ch" autocomplete="off" autocapitalize="off" spellcheck="false" ${st.locked?'disabled':''} ${ex.type==='bank'?'readonly':''} aria-label="Answer">${r&&!r.ok?`<span class="fix">→ ${esc(p.a[0])}</span>`:''}`}
         const v=A[p.k],vert=p.opts.some(o=>o.length>18);return `<span class="chs ${vert?'vert':''}">${p.opts.map((o,oi)=>{let c=v===o?'on':'';if(show&&p.right>=0){if(o===p.opts[p.right])c=v===o?'ok':'should';else if(v===o)c='bad'}return `<button type="button" class="chip ${c}" data-k="${p.k}" data-v="${esc(o)}" ${st.locked?'disabled':''}>${vert?`<b class="lt">${'ABCDEFGH'[oi]}</b> `:''}${esc(o)}</button>`}).join(vert?'':'<span class="sl">/</span>')}</span>`;
@@ -3029,14 +3066,22 @@ function exPlayer(el,ex,st){
       return `<div class="exorder"><div class="oline ${r?(r.ok?'ok':'bad'):''}">${picked.length?picked.map((n,j)=>`<button type="button" class="chip on" data-orm="${k}" data-j="${j}" ${st.locked?'disabled':''}>${esc(sh[n])}</button>`).join(''):'<span class="muted">tap the words in the right order…</span>'}</div>
        <div class="otiles">${sh.map((w,n)=>picked.includes(n)?'':`<button type="button" class="chip" data-ord="${k}" data-n="${n}" ${st.locked?'disabled':''}>${esc(w)}</button>`).join('')}</div>${r&&!r.ok?`<div class="fix">→ ${esc(t.join(' '))}</div>`:''}</div>`}).join('');
   }
-  const foot=st.locked||st.noCheck?'':`<div class="row exfoot"><button type="button" class="btn" data-exchk>✔ Check</button><button type="button" class="btn ghost" data-exrst>↺ Try again</button><span class="score" data-exsc>${g?`${g.ok} / ${g.total}${g.ok===g.total&&g.total?' 🎉':''}`:''}</span></div>`;
-  el.innerHTML=`${ex.instr&&!st.noInstr?`<p class="exinstr">${esc(ex.instr)}</p>`:''}${ex.img&&!st.noImg?`<img class="hwimg exim" src="${ex.img}" alt="">`:''}<div class="exbody ${st.big?'big':''}">${body}</div>${foot}`;
+  else if(ex.type==='seq'){const t=lines,sh=seeded(t,ex.id+'seq'),pick=(A.q||'').split(',').filter(z=>z!=='').map(Number);
+    body=`<ol class="exseq">${pick.map((n,j)=>{const r=res('q'+j);return `<li class="${r?(r.ok?'ok':'bad'):''}"><button type="button" class="seqline on" data-sqm="${j}" ${st.locked?'disabled':''}>${exFmt(sh[n])}</button>${r&&!r.ok?`<div class="fix">→ ${esc(t[j])}</div>`:''}</li>`}).join('')}</ol>
+     ${pick.length<t.length?`<div class="seqpool">${sh.map((w,n)=>pick.includes(n)?'':`<button type="button" class="seqline" data-sq="${n}" ${st.locked?'disabled':''}>${exFmt(w)}</button>`).join('')}</div>`:''}
+     ${st.locked?'':'<p class="muted" style="font-size:14px;margin:6px 0 0">Tap the lines in the right order. Tap a line above to take it back.</p>'}`;
+  } else if(ex.type==='write'){
+    let num=off;body=`<ol class="exq exwrite">${lines.map((s,i)=>{const dk=exDeco(s);if(dk==='sp')return '<li class="exsp" aria-hidden="true"></li>';if(dk==='h')return `<li class="exh">${exFmt(s.replace(/^##\s*/,''))}</li>`;num++;const k='w'+(i+off);
+      return `<li value="${num}"><div>${exFmt(s)}</div><textarea class="exw" data-w="${k}" rows="2" ${st.locked?'disabled':''} aria-label="Your answer">${esc(A[k]||'')}</textarea></li>`}).join('')}</ol>`;
+  }
+  const foot=st.locked||st.noCheck?'':ex.type==='write'?`<p class="muted" style="font-size:14px;margin:8px 0 0">Olia will read your answers.</p>`:`<div class="row exfoot"><button type="button" class="btn" data-exchk>✔ Check</button><button type="button" class="btn ghost" data-exrst>↺ Try again</button><span class="score" data-exsc>${g?`${g.ok} / ${g.total}${g.ok===g.total&&g.total?' 🎉':''}`:''}</span></div>`;
+  el.innerHTML=`${ex.instr&&!st.noInstr?`<p class="exinstr">${exFmt(ex.instr)}</p>`:''}${ex.img&&!st.noImg?`<img class="hwimg exim" src="${ex.img}" alt="">`:''}<div class="exbody ${st.big?'big':''}">${body}</div>${foot}`;
   const rer=()=>exPlayer(el,ex,st);
   el.querySelectorAll('input.exg').forEach(i=>{
     i.oninput=()=>{A[i.dataset.k]=i.value;i.classList.remove('ok','bad');st.onChange&&st.onChange()};
     if(ex.type==='bank')i.onclick=()=>{if(st.locked)return;if(A[i.dataset.k]){delete A[i.dataset.k];st.sel=i.dataset.k}else st.sel=i.dataset.k;st.checked=false;rer();st.onChange&&st.onChange()};
   });
-  el.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{let k=st.sel&&!A[st.sel]?st.sel:null;if(!k){const e=[...el.querySelectorAll('input.exg')].find(i=>!A[i.dataset.k]);k=e&&e.dataset.k}if(!k)return;A[k]=b.dataset.bank;st.sel=null;st.checked=false;rer();st.onChange&&st.onChange()});
+  el.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{if(b.__drag)return;let k=st.sel&&!A[st.sel]?st.sel:null;if(!k){const e=[...el.querySelectorAll('input.exg')].find(i=>!A[i.dataset.k]);k=e&&e.dataset.k}if(!k)return;A[k]=b.dataset.bank;st.sel=null;st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>{A[b.dataset.k]=b.dataset.v;st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('select[data-cz]').forEach(x=>x.onchange=()=>{if(x.value)A[x.dataset.cz]=x.value;else delete A[x.dataset.cz];x.classList.remove('ok','bad');st.checked=false;st.onChange&&st.onChange()});
   el.querySelectorAll('[data-fxw]').forEach(b=>b.onclick=()=>{const k=b.dataset.fxw,m=fixAns(A[k]),ti=+b.dataset.ti;if(m[ti]!==undefined)delete m[ti];else m[ti]=b.textContent.trim();A[k]=fixStr(m);if(!A[k])delete A[k];st.checked=false;rer();const f=el.querySelector(`input[data-fx="${k}"][data-ti="${ti}"]`);if(f){f.focus();f.select()}st.onChange&&st.onChange()});
@@ -3046,6 +3091,16 @@ function exPlayer(el,ex,st){
   el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{A[b.dataset.tf]=b.dataset.b==='1';st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('[data-ml]').forEach(d=>d.onclick=()=>{if(st.locked)return;if(A[d.dataset.ml]){delete A[d.dataset.ml]}st.sel=d.dataset.ml;st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{let k=st.sel;if(!k){const e=[...el.querySelectorAll('[data-ml]')].find(x=>!A[x.dataset.ml]);k=e&&e.dataset.ml}if(!k)return;Object.keys(A).forEach(z=>{if(z[0]==='m'&&A[z]===b.dataset.mr)delete A[z]});A[k]=b.dataset.mr;st.sel=null;st.checked=false;rer();st.onChange&&st.onChange()});
+  el.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{A.q=[...(A.q||'').split(',').filter(z=>z!==''),b.dataset.sq].join(',');st.checked=false;rer();st.onChange&&st.onChange()});
+  el.querySelectorAll('[data-sqm]').forEach(b=>b.onclick=()=>{const a=(A.q||'').split(',').filter(z=>z!=='');a.splice(+b.dataset.sqm,1);A.q=a.join(',');st.checked=false;rer();st.onChange&&st.onChange()});
+  el.querySelectorAll('textarea[data-w]').forEach(t=>t.oninput=()=>{A[t.dataset.w]=t.value;st.onChange&&st.onChange()});
+  /* word bank: drag a word onto a gap (tapping still works) */
+  if(ex.type==='bank'&&!st.locked)el.querySelectorAll('[data-bank]:not([disabled])').forEach(b=>{b.onpointerdown=e=>{if(e.button)return;const sx=e.clientX,sy=e.clientY;let ghost=null;
+    const mv=ev=>{if(!ghost&&Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<6)return;if(!ghost){ghost=b.cloneNode(true);ghost.classList.add('dragghost');document.body.appendChild(ghost)}ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
+      el.querySelectorAll('input.exg').forEach(i=>i.classList.remove('dropover'));const t=document.elementFromPoint(ev.clientX,ev.clientY);const g=t&&t.closest&&t.closest('input.exg');if(g)g.classList.add('dropover')};
+    const up=ev=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);if(!ghost)return;ghost.remove();b.__drag=1;setTimeout(()=>b.__drag=0,0);
+      const t=document.elementFromPoint(ev.clientX,ev.clientY),g=t&&t.closest&&t.closest('input.exg');if(g){A[g.dataset.k]=b.dataset.bank;st.sel=null;st.checked=false;rer();st.onChange&&st.onChange()}else el.querySelectorAll('input.exg').forEach(i=>i.classList.remove('dropover'))};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}});
   el.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{const k=b.dataset.ord;A[k]=[...(A[k]||'').split(',').filter(z=>z!==''),b.dataset.n].join(',');st.checked=false;rer();st.onChange&&st.onChange()});
   el.querySelectorAll('[data-orm]').forEach(b=>b.onclick=()=>{const k=b.dataset.orm,a=(A[k]||'').split(',').filter(z=>z!=='');a.splice(+b.dataset.j,1);A[k]=a.join(',');st.checked=false;rer();st.onChange&&st.onChange()});
   const chk=el.querySelector('[data-exchk]');if(chk)chk.onclick=()=>{st.checked=true;rer();const g2=gradeEx(ex,A);if(g2.total&&g2.ok===g2.total)confetti();st.onCheck&&st.onCheck(g2)};
@@ -3156,6 +3211,8 @@ function keyFromAnswers(ex,A){
       const a=fixAns(v),out=[];let i=0;const mk=j=>a[j]!==undefined&&norm(a[j])!==norm(plain[j]);
       while(i<plain.length){if(!mk(i)){out.push(plain[i]);i++;continue}let j=i;const w=[],r=[];while(j<plain.length&&mk(j)){w.push(plain[j]);if(a[j].trim())r.push(a[j].trim());j++}out.push(`[[${w.join(' ')} => ${r.join(' ')}]]`);i=j}
       return out.join(' ')}).join('\n');
+  } else if(ex.type==='seq'){
+    const sh=seeded(lines,ex.id+'seq'),pick=(A.q||'').split(',').filter(z=>z!=='').map(Number);if(pick.length===lines.length){ex.text=pick.map(i=>sh[i]).join('\n');n=lines.length}
   } else if(ex.type==='order'){
     ex.text=lines.map((s,li)=>{const t=orderTokens(s),sh=seeded(t,ex.id+'o'+li);const pick=(A['o'+li]||'').split(',').filter(z=>z!=='').map(Number);if(pick.length!==t.length)return s;n++;const nt=pick.map(i=>sh[i]);return /\s\/\s/.test(s)?nt.join(' / '):nt.join(' ')}).join('\n');
   }
@@ -3165,12 +3222,13 @@ function keyFromAnswers(ex,A){
 function renderBookExs(){
   const bar=$('#bkExs'),mk=$('#bkMk');if(!bar||!tBook)return;
   const xs=(DB.exercises||[]).filter(x=>x.src&&x.src.book===tBook.id&&x.src.page===tBook.page);
-  bar.innerHTML=xs.length?`<div class="row bkplay"><b style="margin-right:4px">🧩 Interactive on this page:</b>${xs.map(x=>`<span class="bkexgrp"><button class="btn sm" data-bkex="${x.id}">▶ ${esc(x.title.replace(/^.*·\s*p\.\s*\d+\s*·?\s*/,'')||x.instr||x.title)}</button><button class="btn ghost sm ${bkPlace===x.id?'on':''}" data-bkplace="${x.id}" title="Show where this exercise is on the page">📍${x.src.rect?'':' Mark on page'}</button></span>`).join('')}</div>${bkPlace?'<p class="bkhint" style="font-weight:700;color:#2d6fe0">📍 Drag a rectangle around this exercise on the page.</p>':''}`:'';
+  bar.innerHTML=xs.length?`<div class="row bkplay"><b style="margin-right:4px">🧩 Interactive on this page:</b>${xs.map(x=>`<span class="bkexgrp"><button class="btn sm" data-bkex="${x.id}">▶ ${esc(x.title.replace(/^.*·\s*p\.\s*\d+\s*·?\s*/,'')||x.instr||x.title)}</button><button class="btn ghost sm ${bkPlace===x.id?'on':''}" data-bkplace="${x.id}" title="Show where this exercise is on the page">📍${x.src.rect?'':' Mark on page'}</button><button class="btn ghost sm" data-bkedit="${x.id}" title="Edit this exercise" aria-label="Edit">✏️</button></span>`).join('')}</div>${bkPlace?'<p class="bkhint" style="font-weight:700;color:#2d6fe0">📍 Drag a rectangle around this exercise on the page.</p>':''}`:'';
   const lk=bookLinksHere(),au=bookAudHere(),bk=DB.books.find(z=>z.id===tBook.id);
   const del=(t,i)=>bkLM?`<button class="gx" data-mkdel="${t}:${i}" aria-label="Delete">✕</button>`:'';
   const linkHTML=lk.map((l,i)=>`<div class="bklink" data-golink="${i}" style="left:${l.x*100}%;top:${l.y*100}%;width:${l.w*100}%;height:${l.h*100}%" title="Go to page ${l.to}" role="button" tabindex="0">${del('l',i)}</div>`).join('')
     +au.map((a,i)=>`<button class="bkaud" data-playaud="${i}" style="left:${a.x*100}%;top:${a.y*100}%" title="${esc(a.name)}">🎧 ${esc(shortTrack(a.name))}</button>${bkLM?`<button class="gx bkaudx" data-mkdel="a:${i}" style="left:${a.x*100}%;top:${a.y*100}%" aria-label="Delete">✕</button>`:''}`).join('');
   mk.innerHTML=linkHTML+xs.filter(x=>x.src.rect).map(x=>{const r=x.src.rect;return `<button class="bkmkbtn" data-bkex="${x.id}" style="left:${r.x*100}%;top:${r.y*100}%" title="Open as an interactive exercise">▶ ${esc(EXT.find(t=>t[0]===x.type)[1].split(' ')[0])} Do it</button><div class="bkmkbox" style="left:${r.x*100}%;top:${r.y*100}%;width:${r.w*100}%;height:${r.h*100}%"></div>`}).join('');
+  bar.querySelectorAll('[data-bkedit]').forEach(b=>b.onclick=()=>{const x=exById(b.dataset.bkedit);if(!x)return;tExEdit={ex:JSON.parse(JSON.stringify(x)),regionImg:x.img,isNew:false,back:{book:tBook.id,page:tBook.page}};exPrevSt={};closeBook();draw();window.scrollTo(0,0)});
   bar.querySelectorAll('[data-bkplace]').forEach(b=>b.onclick=()=>{bkPlace=bkPlace===b.dataset.bkplace?null:b.dataset.bkplace;if(bkPlace){bkConv=false;bkClip=false;drawOn=false;bkEdit=false}$('#bkPage').classList.toggle('clip',!!bkPlace);renderBookExs()});
   mk.querySelectorAll('[data-golink]').forEach(d=>d.onclick=e=>{if(e.target.closest('.gx'))return;const l=lk[+d.dataset.golink];bkGo((+l.to)+(+bk.offset||0),true)});
   mk.querySelectorAll('[data-playaud]').forEach(d=>{
@@ -3311,6 +3369,7 @@ function exEditView(app){
     <div class="seg eetypes" style="margin:12px 0 6px;flex-wrap:wrap">${EXT.map(([k,l])=>`<button type="button" class="${ex.type===k?'on':''}" data-et="${k}">${l}</button>`).join('')}</div>
     <p class="muted eehelp">${EXHELP[ex.type]}</p>
     ${ex.type==='choose'?`<div class="row" style="margin:-4px 0 10px"><button class="btn sm" id="eeMk">🔘 Make options from the selected words</button><button class="btn ghost sm" id="eeAuto">🔍 Find options automatically</button></div><p class="muted" style="font-size:12px;margin:-6px 0 10px">Select the options in the text below (e.g. <code>was were</code> or <code>a) go b) went</code>) and press 🔘 — they become clickable choices.</p>`:''}
+ <div class="fmtbar" role="toolbar" aria-label="Text formatting"><span class="muted" style="font-size:13px">Format the selected text:</span><button type="button" data-fmt="b" title="Bold"><b>B</b></button><button type="button" data-fmt="i" title="Italic"><i>I</i></button><button type="button" data-fmt="u" title="Underline"><u>U</u></button><button type="button" data-fmt="big" title="Bigger text">A+</button><button type="button" data-fmt="h" title="Heading line (not numbered)">¶ Heading</button><button type="button" data-fmt="sp" title="Empty space between lines">↕ Space</button></div>
     <div class="field"><label for="eeI">Instructions</label><input id="eeI" value="${esc(ex.instr||'')}" placeholder="Complete the sentences with the correct form of the verbs."></div>
     ${ex.type==='bank'?`<div class="field"><label for="eeB">Words in the box (as in the book, separated by commas)</label><input id="eeB" value="${esc(ex.box||'')}" placeholder="went, has seen, were, didn't"></div>`:''}
     ${ex.type==='match'?(()=>{const M=matchModel(ex);return `<div class="row" style="align-items:stretch;gap:10px"><div class="field" style="flex:1;margin:0"><label for="eeML">Left (1, 2, 3…) — one per line</label><textarea id="eeML" class="mono" spellcheck="false" style="min-height:180px">${esc(M.L.join('\n'))}</textarea></div><div class="field" style="flex:1;margin:0"><label for="eeMR">Right (a, b, c…) — one per line, book order</label><textarea id="eeMR" class="mono" spellcheck="false" style="min-height:180px">${esc(M.R.join('\n'))}</textarea></div></div>
@@ -3329,6 +3388,14 @@ function exEditView(app){
   ['#eeT','#eeI','#eeX','#eeB','#eeML','#eeMR','#eeMK','#eeImg','#eeC'].forEach(s=>{const e=$(s);if(e)e[e.type==='checkbox'||e.tagName==='SELECT'?'onchange':'oninput']=prev});
   app.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{upd();const was=ex.type;ex.type=b.dataset.et;if(ex.type==='choose'&&!/\{[^}]*\}/.test(ex.text)){const mc=makeChoices(ex.text);if(mc.n){ex.text=mc.text;toast(`Found ${mc.n} sets of options ✔ — now click the right ones in the preview`)}}if(ex.type==='cloze'&&!/\{[^}]*\}/.test(ex.text)){const cz=clozeFromText(ex.text);if(cz.n){ex.text=cz.text;toast(`Put the options into ${cz.n} gaps ✔ — now choose the right ones in the preview`)}else if(cz.found)toast(`Found options for ${cz.found} gaps, but no gaps in the text — write (1), (2)… where they go`)}if(ex.type==='match'&&was!=='match'){ex.mL=null}if(was==='match'&&ex.type!=='match'){ex.text=(ex.mL||[]).join('\n')||ex.text}exPrevSt={};draw()});
   if($('#eeMk'))$('#eeMk').onmousedown=e=>e.preventDefault();
+  /* formatting: wraps the selection in the instructions or the exercise text */
+  let fmtT=$('#eeX');['#eeI','#eeX'].forEach(q=>{const e=$(q);if(e)e.addEventListener('focus',()=>{fmtT=e})});
+  app.querySelectorAll('[data-fmt]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const t=fmtT||$('#eeX');if(!t)return;const k=b.dataset.fmt;let a=t.selectionStart,z=t.selectionEnd;const v=t.value;
+    if(k==='h'||k==='sp'){if(t.id!=='eeX'){toast('Headings and spaces go in the exercise text');return}const ls=v.lastIndexOf('\n',a-1)+1;let le=v.indexOf('\n',a);if(le<0)le=v.length;
+      if(k==='h'){const line=v.slice(ls,le);t.value=v.slice(0,ls)+(/^##\s/.test(line)?line.replace(/^##\s*/,''):'## '+line)+v.slice(le)}else t.value=v.slice(0,le)+'\n---'+v.slice(le);
+      t.dispatchEvent(new Event('input'));return}
+    if(a===z){toast('First select the text');return}
+    const m={b:'**',i:'*',u:'__',big:'++'}[k];t.value=v.slice(0,a)+m+v.slice(a,z)+m+v.slice(z);t.focus();t.setSelectionRange(a+m.length,z+m.length);t.dispatchEvent(new Event('input'))}});
   /* remember the selection in the text box (on tablets it is lost when you tap a button) */
   let eeSel=[0,0];const keepSel=()=>{const t=$('#eeX');if(t&&document.activeElement===t&&t.selectionEnd>t.selectionStart)eeSel=[t.selectionStart,t.selectionEnd]};
   if($('#eeX')){['select','keyup','mouseup','touchend','input'].forEach(ev=>$('#eeX').addEventListener(ev,keepSel));document.addEventListener('selectionchange',keepSel)}
@@ -3809,13 +3876,13 @@ function vReview(app){
   const H=hwMeta(hw),g=hw.status==='submitted'?gradeHW():null;
   app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="rvBack" style="margin:0">← Back</button><h2 style="margin:0 auto 0 12px">📬 ${esc(st.name)} · ${esc(H.title)}</h2>${hw.status==='submitted'?`<span class="pill done">sent ${fmtD(hw.at,'en-GB')}</span>`:'<span class="pill warn">not sent yet</span>'}${g&&g.total?`<span class="pill">${g.ok} / ${g.total}</span>`:''}${hw.status==='submitted'&&!hw.seenAt?`<button class="btn sm" id="rvSeen">✔ Checked</button>`:''}</div>
    <div class="card" id="rvBody"></div>
-   ${hwCard()}`;
+   ${(inReview=true,hwCard())}`;inReview=false;
   const body=$('#rvBody');
   if(hw.id==='ex'){body.innerHTML='<div class="explayer" id="rvEx"></div>';exPlayer($('#rvEx'),hw.ex,{A:hw.answers||{},locked:true,noCheck:true})}
   else if(hw.id==='custom'){body.innerHTML=customParts(hw,true,g)}
   else if(hw.id==='html'){const h=hw.html,states=hw.states||{};
-    body.innerHTML=`<p class="muted" style="font-size:14px;margin:0 0 8px">${Object.keys(states).length?'The exercises are shown exactly as the student left them after pressing Check.':'The student\'s answers were not saved for this homework (homework given before this update) — see the results below.'}</p><iframe class="lesson-frame" id="rvf" title="${esc(h.title)}"></iframe>`;
-    const f=$('#rvf');f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');}
+    body.innerHTML=`<p class="muted" style="font-size:14px;margin:0 0 8px">${Object.keys(states).length?'The student’s work as they sent it: green = right, red = mistake, ✔ = the right answer.':'The student\'s answers were not saved for this homework (homework given before this update) — see the results below.'}</p><iframe class="lesson-frame" id="rvf" title="${esc(h.title)}"></iframe>`;
+    const f=$('#rvf');f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states,answers:true},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');}
   else{body.innerHTML='<p class="muted">See the results below.</p>'}
   $('#rvBack').onclick=()=>{tTab=reviewFrom||'students';draw()};
   if($('#rvSeen'))$('#rvSeen').onclick=()=>{hw.seenAt=now();save();toast('Marked as checked ✔');draw()};
@@ -4067,7 +4134,7 @@ function eoAdopt(doc,key,v,rev){
   else{const d=DB.students[doc]=DB.students[doc]||{};if(v===undefined)delete d[key];else d[key]=v;(EO.rev.st[doc]=EO.rev.st[doc]||{})[key]=rev;(EO.sent.st[doc]=EO.sent.st[doc]||{})[key]=JSON.stringify(v)}
 }
 /* an open lesson / homework page / book must never be rebuilt by a background sync: it would reload and jump back to the first tab */
-const frameOpen=()=>!!document.querySelector('#app iframe.lesson-frame,#app .bkpage,#app .blk');
+const frameOpen=()=>[...document.querySelectorAll('#app iframe.lesson-frame,#app .bkpage,#app .blk')].some(x=>!x.closest('[hidden]'));
 function eoRedraw(){initDB();const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT|IFRAME/.test(a.tagName)&&a.closest('#app'))return;if(sess||game||mx||frameOpen())return;draw()}
 async function eoRefresh(){
   if(!EO.role||EO.busy||EO.timer||Date.now()-EO.lastLoad<45000)return;EO.lastLoad=Date.now();
@@ -4284,6 +4351,7 @@ function checkDup(){
 $('#awC').oninput=()=>{delete $('#awC').dataset.gen};
 $('#awT').oninput=()=>{if($('#awC').dataset.gen){$('#awC').value='';delete $('#awC').dataset.gen}const i=ipaOf($('#awT').value);if(i)$('#awI').value=i;checkDup();clearTimeout(suggestTr.t);suggestTr.t=setTimeout(suggestTr,700)};
 $('#awCancel').onclick=()=>$('#addModal').hidden=true;
+$('#awForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('#addModal').hidden=true}});
 $('#addModal').onclick=e=>{if(e.target.id==='addModal')$('#addModal').hidden=true};
 $('#awForm').onsubmit=e=>{e.preventDefault();
   const term=$('#awT').value.trim(),ua=$('#awU').value.trim(),ipa=$('#awI').value.trim(),ctx=$('#awC').value.trim();
