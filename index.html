@@ -1891,9 +1891,19 @@ function customParts(hw,locked,g){
 }
 /* image from file or clipboard → small JPEG data URL */
 function imgToData(file,max){max=max||1400;return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.85))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+/* the homework exactly as the student sent it, with the right answers next to the mistakes */
+function renderHwView(body,hw,g){if(!body)return;const id=body.id||'x';
+  if(hw.id==='ex'){body.innerHTML='<div class="explayer" id="rvEx"></div>';exPlayer(body.querySelector('#rvEx'),hw.ex,{A:hw.answers||{},locked:true,noCheck:true,checked:true})}
+  else if(hw.id==='custom'){body.innerHTML=customParts(hw,true,g)}
+  else if(hw.id==='html'){const h=hw.html,states=hw.states||{};
+    body.innerHTML=`<div class="row" style="justify-content:flex-end;margin:0 0 4px"><button class="btn ghost sm" data-fs="fs_${id}">⛶ Full screen</button></div><p class="muted" style="font-size:14px;margin:0 0 8px">${Object.keys(states).length?'The student’s work as they sent it: green = right, red = mistake, ✔ = the right answer.':'The student\'s answers were not saved for this homework (homework given before this update) — see the results below.'}</p><div class="fsbox" id="fs_${id}"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="rvf_${id}" title="${esc(h.title)}"></iframe></div>`;
+    const f=body.querySelector('iframe');f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states,answers:true},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');}
+  else{body.innerHTML='<p class="muted">See the results below.</p>'}
+}
 function hwCard(){
   const hw=S.hw,gs=groups();let body='';
-  const revBtn=hw.status==='submitted'&&tTab!=='review'?`<button class="btn sm" data-review="1" style="margin-bottom:8px">👁 See the student's answers</button>`:'';
+  const inl=hw.status==='submitted'&&!inReview&&sSec==='homework'&&tTab!=='review';
+  const revBtn=inl?`<div class="hwview" id="hwView"></div>`:'';
   if(hw.status==='none')body='<p class="muted">No homework right now.</p>';
   else if(hw.id==='html'){
     const r=hw.results||[];
@@ -1901,10 +1911,10 @@ function hwCard(){
     body=`<p><b>${esc(hw.html.title)}</b> · ${hw.status==='submitted'?`<span class="pill done">submitted ${fmtD(hw.at,'en-GB')}</span>`:hw.reopened?'<span class="pill warn">sent back to redo — not sent again yet</span>':'<span class="pill warn">not submitted yet</span>'} <button class="btn ghost sm" id="hPreview">👁 Open</button></p>
      ${hw.status==='submitted'&&notDone.length?`<p class="warnbox" style="margin:6px 0">Not done (never saved): ${notDone.map(esc).join(' · ')}</p>`:''}
      ${r.length?(hw.blind?'<p class="muted" style="font-size:13px;margin:4px 0">The student didn’t see right/wrong before sending — these are their own answers.</p>':'<p class="muted" style="font-size:13px;margin:4px 0">“First try” = the first time the student pressed Check (empty gaps count as mistakes); “last” = the latest Check.</p>'):''}
-     ${hw.status==='submitted'&&!inReview&&sSec==='homework'&&hw.states&&Object.keys(hw.states).length?`<div class="row" style="justify-content:space-between;margin:8px 0 4px"><span class="muted" style="font-size:14px">The work as sent: green = right, red = mistake, ✔ = the right answer.</span><button class="btn ghost sm" data-fs="hrBox">⛶ Full screen</button></div><div class="fsbox" id="hrBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="hrf" title="${esc(hw.html.title)}"></iframe></div>`:''}
-     ${r.length&&hw.status==='submitted'&&!inReview&&sSec==='homework'&&hw.states&&Object.keys(hw.states).length?'<details style="margin-top:8px"><summary><b>📋 Mistakes as a list</b></summary>':''}
+     ${false?`<div class="row" style="justify-content:space-between;margin:8px 0 4px"><span class="muted" style="font-size:14px">The work as sent: green = right, red = mistake, ✔ = the right answer.</span><button class="btn ghost sm" data-fs="hrBox">⛶ Full screen</button></div><div class="fsbox" id="hrBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="hrf" title="${esc(hw.html.title)}"></iframe></div>`:''}
+     ${r.length&&inl?'<details style="margin-top:8px"><summary><b>📋 Mistakes as a list</b></summary>':''}
      ${r.length?r.map(x=>`<details><summary>${esc(x.task)} — ${hw.blind?`${x.last.ok}/${x.last.total}`:`first try ${x.first.ok}/${x.first.total}${x.attempts>1?`, last ${x.last.ok}/${x.last.total} (tries: ${x.attempts})`:''}`}</summary>${(hw.blind?x.last:x.first).wrong.length?`<table class="mist"><tr><th>Sentence</th><th>Answer</th><th>Correct</th></tr>${(hw.blind?x.last:x.first).wrong.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table>`:'<p>No mistakes 🎉</p>'}</details>`).join(''):'<p class="muted">No results yet — they appear when the student presses Check.</p>'}
-     ${r.length&&hw.status==='submitted'&&!inReview&&sSec==='homework'&&hw.states&&Object.keys(hw.states).length?'</details>':''}
+     ${r.length&&inl?'</details>':''}
      ${hw.status==='submitted'?`<div class="field" style="margin-top:10px"><label for="cm">Comment for the student</label><input id="cm" value="${esc(hw.comment||'')}"></div><div class="row"><button class="btn sm" id="cmS">Send comment</button><button class="btn ghost sm" id="reopen">Send back to redo</button></div>`:''}`;
   }
   else if(hw.id!=='custom'&&hw.id!=='ex')body=`<p><b>${esc(hwMeta(hw).title)}</b> — ${hw.status==='submitted'?'submitted — see Lesson results':'assigned, not submitted yet'}.</p>`;
@@ -1913,14 +1923,14 @@ function hwCard(){
     body=`<p><b>${esc(c.title)}</b> · ${hw.status==='submitted'?`<span class="pill done">submitted ${fmtD(hw.at,'en-GB')}</span>`:'<span class="pill warn">not submitted yet</span>'}</p>${c.img?`<img class="hwimg sm" src="${c.img}" alt="">`:''}`;
     if(hw.status==='submitted'){
       const g=gradeHW();
-      if(g.total)body+=`<p><b>${g.ok} / ${g.total}</b> correct</p><table class="mist"><tr><th>№</th><th>Student's answer</th><th>Key</th><th></th></tr>${g.items.map(i=>{const note=S.notes[i.k];return `<tr class="${!i.ok?'wr':i.acc?'ac':''}"><td>${esc(i.q)}${note?`<div class="noteline">💡 ${esc(note)}</div>`:''}${noteOpen===i.k?`<div class="noteedit"><input id="ni" value="${esc(note||'')}" placeholder="Also possible: … / comment"><button class="btn sm" id="ns">Save</button></div>`:''}</td><td class="${i.ok?'r':'g'}">${esc(i.given)}${i.acc?' <span class="pill learning">accepted</span>':''}</td><td>${esc(i.key)}</td><td class="act">${!i.ok&&i.given!=='(empty)'?`<button data-acc="${i.k}">✓ Accept</button><br>`:''}${i.acc?`<button data-unacc="${i.k}">↺ Undo</button><br>`:''}<button data-note="${i.k}">💬 ${note?'Edit':'Note / alternative'}</button></td></tr>`}).join('')}</table>`;
+      if(g.total)body+=`<p><b>${g.ok} / ${g.total}</b> correct</p>${inl?'<details><summary><b>📋 Answers as a list</b></summary>':''}<table class="mist"><tr><th>№</th><th>Student's answer</th><th>Key</th><th></th></tr>${g.items.map(i=>{const note=S.notes[i.k];return `<tr class="${!i.ok?'wr':i.acc?'ac':''}"><td>${esc(i.q)}${note?`<div class="noteline">💡 ${esc(note)}</div>`:''}${noteOpen===i.k?`<div class="noteedit"><input id="ni" value="${esc(note||'')}" placeholder="Also possible: … / comment"><button class="btn sm" id="ns">Save</button></div>`:''}</td><td class="${i.ok?'r':'g'}">${esc(i.given)}${i.acc?' <span class="pill learning">accepted</span>':''}</td><td>${esc(i.key)}</td><td class="act">${!i.ok&&i.given!=='(empty)'?`<button data-acc="${i.k}">✓ Accept</button><br>`:''}${i.acc?`<button data-unacc="${i.k}">↺ Undo</button><br>`:''}<button data-note="${i.k}">💬 ${note?'Edit':'Note / alternative'}</button></td></tr>`}).join('')}</table>${inl?'</details>':''}`;
       if(hw.writing)body+=`<div style="margin-top:10px"><b>Student's answer</b> <span class="pill warn">check manually</span></div><div class="writing">${esc(hw.writing)}</div>`;
       body+=`<div class="field" style="margin-top:10px"><label for="cm">Comment for the student</label><input id="cm" value="${esc(hw.comment||'')}"></div><div class="row"><button class="btn sm" id="cmS">Send comment</button><button class="btn ghost sm" id="reopen">Send back to redo</button></div>`;
     }
   }
   const bank=(DB.hwBank||[]);const mine=bank.filter(x=>x.course===S.course),rest=bank.filter(x=>x.course!==S.course);
   const opt=x=>`<option value="${x.id}">${x.type==='html'?'🌐':x.type==='ex'?'🧩':'📷'} ${esc(x.title)}${x.course!==S.course?' · '+esc(courseTitle(x.course)):''}</option>`;
-  return `<div class="card"><div class="row"><h3 style="margin-right:auto">✏️ Homework</h3>${hw.status!=='none'?`<button class="btn ghost sm" id="hwCancel" title="Given by mistake? Take it back">🗑 Cancel this homework</button>`:''}</div>${revBtn}${body}
+  return `<div class="card"><div class="row"><h3 style="margin-right:auto">✏️ Homework</h3>${hw.status!=='none'?`<button class="btn ghost sm" id="hwCancel" title="Given by mistake? Take it back">🗑 Cancel this homework</button>`:''}</div>${revBtn?body.replace('</p>','</p>'+revBtn):body}
    ${hw.status==='assigned'?'<p class="warnbox" style="margin-top:8px">Homework is already assigned — a new one will replace it.</p>':''}
    ${(S.hwHistory||[]).length?`<details style="margin-top:10px"><summary>🗂 Previous homework · ${S.hwHistory.length}</summary><table class="mist">${S.hwHistory.slice().reverse().map(h=>`<tr><td>${esc(h.title)}</td><td>${fmtD(h.at,'en-GB')}</td><td>${h.status==='submitted'?(h.score?`<b>${h.score[0]}/${h.score[1]}</b>`:'submitted'):'<span class="muted">not submitted</span>'}</td></tr>`).join('')}</table></details>`:''}
    ${bank.length?`<details style="margin-top:10px"><summary>📝 Assign from programme Homework</summary><div class="row" style="margin-top:8px;align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="bSel">Homework from the bank</label><select id="bSel"><option value="">—</option>${mine.length?`<optgroup label="${esc(courseTitle(S.course))}">${mine.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="Other programmes">${rest.map(opt).join('')}</optgroup>`:''}</select></div><button class="btn ghost sm" id="bPrev" type="button">👁</button></div>${attachPick('b')}<button class="btn acc" id="bSend" style="margin-top:8px">Assign</button></details>`:''}
@@ -2007,9 +2017,7 @@ function previewItem(h){const m=$('#prevModal');m.hidden=false;const f=$('#prevF
 let inReview=false;
 function bindHwCard(app){
   bindHwTeacherBtns(app);
-  {const f=$('#hrf'),hw=S.hw;if(f&&hw&&hw.html){const h=hw.html,states=hw.states||{};
-    f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states,answers:true,label:''},'*')}catch(e){}},700)}catch(e){}};
-    if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'')}}
+  if($('#hwView'))renderHwView($('#hwView'),S.hw,gradeHW());
   if($('#hwCancel'))$('#hwCancel').onclick=()=>{const b=$('#hwCancel'),hw=S.hw;
     if(!b.dataset.c){b.dataset.c=1;b.classList.remove('ghost');b.textContent=hw.status==='submitted'?'Sure? The student’s answers and mistakes from it will be deleted':'Sure? The student will no longer see it';return}
     const title=hwMeta(hw).title,from=hw.assignedAt||0;
@@ -3916,13 +3924,7 @@ function vReview(app){
   app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="rvBack" style="margin:0">← Back</button><h2 style="margin:0 auto 0 12px">📬 ${esc(st.name)} · ${esc(H.title)}</h2>${hw.status==='submitted'?`<span class="pill done">sent ${fmtD(hw.at,'en-GB')}</span>`:'<span class="pill warn">not sent yet</span>'}${g&&g.total?`<span class="pill">${g.ok} / ${g.total}</span>`:''}${hw.status==='submitted'&&!hw.seenAt?`<button class="btn sm" id="rvSeen">✔ Checked</button>`:''}</div>
    <div class="card" id="rvBody"></div>
    ${(inReview=true,hwCard())}`;inReview=false;
-  const body=$('#rvBody');
-  if(hw.id==='ex'){body.innerHTML='<div class="explayer" id="rvEx"></div>';exPlayer($('#rvEx'),hw.ex,{A:hw.answers||{},locked:true,noCheck:true})}
-  else if(hw.id==='custom'){body.innerHTML=customParts(hw,true,g)}
-  else if(hw.id==='html'){const h=hw.html,states=hw.states||{};
-    body.innerHTML=`<p class="muted" style="font-size:14px;margin:0 0 8px">${Object.keys(states).length?'The student’s work as they sent it: green = right, red = mistake, ✔ = the right answer.':'The student\'s answers were not saved for this homework (homework given before this update) — see the results below.'}</p><iframe class="lesson-frame" id="rvf" title="${esc(h.title)}"></iframe>`;
-    const f=$('#rvf');f.onload=()=>{try{if(h.keep)f.contentWindow.postMessage({type:'only-parts',keep:h.keep},'*');setTimeout(()=>{try{f.contentWindow.postMessage({type:'hw-restore',states,answers:true},'*')}catch(e){}},700)}catch(e){}};if(h.src)frameSrc(f,h.src);else f.srcdoc=htmlSrcdoc(h.code||'');}
-  else{body.innerHTML='<p class="muted">See the results below.</p>'}
+  renderHwView($('#rvBody'),hw,g);
   $('#rvBack').onclick=()=>{tTab=reviewFrom||'students';draw()};
   if($('#rvSeen'))$('#rvSeen').onclick=()=>{hw.seenAt=now();save();toast('Marked as checked ✔');draw()};
   bindHwCard(app);
