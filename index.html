@@ -2109,8 +2109,14 @@ function openReport(){
 
 /* =================== TEACHER: STUDENTS =================== */
 
-const SECS=[['programme','📘','Programme'],['homework','✏️','Homework'],['dictionary','🧠','Vocabulary'],['schedule','📅','Schedule'],['mistakes','🔁','Mistakes'],['results','📊','Lesson results'],['cleanup','🧹','Clean up']];
+const SECS=[['programme','📘','Programme'],['homework','✏️','Homework'],['dictionary','🧠','Vocabulary'],['grammar','📐','Grammar'],['schedule','📅','Schedule'],['mistakes','🔁','Mistakes'],['results','📊','Lesson results'],['cleanup','🧹','Clean up']];
 function sh(k){return sSec===k?'':'hidden'}
+/* ---- the student's grammar: topics they have, rules to read as homework, add a topic ---- */
+function grammarSecHTML(){const L=S.assigned.grammar,rd=id=>(S.reads||[]).filter(r=>r.gram===id).slice(-1)[0];
+  const avail=gAll().filter(g=>g.id&&!L.includes(g.id));
+  return `<div class="card"><h3>📐 Grammar · ${esc(me().name)}</h3><p class="muted" style="font-size:14px;margin-top:0">These topics are in the student's Grammar tab. Open one to read it, practise it or give it as homework.</p>
+   ${L.length?L.map(id=>{const r=rd(id);return `<div class="cl-row"><div style="flex:1"><button class="linkbtn" data-gopen="${esc(id)}"><b>${esc(gTitle(id)||id)}</b></button>${r?`<div class="muted" style="font-size:13px">🏠 homework “read it” · ${r.done?`✔ read ${fmtD(r.doneAt,'en-GB')}`:'not read yet'}</div>`:''}</div><button class="btn ghost sm" data-gopen="${esc(id)}">Open</button><button class="btn ghost sm" data-grm="${esc(id)}" aria-label="Remove from the student">✕</button></div>`}).join(''):'<p class="muted">No grammar topics yet.</p>'}</div>
+   ${avail.length?`<div class="card"><h3>➕ Give a topic</h3><div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0;min-width:200px"><label for="gAddSel">Topic from your Grammar library</label><select id="gAddSel"><option value="">—</option>${avail.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}${g.lvl?' · '+esc(g.lvl):''}</option>`).join('')}</select></div><label class="chk"><input type="checkbox" id="gAddHw" checked> 🏠 as homework: read it</label><button class="btn sm" id="gAddGo">Give</button></div></div>`:''}`}
 /* ---- clean up one student: each thing on its own (only this student) ---- */
 function cleanupHTML(){const nm=esc(me().name),del='🗑 Delete';
   const lessons=Object.keys(S.log).sort((a,b)=>S.log[b].at-S.log[a].at);
@@ -2143,6 +2149,7 @@ function bindCleanup(app){
 }
 function secSummary(k){
   if(k==='cleanup')return{t:'Delete things for this student only',a:false};
+  if(k==='grammar'){const n=S.assigned.grammar.length,rd=(S.reads||[]).filter(r=>r.gram&&!r.done).length;return{t:n?n+' topic'+(n===1?'':'s'):'No topics yet',s:rd?rd+' to read as homework':''}}
   if(k==='programme'){const C=course();if(!C)return{t:'Not selected',a:false};const L=courseLessons(C);let cl=null;L.forEach(l=>{if(S.log[l.id]&&(!cl||S.log[l.id].at>S.log[cl.id].at))cl=l});return{t:esc(C.title),s:cl?'Current: '+esc(cl.title):L.length?'Not started yet':'',go:cl||L[0]}}
   if(k==='homework'){const h=S.hw,P=S.wordHw?wordHwProg():null,ws=P&&P.total?(S.wordHw.done?'Words: done ✔':`Words: ${P.done} of ${P.total} learned`):'';
     if(h.status==='submitted'&&!h.seenAt)return{t:'Sent — to check',s:ws,a:'chk'};
@@ -2222,10 +2229,15 @@ function vStudents(app){
 
     <div class="ssec" ${sh('results')}><div class="card"><h3>📊 Lesson results</h3>
       ${lessonsDone.length?lessonsDone.map(id=>lessonResultBlock(id)).join(''):'<p class="muted">No lessons yet.</p>'}</div></div>
+    <div class="ssec" ${sh('grammar')}>${sSec==='grammar'?grammarSecHTML():''}</div>
     <div class="ssec" ${sh('cleanup')}>${sSec==='cleanup'?cleanupHTML():''}</div>
 
    </section></div>`;
   if(sSec==='cleanup')bindCleanup(app);
+  if(sSec==='grammar'){
+    app.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{tGrammar=b.dataset.gopen;practiceSet=null;draw();window.scrollTo(0,0)});
+    app.querySelectorAll('[data-grm]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Remove?';return}S.assigned.grammar=S.assigned.grammar.filter(x=>x!==b.dataset.grm);save();draw()});
+    if($('#gAddGo'))$('#gAddGo').onclick=()=>{const v=$('#gAddSel').value;if(!v)return;if(!S.assigned.grammar.includes(v))S.assigned.grammar.push(v);if($('#gAddHw').checked){S.reads=S.reads||[];S.reads.push({id:'rd'+Date.now().toString(36),title:gTitle(v)||'Grammar',gram:v,instr:'Read the rule carefully — you can practise it afterwards.',parts:[],at:now(),done:0})}save();toast(`📐 ${gTitle(v)} → ${me().name}`);draw()}}
   app.querySelectorAll('[data-rddel]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure?';return}S.reads=(S.reads||[]).filter(r=>r.id!==b.dataset.rddel);save();draw()});
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.st);selGroups=[];openRes=null;tFilter='all';slOpen=false;sSec=null;draw();window.scrollTo(0,0)});
   $('#slT').onclick=()=>{slOpen=true;draw()};$('#slX').onclick=$('#sDrop').onclick=()=>{slOpen=false;draw()};$('#slM').onclick=()=>{slOpen=false;tTab='roster';draw()};
