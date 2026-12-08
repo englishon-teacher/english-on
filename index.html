@@ -1202,9 +1202,11 @@ function draw(){
 function readView(app){const R=(S.reads||[]).find(x=>x.id===readOpen);if(!R){readOpen=null;return false}
   app.innerHTML=`<button class="back" id="rdBack">← Home</button><div class="card"><h2 style="margin-top:0">📖 ${esc(R.title)}</h2>${R.instr?`<p>${esc(R.instr)}</p>`:''}
    <div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm" data-fs="rdBox">⛶ Full screen</button></div>
-   <div class="fsbox rdbox" id="rdBox"><button class="fsx" data-fsx>✕ Exit full screen</button><div class="rdparts">${R.parts.map((im,i)=>`<img src="${im}" alt="${esc(R.title)} — part ${i+1}">`).join('')}</div></div>
-   <div class="row" style="margin-top:12px">${R.done?`<span class="pill done">✔ Read ${fmtD(R.doneAt,'en-GB')}</span>`:'<button class="btn acc" id="rdDone">✔ I\'ve read it</button>'}</div></div>`;
+   <div class="fsbox rdbox" id="rdBox"><button class="fsx" data-fsx>✕ Exit full screen</button>${R.gram?`<div class="rdrule">${ruleHTML(R.gram)}</div>`:''}<div class="rdparts">${(R.parts||[]).map((im,i)=>`<img src="${im}" alt="${esc(R.title)} — part ${i+1}">`).join('')}</div></div>
+   <div class="row" style="margin-top:12px">${R.gram?`<button class="btn ghost" id="rdPr">📐 Open in Grammar</button>`:''}${R.done?`<span class="pill done">✔ Read ${fmtD(R.doneAt,'en-GB')}</span>`:'<button class="btn acc" id="rdDone">✔ I\'ve read it</button>'}</div></div>`;
   $('#rdBack').onclick=()=>{readOpen=null;draw();window.scrollTo(0,0)};
+  if($('#rdPr'))$('#rdPr').onclick=()=>{readOpen=null;gTopic=R.gram;go('grammar')};
+  fillRules(app);
   if($('#rdDone'))$('#rdDone').onclick=()=>{R.done=1;R.doneAt=now();save();toast('Well done! ⭐');readOpen=null;draw();window.scrollTo(0,0)};
   return true}
 function vHome(app){
@@ -1262,15 +1264,21 @@ function ruleHTML(id){
     <div class="note">🎯 Speaking plan: <b>opinion → one more reason → the other side → counter-argument</b></div>`;
 }
 let practiceSet=null;
+/* a grammar rule as homework: "read it" — it shows in the student's To do and stays in their Grammar */
+const gHwBtn=id=>{const on=(S.reads||[]).some(r=>r.gram===id&&!r.done);return `<button class="btn sm ${on?'ghost':'acc'}" id="gHw" ${on?'disabled':''}>${on?'✔ Given as homework':`🏠 Homework for ${esc(me().name)}: read it`}</button>`};
+function bindGHw(app,id,redo){const b=app.querySelector('#gHw');if(!b)return;b.onclick=()=>{S.reads=S.reads||[];
+  S.reads.push({id:'rd'+Date.now().toString(36),title:gTitle(id)||'Grammar',gram:id,instr:'Read the rule carefully — you can practise it afterwards.',parts:[],at:now(),done:0});
+  if(!S.assigned.grammar.includes(id))S.assigned.grammar.push(id);save();toast(`🏠 ${me().name} will see “Read: ${gTitle(id)}” in their To do`);redo()}}
 function topicView(app,id,backLabel,onBack){
   if(/^u:/.test(id)){const T=cur==='teacher'&&EO.role!=='student',has=T&&S.assigned.grammar.includes(id);
-    app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">${backLabel}</button>${T?`<button class="btn sm ${has?'ghost':''}" id="gSend" style="margin-left:auto" ${has?'disabled':''}>${has?`✔ ${esc(me().name)} has it`:`📤 Send to ${esc(me().name)}`}</button>`:''}</div><div class="card">${ruleHTML(id)}</div>`;
-    $('#bk').onclick=()=>{practiceSet=null;onBack()};if($('#gSend'))$('#gSend').onclick=()=>{S.assigned.grammar.push(id);save();toast(`Sent to ${me().name} — it's in their Grammar`);topicView(app,id,backLabel,onBack)};fillRules(app);return}
+    app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">${backLabel}</button>${T?`<button class="btn sm ${has?'ghost':''}" id="gSend" style="margin-left:auto" ${has?'disabled':''}>${has?`✔ ${esc(me().name)} has it`:`📤 Send to ${esc(me().name)}`}</button>${gHwBtn(id)}`:''}</div><div class="card">${ruleHTML(id)}</div>`;
+    $('#bk').onclick=()=>{practiceSet=null;onBack()};if($('#gSend'))$('#gSend').onclick=()=>{S.assigned.grammar.push(id);save();toast(`Sent to ${me().name} — it's in their Grammar`);topicView(app,id,backLabel,onBack)};bindGHw(app,id,()=>topicView(app,id,backLabel,onBack));fillRules(app);return}
   if(!practiceSet) practiceSet=id==='zc'?shuffle(ZC_POOL).slice(0,6):shuffle(PH_POOL).slice(0,5);
   const items=id==='zc'
     ? practiceSet.map((s,i)=>`<li>${gapHTML(s,'pr'+i)}</li>`).join('')
     : practiceSet.map(p=>`<li>${esc(p.s).replace('___',`<select class="gap" data-a="${esc(p.a)}"><option value="">—</option>${shuffle(p.o).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`)}</li>`).join('');
-  app.innerHTML=`<button class="back" id="bk">${backLabel}</button>
+  const T=cur==='teacher'&&EO.role!=='student';
+  app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">${backLabel}</button>${T?`<span style="margin-left:auto"></span>${gHwBtn(id)}`:''}</div>
    <div class="card">${ruleHTML(id)}</div>
    <div class="card" id="pr"><div class="row"><h3 style="margin-right:auto">⚡ Quick practice</h3><button class="btn ghost sm" id="newset">🔄 New set</button></div>
     <p class="muted" style="margin:4px 0 0">${id==='zc'?'Complete with the correct form of the verbs.':'Choose the phrase that fits best.'}</p>
@@ -1278,6 +1286,7 @@ function topicView(app,id,backLabel,onBack){
     <div class="row"><button class="btn" id="chk">✔ Check</button><button class="btn ghost" id="rst">↺ Reset</button><span class="score" id="sc"></span></div></div>`;
   $('#bk').onclick=()=>{practiceSet=null;onBack()};
   $('#newset').onclick=()=>{practiceSet=null;topicView(app,id,backLabel,onBack)};
+  bindGHw(app,id,()=>topicView(app,id,backLabel,onBack));
   $('#rst').onclick=()=>{app.querySelectorAll('#pr .gap').forEach(g=>{g.value='';g.classList.remove('ok','bad')});$('#sc').textContent=''};
   $('#chk').onclick=()=>{let ok=0,t=0;app.querySelectorAll('#pr .gap').forEach(g=>{t++;const r=isRight(g.value,g.dataset.a);g.classList.toggle('ok',r);g.classList.toggle('bad',!r);if(r)ok++});$('#sc').textContent=`${ok} / ${t}`+(ok===t?' 🎉':'')};
 }
@@ -2708,7 +2717,7 @@ function makeClip(x,y,w,h){
 /* ---- a text to read: one or more clips (or whole pages) from the book, sent to the student to read ---- */
 let readDraft=null,readOpen=null;
 function readsCard(){const L=S.reads||[];if(!L.length)return '';
-  return `<div class="card"><h3>📖 Texts to read · ${L.length}</h3>${L.slice().reverse().map(r=>`<div class="cl-row"><div style="flex:1"><b>${esc(r.title)}</b><div class="muted" style="font-size:13px">sent ${fmtD(r.at,'en-GB')} · ${r.parts.length} part${r.parts.length===1?'':'s'}</div></div>${r.done?`<span class="pill done">✔ read ${fmtD(r.doneAt,'en-GB')}</span>`:'<span class="pill warn">not yet</span>'}<button class="btn ghost sm" data-rddel="${r.id}" aria-label="Delete">🗑</button></div>`).join('')}
+  return `<div class="card"><h3>📖 To read · ${L.length}</h3>${L.slice().reverse().map(r=>`<div class="cl-row"><div style="flex:1"><b>${esc(r.title)}</b><div class="muted" style="font-size:13px">sent ${fmtD(r.at,'en-GB')} · ${r.gram?'📐 grammar rule':`${r.parts.length} part${r.parts.length===1?'':'s'}`}</div></div>${r.done?`<span class="pill done">✔ read ${fmtD(r.doneAt,'en-GB')}</span>`:'<span class="pill warn">not yet</span>'}<button class="btn ghost sm" data-rddel="${r.id}" aria-label="Delete">🗑</button></div>`).join('')}
    <p class="muted" style="font-size:13px;margin-bottom:0">To send a text: open the book → ✂️ Clip the text → 📖 Text to read.</p></div>`}
 function renderReadDraft(){const box=$('#bkClipBox');if(!box||!readDraft)return;const R=readDraft;
   box.innerHTML=`<div class="card bkcut"><div class="row"><h3 style="margin-right:auto">📖 Text to read · ${R.parts.length} part${R.parts.length===1?'':'s'}</h3><button class="btn ghost sm" id="rdX">✕</button></div>
