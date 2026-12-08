@@ -375,6 +375,12 @@ body.fs-lock{overflow:hidden}
 .exwrite li{margin-bottom:10px}.exwrite textarea{width:100%;margin-top:4px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--ink)}
 .dragghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%);opacity:.9;box-shadow:0 4px 14px rgba(0,0,0,.25)}input.exg.dropover{outline:3px dashed var(--pri);outline-offset:2px}
 .exbank .chip{touch-action:none}
+body.bookview main{max-width:none;padding:8px 10px 30px}
+body.bookview .bkwrap{max-height:calc(100vh - 140px)}
+.shapes{display:inline-flex;gap:2px}.shapes .btn{min-width:34px;padding-left:8px;padding-right:8px}
+.wedit td{background:var(--pri-soft,#eef3fc)}.wedit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.wedit-grid .wide{grid-column:1/-1}.wedit .field{margin-bottom:6px}.wedit textarea{width:100%}
+@media(max-width:600px){.wedit-grid{grid-template-columns:1fr}}
+.iconbtn.sm{font-size:13px;padding:0 3px}
 .modal.awmini{background:transparent;pointer-events:none;align-items:flex-end;justify-content:flex-end;padding:12px}
 .modal.awmini .box{pointer-events:auto;max-width:360px;padding:12px 14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:75vh;border:1px solid var(--line)}
 .modal.awmini .field{margin-bottom:8px}.modal.awmini .field label{font-size:12px}.modal.awmini input{padding:7px 9px}
@@ -1011,6 +1017,16 @@ function save0(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function save(){save0();if(typeof EO!=='undefined'&&EO.role)eoQueue()}
 function selectStudent(id){DB.cur=id;S=DB.students[id];save()}
 const SELF='self';
+let wEditId=null;
+/* edit a word after the lesson: spelling, translation, transcription, the sentence it came from */
+function wordEditRow(w){return `<tr class="wedit"><td colspan="4"><div class="wedit-grid">
+  <div class="field"><label for="weT">Word / phrase</label><input id="weT" value="${esc(w.term)}"></div>
+  <div class="field"><label for="weU">Translation</label><input id="weU" value="${esc(w.ua||'')}"></div>
+  <div class="field"><label for="weI">Transcription <button type="button" class="linkbtn" id="weIpa" style="font-size:12px">↻ fill in</button></label><input id="weI" value="${esc(w.ipa||'')}" placeholder="ˈwɜːd"></div>
+  <div class="field"><label for="weD">Meaning in English (optional)</label><input id="weD" value="${esc(w.def||'')}"></div>
+  <div class="field wide"><label for="weC">Context — the sentence it came from</label><textarea id="weC" rows="2">${esc(w.ctx||'')}</textarea></div>
+  <div class="field wide"><label for="weE">Example for the trainer — the word in [brackets]</label><input id="weE" value="${esc(w.ex||'')}" placeholder="We [booked a tour] of the old town."></div>
+  </div><div class="row"><button class="btn sm" id="weSave">💾 Save</button><button class="btn ghost sm" id="weX">Cancel</button><button class="iconbtn" type="button" onclick="speak(document.getElementById('weT').value)" aria-label="Listen">🔊</button></div></td></tr>`}
 const isSelf=()=>DB&&DB.cur===SELF;
 const me=()=>isSelf()?{id:SELF,name:'My page',self:true}:STUDENTS.find(s=>s.id===DB.cur)||{id:'',name:'—'};
 const now=()=>Date.now()+DB.dayOffset*DAY;
@@ -1104,7 +1120,11 @@ let gameTimer=null;
 const TABS=[['home','🏠 Home'],['grammar','📐 Grammar'],['words','🧠 Words'],['homework','✏️ Homework']];
 const TTABS=[['students','👥 Students'],['materials','📚 Materials'],['check','🗣 Word check'],['games','🎮 Games'],['cal','📅 Schedule']];
 let cur='teacher', tTab='students', gTopic=null, sess=null, game=null, wFilter='all', studyMode='mixed', tc=null, selGroups=[], attOpen=null, tFilter='all';
-let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e0312b';
+let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e8776b', drawShape='free';
+/* soft colours; the last two are see-through highlighters */
+const DCOLS=[['#e8776b','Coral'],['#6f9be0','Soft blue'],['#5fb58a','Sage green'],['#a98bd6','Lavender'],['#333a48','Ink'],['#ffd75e','Yellow highlighter'],['#ff9fc0','Pink highlighter']];
+const isHL=c=>c==='#ffd75e'||c==='#ff9fc0';
+const shapeBtns=()=>`<span class="shapes" role="group" aria-label="Shape">${[['free','〰','Free drawing'],['line','／','Straight line (hold steady — almost flat lines become perfectly straight)'],['oval','◯','Circle / oval']].map(([k,i,t])=>`<button type="button" class="btn sm ${drawShape===k?'on':'ghost'}" data-shape="${k}" title="${t}" aria-label="${t}">${i}</button>`).join('')}</span>`;
 let wSec=null;
 function resetSub(){wSec=null;if(typeof calPop!=='undefined')calPop=null;mx=null;sess=null;game=null;gTopic=null;tc=null;tLesson=null;tGrammar=null;attOpen=null;if(tBook)closeBook();tExEdit=null;tBuild=null;tBL=null;drawOn=false;clearInterval(gameTimer);const sb=$('#selBtn');if(sb)sb.hidden=true}
 function go(h){cur=h;if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(e){}}resetSub();draw();window.scrollTo(0,0)}
@@ -1482,7 +1502,7 @@ function drawStudy(app){
    <div class="bar" style="margin-bottom:10px"><i style="width:${sess.i/sess.queue.length*100}%;background:var(--pri)"></i></div>
    ${body}<div id="fb"></div></div>`;
   $('#quit').onclick=()=>{sess=null;draw()};
-  if($('#sp'))$('#sp').onclick=()=>speak(w.term);
+  if($('#sp'))$('#sp').onclick=e=>{e.stopPropagation();speak(w.term)};
   if($('#sd'))$('#sd').onclick=()=>{sess.showDef=true;$('#sd').outerHTML=`<div class="defsm">📖 ${esc(w.def)}</div>`};
   if($('#fcCard')&&!sess.flipped)$('#fcCard').onclick=e=>{if(e.target.closest('button'))return;sess.flipped=true;draw();speak(w.term)};
   if($('#h1'))$('#h1').onclick=e=>{e.stopPropagation();sess.h1=true;draw()};
@@ -2174,7 +2194,7 @@ function vStudents(app){
      <p class="muted" style="font-size:13px;margin:0 0 6px">Reviews are counted in practice sessions, not days: a session is a day the student opened the trainer (several times a day = one session). ✔ → the word comes back next session, then in 2, 4 and 8 sessions; 5 correct in a row = learned. A mistake → next session.</p>
      <div class="row" style="margin-bottom:6px">${[['all','All'],['weak','Difficult'],['dups','Duplicates']].map(([k,l])=>`<button class="mode ${tFilter===k?'on':''}" data-tf="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
      ${gs.map(g=>{const list=g.words.filter(fl);return list.length?`<details class="dgroup" ${tFilter!=='all'||g===gs[0]?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary>
-       <table class="mist"><tr><th>Word</th><th>Trainer</th><th>Your check</th><th></th></tr>${list.map(w=>`<tr class="${isWeak(w)?'wr':''}"><td><b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} ${dc[norm(clean(w.term))]>1?'<span class="dupe">duplicate</span>':''}<div class="muted" style="font-size:13px">${esc(w.ua)}</div>${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td><td><span class="pill ${strength(w)}">${SLABEL_UA[strength(w)]}</span><div class="muted" style="font-size:13px">✔ ${w.right} · ✘ ${w.wrong}</div></td><td>${w.tLast?({ok:'✔ knows',hint:'≈ not sure',fail:'✘ doesn\'t know'})[w.tLast]:'<span class="muted">—</span>'}</td><td style="white-space:nowrap">${w.img?`<img class="wthumb" src="${w.img}" alt="">`:''}<button class="iconbtn" data-wimg="${w.id}" title="${w.img?'Change picture':'Add picture'}" aria-label="Picture">🖼</button><button class="iconbtn" data-delw="${w.id}" title="Delete" aria-label="Delete">🗑</button></td></tr>`).join('')}</table></details>`:''}).join('')||'<p class="muted">No words yet.</p>'}
+       <table class="mist"><tr><th>Word</th><th>Trainer</th><th>Your check</th><th></th></tr>${list.map(w=>wEditId===w.id?wordEditRow(w):`<tr class="${isWeak(w)?'wr':''}"><td><b>${esc(w.term)}</b> <button class="iconbtn sm" data-say="${w.id}" title="Listen" aria-label="Listen">🔊</button> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} ${dc[norm(clean(w.term))]>1?'<span class="dupe">duplicate</span>':''}<div class="muted" style="font-size:13px">${esc(w.ua)}</div>${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td><td><span class="pill ${strength(w)}">${SLABEL_UA[strength(w)]}</span><div class="muted" style="font-size:13px">✔ ${w.right} · ✘ ${w.wrong}</div></td><td>${w.tLast?({ok:'✔ knows',hint:'≈ not sure',fail:'✘ doesn\'t know'})[w.tLast]:'<span class="muted">—</span>'}</td><td style="white-space:nowrap">${w.img?`<img class="wthumb" src="${w.img}" alt="">`:''}<button class="iconbtn" data-wimg="${w.id}" title="${w.img?'Change picture':'Add picture'}" aria-label="Picture">🖼</button><button class="iconbtn" data-wedit="${w.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-delw="${w.id}" title="Delete" aria-label="Delete">🗑</button></td></tr>`).join('')}</table></details>`:''}).join('')||'<p class="muted">No words yet.</p>'}
      <details style="margin-top:8px"><summary>➕ Add words</summary>${addWordsForm()}</details>
      <p class="muted" style="font-size:13px">Tip: during a lesson just select a word in the text — an “+ add to vocabulary” button appears.</p>
     </div>
@@ -2197,6 +2217,14 @@ function vStudents(app){
   app.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>openLessonFor(b.dataset.lesson));
   app.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{S.progView=b.dataset.pv;save();draw()});
   app.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tFilter=b.dataset.tf;draw()});
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const w=S.words.find(x=>x.id===b.dataset.say);if(w)speak(w.term)});
+  app.querySelectorAll('[data-wedit]').forEach(b=>b.onclick=()=>{wEditId=b.dataset.wedit;draw();const r=document.querySelector('.wedit input');if(r)r.focus()});
+  if($('#weSave')){const w=S.words.find(x=>x.id===wEditId);
+    $('#weSave').onclick=()=>{if(!w)return;const t=$('#weT').value.trim();if(!t){toast('The word can\'t be empty');return}
+      w.term=t;w.ua=$('#weU').value.trim();w.ipa=$('#weI').value.trim().replace(/^\/|\/$/g,'');w.ctx=$('#weC').value.trim();w.ex=$('#weE').value.trim();w.def=$('#weD').value.trim();wEditId=null;save();toast('Saved ✔');draw()};
+    $('#weX').onclick=()=>{wEditId=null;draw()};
+    $('#weIpa').onclick=()=>{$('#weI').value=ipaOf($('#weT').value.trim())||$('#weI').value};
+    document.querySelectorAll('.wedit input,.wedit textarea').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&i.tagName==='INPUT'){e.preventDefault();$('#weSave').click()}if(e.key==='Escape')$('#weX').click()})}
   app.querySelectorAll('[data-wimg]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const w=W(b.dataset.wimg);w.img=await imgToData(f,360);save();toast('Picture added');draw()}catch(e){toast('Failed')}};inp.click()});
   bindSched(app);bindMistakes(app);
   if($('#repBtn'))$('#repBtn').onclick=openReport;
@@ -2317,14 +2345,14 @@ function lessonMode(app){
   const L=lessonById(tLesson),st=me();
   const g=(L.grammar||[]),today=dateKey(now());
   const hwDone=S.hw.id===L.hw&&S.hw.status!=='none';
-  const colors=[['#e0312b','Red'],['#2d6fe0','Blue'],['#1f9a55','Green'],['#f5c400','Highlighter']];
+  const colors=DCOLS;
   app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">← Close lesson</button><h2 style="margin:0 auto 0 12px">${esc(L.title)} · ${esc(st.name)}</h2><span class="pill">results are saved for the student</span></div>
    ${(()=>{const C=course(),ex=C?extrasOf(C,tLesson):[],par=extraParent(upById(String(tLesson).replace(/^up:/,'')));
       return ex.length?`<details class="xmenu"><summary>➕ Extras · ${ex.length}</summary><div>${ex.map(x=>`<button class="linkbtn" data-xopen="up:${x.id}">▶ ${esc(x.title)}</button>`).join('')}</div></details>`
         :par?`<button class="btn ghost sm" data-xopen="${par.id}" style="margin-bottom:8px">↩ Back to ${esc((par.code&&!par.title.startsWith(par.code)?par.code+' · ':'')+par.title)}</button>`:''})()}
    <div class="drawbar"><button class="btn sm ${drawOn?'on':'ghost'}" id="dr">✏️ ${drawOn?'Drawing (turn off)':'Draw'}</button>
      ${colors.map(([c,n])=>`<button class="sw ${drawColor===c?'on':''}" data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
-     <button class="btn ghost sm" id="dundo">↶ Undo</button><button class="btn ghost sm" id="dclr">🧽 Clear all</button><button class="btn ghost sm" data-fs="lfBox">⛶ Full screen</button><button class="btn sm" data-addword>➕ Word</button><button class="btn sm ${lmHw?'on':'acc'}" id="lmHwB">📤 Homework</button>
+     ${shapeBtns()}<button class="btn ghost sm" id="dundo">↶ Undo</button><button class="btn ghost sm" id="dclr">🧽 Clear all</button><button class="btn ghost sm" data-fs="lfBox">⛶ Full screen</button><button class="btn sm" data-addword>➕ Word</button><button class="btn sm ${lmHw?'on':'acc'}" id="lmHwB">📤 Homework</button>
      <span class="muted" style="font-size:13px;margin-left:auto">Drawings disappear when you close the lesson · select a word to add it to the vocabulary</span></div>
    <div id="lmHw"></div>
    <div class="fsbox" id="lfBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="lf" ${L.up||(EO.api&&/^lessons\//.test(L.file))?'':`src="${L.file}"`} title="${esc(L.title)}"></iframe></div>
@@ -2346,7 +2374,8 @@ function lessonMode(app){
   if(!L.up&&EO.api&&/^lessons\//.test(L.file))frameSrc(fr,L.file);
   if(L.up)FILES.get('lib:'+L.up).then(code=>{if(code)fr.srcdoc=htmlSrcdoc(code);else fr.srcdoc='<p style="font-family:sans-serif;padding:20px">This lesson file is not in this browser any more — upload it again in Materials.</p>'});
   fr.addEventListener('load',()=>post({type:'role',teacher:true}));
-  const sendDraw=()=>post({type:'draw',on:drawOn,color:drawColor,width:drawColor==='#f5c400'?18:3,alpha:drawColor==='#f5c400'?.35:1});
+  const sendDraw=()=>post({type:'draw',on:drawOn,color:drawColor,width:isHL(drawColor)?18:4,alpha:isHL(drawColor)?.4:1,shape:drawShape});
+  app.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{drawShape=b.dataset.shape;drawOn=true;app.querySelectorAll('[data-shape]').forEach(x=>x.className='btn sm '+(x===b?'on':'ghost'));$('#dr').className='btn sm on';$('#dr').textContent='✏️ Drawing (turn off)';sendDraw()});
   $('#bk').onclick=()=>{tLesson=null;lmHw=null;drawOn=false;draw()};
   app.querySelectorAll('[data-xopen]').forEach(b=>b.onclick=()=>{lmHw=null;drawOn=false;openLessonFor(b.dataset.xopen)});
   $('#dr').onclick=()=>{drawOn=!drawOn;sendDraw();$('#dr').className='btn sm '+(drawOn?'on':'ghost');$('#dr').textContent='✏️ '+(drawOn?'Drawing (turn off)':'Draw')};
@@ -2510,7 +2539,7 @@ function closeBook(){readDraft=null;bkLM=null;bkHist=[];stopAudio();bkEdit=false
 
 function bookView(app){
   const b=(DB.books||[]).find(x=>x.id===tBook.id);if(!b){closeBook();return draw()}
-  const colors=[['#e0312b','Red'],['#2d6fe0','Blue'],['#1f9a55','Green'],['#f5c400','Highlighter']];
+  const colors=DCOLS;
   app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bkX" style="margin:0">← Close book</button><h2 style="margin:0 auto 0 12px">📖 ${esc(b.title)} <span class="muted" style="font-size:15px;font-weight:400">· ${esc(me().name)}</span></h2></div>
    <div class="drawbar bkbar">
      <button class="btn ghost sm" id="bkP" aria-label="Previous page">◀</button>
@@ -2525,7 +2554,7 @@ function bookView(app){
      <button class="btn sm ${bkClip?'on':'ghost'}" id="bkC">✂️ Clip</button>
      <button class="btn sm ${drawOn?'on':'ghost'}" id="dr">✏️ Draw</button>
      ${colors.map(([c,n])=>`<button class="sw ${drawColor===c?'on':''}" data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
-     <button class="btn ghost sm" id="dundo">↶</button><button class="btn ghost sm" id="dclr">🧽</button>
+     ${shapeBtns()}<button class="btn ghost sm" id="dundo" aria-label="Undo">↶</button><button class="btn ghost sm" id="dclr" aria-label="Clear">🧽</button>
      <button class="btn sm" data-addword>➕ Word</button>
    </div>
    <p class="muted bkhint" id="bkHint">${bkClip?'Drag a rectangle around a rule, a picture or an exercise.':b.text?'Select a word in the text → “+ add to vocabulary”. 🧩 Interactive — put answer boxes on an exercise. ✂️ Clip — cut out a rule or picture.':'Scan: the text is recognised automatically, then you can select words → “+ add to vocabulary”. 🧩 Interactive — put answer boxes on an exercise. ✂️ Clip — cut out a rule or picture.'} Drawings disappear when you close the book.</p>
@@ -2538,6 +2567,15 @@ function bookView(app){
   $('#bkLk').onclick=()=>{bkLM=bkLM?null:'link';if(bkLM){drawOn=false;bkClip=false;bkConv=false;bkPlace=null;if(bkEdit){bkEdit=false;renderEd();renderEx();bkPlayBar()}}setMode();renderLinkEd();renderBookExs()};
   $('#bkX').onclick=()=>{closeBook();draw()};
   $('#bkP').onclick=()=>go2(tBook.page-1);$('#bkNx').onclick=()=>go2(tBook.page+1);
+  /* scrolling past the end of a page goes on to the next one (and back up to the previous one) */
+  {const W=$('#bkWrap');let acc=0,lastT=0,busy=false,ty=null;
+   const turn=dir=>{if(busy)return;const to=tBook.page+dir;if(to<1||to>b.pages)return;busy=true;acc=0;go2(to);
+     const put=()=>{W.scrollTop=dir>0?0:W.scrollHeight};put();[120,300,600,1000].forEach(t=>setTimeout(put,t));setTimeout(()=>busy=false,700)};
+   const atEnd=()=>W.scrollTop+W.clientHeight>=W.scrollHeight-2,atTop=()=>W.scrollTop<=1;
+   W.addEventListener('wheel',e=>{if(e.ctrlKey||busy)return;const t=Date.now();if(t-lastT>400)acc=0;lastT=t;
+     if(e.deltaY>0&&atEnd()){acc+=e.deltaY;if(acc>220)turn(1)}else if(e.deltaY<0&&atTop()){acc+=e.deltaY;if(acc<-220)turn(-1)}else acc=0},{passive:true});
+   W.addEventListener('touchstart',e=>{ty=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+   W.addEventListener('touchend',e=>{if(ty===null||drawOn||bkClip||bkEdit||bkConv||bkLM)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(dy>90&&atEnd())turn(1);else if(dy<-90&&atTop())turn(-1)},{passive:true})}
   $('#bkN').onchange=e=>go2(+e.target.value);
   $('#bkZo').onclick=()=>{bkZoom=Math.max(.5,+(bkZoom-.25).toFixed(2));$('#bkZv').textContent=Math.round(bkZoom*100)+'%';renderPage()};
   $('#bkZi').onclick=()=>{bkZoom=Math.min(3,+(bkZoom+.25).toFixed(2));$('#bkZv').textContent=Math.round(bkZoom*100)+'%';renderPage()};
@@ -2547,6 +2585,7 @@ function bookView(app){
   $('#bkC').onclick=()=>{bkClip=!bkClip;if(bkClip){drawOn=false;bkConv=false}setMode();$('#bkHint').textContent=bkClip?'Drag a rectangle around a rule, a picture or an exercise.':'✂️ Clip is off.'};
   $('#dr').onclick=()=>{drawOn=!drawOn;if(drawOn)bkClip=false;setMode()};
   app.querySelectorAll('[data-col]').forEach(x=>x.onclick=()=>{drawColor=x.dataset.col;drawOn=true;bkClip=false;app.querySelectorAll('[data-col]').forEach(y=>y.classList.toggle('on',y===x));setMode()});
+  app.querySelectorAll('[data-shape]').forEach(x=>x.onclick=()=>{drawShape=x.dataset.shape;drawOn=true;bkClip=false;app.querySelectorAll('[data-shape]').forEach(y=>y.className='btn sm '+(y===x?'on':'ghost'));setMode()});
   $('#dundo').onclick=()=>{(bkStrokes[tBook.page]||[]).pop();redrawStrokes()};
   $('#dclr').onclick=()=>{bkStrokes[tBook.page]=[];redrawStrokes()};
   document.onkeydown=e=>{if(!tBook||e.target.closest('input,textarea,select'))return;if(bkEdit&&(e.key==='Delete'||e.key==='Backspace')&&(bkMulti.length||bkFsel)){e.preventDefault();pushUndo();const ids=bkMulti.length?bkMulti:[bkFsel];DB.bookEx[exKey()]=fieldsOf().filter(x=>!ids.includes(x.id));bkMulti=[];bkFsel=null;bkGroup=null;save();renderEx();renderEd();return}
@@ -2625,7 +2664,9 @@ async function renderPage(){
 }
 function redrawStrokes(){
   const dr=$('#bkDr');if(!dr||!tBook)return;const cx=dr.getContext('2d');cx.clearRect(0,0,dr.width,dr.height);
-  (bkStrokes[tBook.page]||[]).forEach(s=>{cx.save();cx.globalAlpha=s.a;cx.strokeStyle=s.c;cx.lineWidth=s.w*dr.width;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();s.p.forEach(([x,y],i)=>{i?cx.lineTo(x*dr.width,y*dr.height):cx.moveTo(x*dr.width,y*dr.height)});cx.stroke();cx.restore()});
+  (bkStrokes[tBook.page]||[]).forEach(s=>{cx.save();cx.globalAlpha=s.a;cx.strokeStyle=s.c;cx.lineWidth=s.w*dr.width;cx.lineCap=s.t==='line'&&s.a<1?'butt':'round';cx.lineJoin='round';cx.beginPath();
+    if(s.t==='oval'&&s.p.length>1){const[a,b]=[s.p[0],s.p[s.p.length-1]];const W=dr.width,H=dr.height,rx=Math.abs(b[0]-a[0])*W/2,ry=Math.abs(b[1]-a[1])*H/2;if(rx>1&&ry>1)cx.ellipse((a[0]+b[0])*W/2,(a[1]+b[1])*H/2,rx,ry,0,0,Math.PI*2)}
+    else s.p.forEach(([x,y],i)=>{i?cx.lineTo(x*dr.width,y*dr.height):cx.moveTo(x*dr.width,y*dr.height)});cx.stroke();cx.restore()});
 }
 function bindBookPointer(){
   const pg=$('#bkPage');let st=null;
@@ -2636,10 +2677,14 @@ function bindBookPointer(){
     if(bkEdit){const t=e.target.closest('[data-f]');if(t&&!bkFind&&bkTool!=='select'){e.preventDefault();bkMulti=[];bkFsel=t.dataset.f;const f=fieldsOf().find(x=>x.id===bkFsel);if(f&&f.type==='choice')bkGroup=f.id;else bkGroup=null;bkExLabel=f?f.ex:bkExLabel;renderEx();renderEd();return}}
     e.preventDefault();pg.setPointerCapture(e.pointerId);const p=rel(e);
     if(bkEdit){st={k:'e',a:p,b:p};upSel(st)}
-    else if(drawOn){const hl=drawColor==='#f5c400';st={k:'d',s:{c:drawColor,a:hl?.35:1,w:(hl?18:3)/pg.clientWidth,p:[p]}};(bkStrokes[tBook.page]=bkStrokes[tBook.page]||[]).push(st.s)}
+    else if(drawOn){const hl=isHL(drawColor);st={k:'d',s:{c:drawColor,a:hl?.4:1,w:(hl?18:4)/pg.clientWidth,p:[p],t:drawShape}};(bkStrokes[tBook.page]=bkStrokes[tBook.page]||[]).push(st.s)}
     else{st={k:'c',a:p,b:p};upSel(st)}
   });
-  pg.addEventListener('pointermove',e=>{if(!st)return;const p=rel(e);if(st.k==='d'){st.s.p.push(p);redrawStrokes()}else{st.b=p;upSel(st)}});
+  pg.addEventListener('pointermove',e=>{if(!st)return;const p=rel(e);if(st.k==='d'){
+      if(st.s.t==='line'){const a=st.s.p[0],R=pg.getBoundingClientRect(),dx=(p[0]-a[0])*R.width,dy=(p[1]-a[1])*R.height;let q=p;
+        /* nearly flat → perfectly flat (underline); nearly upright → perfectly upright */
+        if(Math.abs(dy)<Math.abs(dx)*.14)q=[p[0],a[1]];else if(Math.abs(dx)<Math.abs(dy)*.14)q=[a[0],p[1]];st.s.p=[a,q]}
+      else if(st.s.t==='oval')st.s.p=[st.s.p[0],p];else st.s.p.push(p);redrawStrokes()}else{st.b=p;upSel(st)}});
   window.onresize=()=>{if(tBook&&$('#bkPage'))renderPage()};
   const end=()=>{if(!st)return;const s=st;st=null;if(s.k==='e'){$('#bkSel').hidden=true;const x=Math.min(s.a[0],s.b[0]),y=Math.min(s.a[1],s.b[1]),w=Math.abs(s.a[0]-s.b[0]),h=Math.abs(s.a[1]-s.b[1]),small=w<.012&&h<.008;
       if(bkOptRead){if(small){toast('Drag a rectangle around the options');return}bkOptRead=false;toast('Reading the options…');ocrRegion({x,y,w,h}).then(ls=>{bkOptText=ls.map(l=>l.s).join('\n');bkOptOpen=true;renderEd();const n=optLinesParse(bkOptText).length;toast(n?`Read ${n} sets of options — check them, then press “Put the options into the gaps”`:'Could not read clear options — fix the text, one gap per line')}).catch(()=>{toast('Could not read this part');renderEd()});return}
@@ -3222,12 +3267,15 @@ function keyFromAnswers(ex,A){
 function renderBookExs(){
   const bar=$('#bkExs'),mk=$('#bkMk');if(!bar||!tBook)return;
   const xs=(DB.exercises||[]).filter(x=>x.src&&x.src.book===tBook.id&&x.src.page===tBook.page);
-  bar.innerHTML=xs.length?`<div class="row bkplay"><b style="margin-right:4px">🧩 Interactive on this page:</b>${xs.map(x=>`<span class="bkexgrp"><button class="btn sm" data-bkex="${x.id}">▶ ${esc(x.title.replace(/^.*·\s*p\.\s*\d+\s*·?\s*/,'')||x.instr||x.title)}</button><button class="btn ghost sm ${bkPlace===x.id?'on':''}" data-bkplace="${x.id}" title="Show where this exercise is on the page">📍${x.src.rect?'':' Mark on page'}</button><button class="btn ghost sm" data-bkedit="${x.id}" title="Edit this exercise" aria-label="Edit">✏️</button></span>`).join('')}</div>${bkPlace?'<p class="bkhint" style="font-weight:700;color:#2d6fe0">📍 Drag a rectangle around this exercise on the page.</p>':''}`:'';
+  bar.innerHTML=xs.length?`<div class="row bkplay"><b style="margin-right:4px">🧩 Interactive on this page:</b>${xs.map(x=>`<span class="bkexgrp"><button class="btn sm" data-bkex="${x.id}">▶ ${esc(x.title.replace(/^.*·\s*p\.\s*\d+\s*·?\s*/,'')||x.instr||x.title)}</button><button class="btn ghost sm ${bkPlace===x.id?'on':''}" data-bkplace="${x.id}" title="Show where this exercise is on the page">📍${x.src.rect?'':' Mark on page'}</button><button class="btn ghost sm" data-bkedit="${x.id}" title="Edit this exercise" aria-label="Edit">✏️</button><button class="btn ghost sm" data-bkhw="${x.id}" title="Give as homework to ${esc(me().name)}">🏠 Homework</button></span>`).join('')}</div>${bkPlace?'<p class="bkhint" style="font-weight:700;color:#2d6fe0">📍 Drag a rectangle around this exercise on the page.</p>':''}`:'';
   const lk=bookLinksHere(),au=bookAudHere(),bk=DB.books.find(z=>z.id===tBook.id);
   const del=(t,i)=>bkLM?`<button class="gx" data-mkdel="${t}:${i}" aria-label="Delete">✕</button>`:'';
   const linkHTML=lk.map((l,i)=>`<div class="bklink" data-golink="${i}" style="left:${l.x*100}%;top:${l.y*100}%;width:${l.w*100}%;height:${l.h*100}%" title="Go to page ${l.to}" role="button" tabindex="0">${del('l',i)}</div>`).join('')
     +au.map((a,i)=>`<button class="bkaud" data-playaud="${i}" style="left:${a.x*100}%;top:${a.y*100}%" title="${esc(a.name)}">🎧 ${esc(shortTrack(a.name))}</button>${bkLM?`<button class="gx bkaudx" data-mkdel="a:${i}" style="left:${a.x*100}%;top:${a.y*100}%" aria-label="Delete">✕</button>`:''}`).join('');
   mk.innerHTML=linkHTML+xs.filter(x=>x.src.rect).map(x=>{const r=x.src.rect;return `<button class="bkmkbtn" data-bkex="${x.id}" style="left:${r.x*100}%;top:${r.y*100}%" title="Open as an interactive exercise">▶ ${esc(EXT.find(t=>t[0]===x.type)[1].split(' ')[0])} Do it</button><div class="bkmkbox" style="left:${r.x*100}%;top:${r.y*100}%;width:${r.w*100}%;height:${r.h*100}%"></div>`}).join('');
+  bar.querySelectorAll('[data-bkhw]').forEach(b=>b.onclick=()=>{const x=exById(b.dataset.bkhw);if(!x)return;
+    if(!b.dataset.c&&S.hw&&S.hw.status==='assigned'){b.dataset.c=1;b.textContent=`Replace ${me().name}'s homework?`;return}
+    setHw(hwFromItem({type:'ex',title:x.title,ex:JSON.parse(JSON.stringify(x))},{grammar:[],groups:[]}));save();toast(`🏠 Homework for ${me().name} ✔`);renderBookExs()});
   bar.querySelectorAll('[data-bkedit]').forEach(b=>b.onclick=()=>{const x=exById(b.dataset.bkedit);if(!x)return;tExEdit={ex:JSON.parse(JSON.stringify(x)),regionImg:x.img,isNew:false,back:{book:tBook.id,page:tBook.page}};exPrevSt={};closeBook();draw();window.scrollTo(0,0)});
   bar.querySelectorAll('[data-bkplace]').forEach(b=>b.onclick=()=>{bkPlace=bkPlace===b.dataset.bkplace?null:b.dataset.bkplace;if(bkPlace){bkConv=false;bkClip=false;drawOn=false;bkEdit=false}$('#bkPage').classList.toggle('clip',!!bkPlace);renderBookExs()});
   mk.querySelectorAll('[data-golink]').forEach(d=>d.onclick=e=>{if(e.target.closest('.gx'))return;const l=lk[+d.dataset.golink];bkGo((+l.to)+(+bk.offset||0),true)});
@@ -4230,7 +4278,7 @@ function drawTC(app){
      ${tc.shown?'':`<button class="hint1" id="h1" type="button">${tc.h1?`<b>${esc(firstLetter(answer))}…</b>`:'💡 First letter'}</button>`}
      <div class="tc-prompt">${esc(prompt)}</div>
      ${tcDir==='en-ua'?`<button class="speak sm" id="sp" aria-label="Listen">🔊</button>`:''}
-     <div class="tc-ans">${tc.shown?esc(answer):''}</div>
+     <div class="tc-ans">${tc.shown?esc(answer):''}${tc.shown&&tcDir==='ua-en'?` <button class="speak sm" id="sp" type="button" aria-label="Listen" title="Listen">🔊</button>`:''}</div>
      ${tc.shown?`<div class="ex" style="font-size:16px">${exHTML(w)}</div>`:'<div class="tap-hint">tap the card to see the answer</div>'}
     </div>
     <div class="tc-btns"><button class="n" data-r="fail">✘ Doesn't know</button><button class="h" data-r="hint">≈ Not sure</button><button class="y" data-r="ok">✔ Knows</button></div>
@@ -4489,7 +4537,7 @@ try{speechSynthesis.getVoices()}catch(e){}
 const navBook=navLoad();
 draw();if(navBook&&(DB.books||[]).some(x=>x.id===navBook))try{openBook(navBook)}catch(e){}
 navOn=true;
-{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();try{fillRules(document)}catch(e){}return r}}
+{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();try{fillRules(document)}catch(e){}document.body.classList.toggle('bookview',!!document.querySelector('#app .bkwrap'));return r}}
 navSave();
 {const sp=$('#splash');if(sp){sp.classList.add('gone');setTimeout(()=>sp.remove(),400)}}
 
