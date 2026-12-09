@@ -381,6 +381,9 @@ body.bookview .bkwrap{max-height:calc(100vh - 140px)}
 .wedit td{background:var(--pri-soft,#eef3fc)}.wedit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.wedit-grid .wide{grid-column:1/-1}.wedit .field{margin-bottom:6px}.wedit textarea{width:100%}
 @media(max-width:600px){.wedit-grid{grid-template-columns:1fr}}
 .iconbtn.sm{font-size:13px;padding:0 3px}
+/* lessons are made light: in the dark theme they keep a white page behind them */
+iframe.lesson-frame,iframe.rulefr{color-scheme:light;background:#fff!important}
+iframe.rulefr{border-radius:10px}
 .modal.awmini{background:transparent;pointer-events:none;align-items:flex-end;justify-content:flex-end;padding:12px}
 .modal.awmini .box{pointer-events:auto;max-width:360px;padding:12px 14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:75vh;border:1px solid var(--line)}
 .modal.awmini .field{margin-bottom:8px}.modal.awmini .field label{font-size:12px}.modal.awmini input{padding:7px 9px}
@@ -1754,7 +1757,10 @@ function frameSrc(f,src){
   FILES.get(lessonFileKey(src)).then(c=>{f.srcdoc=c?htmlSrcdoc(c):'<p style="font-family:sans-serif;padding:24px">This lesson is not on the Drive yet. Olia: ⋯ → 💾 Backup data → Lesson files.</p>'});
 }
 const builtinFiles=()=>[...new Set((JSON.stringify(LIB).match(/lessons\/[\w.-]+\.html/g)||[]))];
-function htmlSrcdoc(h){h=String(h).replace(/<script[^>]*src=["'][^"']*bridge\.js["'][^>]*><\/script>/gi,'');return /<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,'<script src="bridge.js"><\/script></body>'):h+'<script src="bridge.js"><\/script>'}
+/* every lesson keeps its own saved settings (e.g. its own dark/light switch), apart from the platform and other lessons */
+const LS_SHIM=pfx=>`<script>(function(){try{var P=${JSON.stringify('eo-l:'+pfx.replace(/[<>]/g,'')+':')};function W(st){return{getItem:function(k){return st.getItem(P+k)},setItem:function(k,v){st.setItem(P+k,String(v))},removeItem:function(k){st.removeItem(P+k)},clear:function(){for(var i=st.length-1;i>=0;i--){var k=st.key(i);if(k&&k.indexOf(P)===0)st.removeItem(k)}},key:function(n){var a=[];for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a[n]===undefined?null:a[n]},get length(){var c=0;for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf(P)===0)c++}return c}}}
+Object.defineProperty(window,'localStorage',{value:W(window.localStorage),configurable:true})}catch(e){}})();<\/script>`;
+function htmlSrcdoc(h){h=String(h);const tt=(h.match(/<title[^>]*>([^<]*)/i)||[])[1]||String(h.length),sh=LS_SHIM(tt.trim().slice(0,80));h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+sh):sh+h;h=h.replace(/<script[^>]*src=["'][^"']*bridge\.js["'][^>]*><\/script>/gi,'');return /<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,'<script src="bridge.js"><\/script></body>'):h+'<script src="bridge.js"><\/script>'}
 function gradeHW(){
   const answers=S.hw.answers||{},writing=S.hw.writing||'';
   const out={ok:0,total:0,parts:[],items:[]};
