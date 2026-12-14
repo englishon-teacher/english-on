@@ -827,6 +827,7 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 .lp.xlp{margin-left:28px;padding-top:6px;padding-bottom:6px;font-size:14px;border-left:2px solid rgba(53,103,201,.25)}
 .xorph{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
 .xmenu{display:inline-block;margin:0 0 8px}.xmenu summary{cursor:pointer;font-weight:600;color:var(--show,#3567c9)}.xmenu>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 0 0 14px}
+.olddates{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:0!important}.olddates>summary{padding:0!important;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;list-style:none;margin:2px 0}.olddates>summary::-webkit-details-marker{display:none}.olddates[open]>summary{color:var(--ink)}
 .mwins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
 .mwt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .mwt span{font-size:24px}.mwt b{font-size:17px}.mwt small{color:var(--muted);font-size:14px}
@@ -837,6 +838,9 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 .msearch{width:100%;max-width:340px;border:1px solid var(--fieldline);border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;background:var(--field);color:var(--ink);margin:6px 0}
 .mstud{gap:6px;align-items:center;font-size:14px}.mstud select{font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 @media(max-width:700px){.mwins{grid-template-columns:1fr 1fr}}
+.tip[hidden]{display:none!important}
+.tipbtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;font-size:12px;line-height:1;padding:3px 6px;margin:0 0 0 8px;cursor:pointer;vertical-align:middle;opacity:.7;font-weight:400}
+.tipbtn:hover,.tipbtn.on{opacity:1;border-color:var(--pri)}
 </style>
 </head>
 <body>
@@ -1159,7 +1163,7 @@ let gameTimer=null;
 
 /* =================== ROUTING =================== */
 const TABS=[['home','🏠 Home'],['grammar','📐 Grammar'],['words','🧠 Words'],['homework','✏️ Homework']];
-const TTABS=[['students','🏠 Home'],['_list','👥 Students'],['materials','📚 Materials'],['check','🗣 Word check'],['cal','📅 Schedule']];
+const TTABS=[['students','🏠 Home'],['_list','👥 Students'],['materials','📚 Materials'],['cal','📅 Schedule']];
 let cur='teacher', tTab='students', gTopic=null, sess=null, game=null, wFilter='all', studyMode='mixed', tc=null, selGroups=[], attOpen=null, tFilter='all';
 let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e8776b', drawShape='free';
 /* soft colours; the last two are see-through highlighters */
@@ -1335,7 +1339,7 @@ function topicView(app,id,backLabel,onBack){
 function vGrammar(app){
   if(gTopic) return mxBack?topicView(app,gTopic,'← Back to my mistakes',()=>{const t=mxBack;gTopic=null;mxBack=false;go('words');wSec='mx';if(t&&t.ids)mx=t;draw()}):topicView(app,gTopic,'← Grammar',()=>{gTopic=null;draw()});
   const list=S.assigned.grammar,cards=(S.cards||[]).map(id=>(DB.cards||[]).find(c=>c.id===id)).filter(Boolean).reverse();
-  app.innerHTML=`<h2 style="margin-bottom:6px">My grammar</h2><p class="muted" style="margin-top:0">Forgot something? Open the topic, read the rule and practise.</p>
+  app.innerHTML=`<h2 style="margin-bottom:6px">My grammar</h2><p class="muted tip" style="margin-top:0">Forgot something? Open the topic, read the rule and practise.</p>
    ${list.length?`<div class="grid">${list.map(id=>`<div class="card tile"><h3>${gTitle(id)}</h3><button class="btn" data-t="${id}">Open</button></div>`).join('')}</div>`:cards.length?'':'<div class="placeholder">No topics yet.</div>'}
    ${cards.length?`<h3 style="margin:18px 0 8px">📌 Rule cards from Olia</h3><div class="rcgrid">${cards.map(c=>`<div class="card rcard"><b>${esc(c.title)}</b><span class="muted" style="font-size:13px">${fmtD(c.at,'en-GB')}</span><img class="hwimg" src="${c.img}" alt="${esc(c.title)}"></div>`).join('')}</div>`:''}`;
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{gTopic=b.dataset.t;practiceSet=null;draw()});
@@ -1362,10 +1366,12 @@ function bindModePicker(app){
   app.querySelectorAll('[data-allmodes]').forEach(b=>b.onclick=()=>{S.modes=STAGES.slice();save();draw()});
   app.querySelectorAll('[data-pm]').forEach(c=>c.onchange=()=>{const m=[...app.querySelectorAll('[data-pm]')].filter(x=>x.checked).map(x=>x.dataset.pm);if(m.length<MIN_MODES){c.checked=true;toast(`Choose at least ${MIN_MODES} ways to learn`);return}S.modes=STAGES.filter(s=>m.includes(s));save();draw()});
 }
+function foldDates(gs,isOn,chip){const top=gs.slice(0,3),rest=gs.slice(3);
+  return `<div class="row" style="margin:8px 0">${top.map(chip).join('')}</div>${rest.length?`<details class="olddates" ${rest.some(isOn)?'open':''}><summary>▸ Earlier lessons · ${rest.length}</summary><div class="row" style="margin:6px 0">${rest.map(chip).join('')}</div></details>`:''}`}
 function groupChips(attr){
   const gs=groups();
   if(!gs.length)return'';
-  return `<div class="row" style="margin:8px 0">${gs.map(g=>`<button class="gsel ${selGroups.includes(g.key)?'on':''}" data-${attr}="${g.key}">${selGroups.includes(g.key)?'☑':'☐'} ${esc(groupLabel(g,cur==='teacher'?'en-GB':'en-GB'))} <span class="muted">${g.words.length}</span></button>`).join('')}</div>`;
+  return foldDates(gs,g=>selGroups.includes(g.key),g=>`<button class="gsel ${selGroups.includes(g.key)?'on':''}" data-${attr}="${g.key}">${selGroups.includes(g.key)?'☑':'☐'} ${esc(groupLabel(g,'en-GB'))} <span class="muted">${g.words.length}</span></button>`);
 }
 function bindGroupChips(app,attr){app.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{const k=b.dataset[attr];selGroups=selGroups.includes(k)?selGroups.filter(x=>x!==k):[...selGroups,k];draw()})}
 const selWords=()=>selGroups.length?S.words.filter(w=>selGroups.includes(dateKey(w.added))):S.words;
@@ -1449,11 +1455,11 @@ function vWords(app){
      <h4 style="margin:12px 0 0">How do you want to learn?</h4>${modePicker()}
      <div class="muted" style="font-size:13px;margin-top:8px">How many words at a time?</div><div class="row" style="margin:6px 0 2px">${[6,10,20,999].map(n=>`<button class="mode ${size===n?'on':''}" data-size="${n}">${n===999?'All':n}</button>`).join('')}</div>
      <div class="row">${selDue.length?`<button class="btn acc" id="start">Review · ${Math.min(selDue.length,size)} words</button>`:''}${sel.length?`<button class="btn ${selDue.length?'ghost':''}" id="extra">Practise ${size>=sel.length?'all':''} ${selGroups.length?(size>=sel.length?'words of these days':'these days'):'words'} · ${Math.min(sel.length,size)}</button>`:'<span class="muted">No words yet.</span>'}</div>
-     <p class="muted" style="font-size:13px;margin:4px 0 0">“Review” = only the words that are due (the ones you didn't know come back first). “Practise” = any words from the days you chose, also the ones you already know.</p>
-     <p class="muted" style="font-size:14px;margin-bottom:0">Every day you practise is one session. ✔ Correct → the word comes back next session, then in 2, 4 and 8 sessions. 5 correct answers in a row = learned ⭐. A mistake → the word comes back next time.</p>
+     <p class="muted tip" style="font-size:13px;margin:4px 0 0">“Review” = only the words that are due (the ones you didn't know come back first). “Practise” = any words from the days you chose, also the ones you already know.</p>
+     <p class="muted tip" style="font-size:14px;margin-bottom:0">Every day you practise is one session. ✔ Correct → the word comes back next session, then in 2, 4 and 8 sessions. 5 correct answers in a row = learned ⭐. A mistake → the word comes back next time.</p>
    </div>
    </div>${openMistakes().length?`<div class="ssec" ${ws('mx')}>${mxTopicsHTML()}</div>`:''}
-   <div class="ssec" ${ws('games')}><div class="card"><h3>🎮 Games</h3><p class="muted" style="margin:2px 0 8px;font-size:14px">Just for fun — games don't change your word strength. They use the days you chose above.</p>${gamePicker()}</div></div>
+   <div class="ssec" ${ws('games')}><div class="card"><h3>🎮 Games</h3><p class="muted tip" style="margin:2px 0 8px;font-size:14px">Just for fun — games don't change your word strength. They use the days you chose above.</p>${gamePicker()}</div></div>
    <div class="ssec" ${!wSec||wSec==='learn'||wSec==='list'?'':'hidden'}><div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin-right:auto">📋 My word list · ${S.words.length}</h3>
      ${[['all','All'],['new','New'],['learning','Learning'],['strong','Strong'],['weak','Difficult'],['unsure','≈ Not sure'],['dk','✘ Didn’t know']].map(([k,l])=>`<button class="mode ${wFilter===k?'on':''}" data-f="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
      ${gs.map((g,gi,A)=>{const list=g.words.filter(w=>wFilter==='all'||strength(w)===wFilter||(wFilter==='weak'&&isWeak(w))||(wFilter==='unsure'&&w.tLast==='hint')||(wFilter==='dk'&&w.tLast==='fail'));return list.length?`<details class="dgroup" ${gi===0||wFilter!=='all'?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary><table class="wlist"><tr><th>Word</th><th>Strength</th><th>Next review</th></tr>${list.map(w=>wordRow(w)).join('')}</table></details>`:''}).join('')||'<p class="muted">No words here.</p>'}
@@ -1966,7 +1972,7 @@ function hwCard(){
     const notDone=hwMissing(hw);
     body=`<p><b>${esc(hw.html.title)}</b> · ${hw.status==='submitted'?`<span class="pill done">submitted ${fmtD(hw.at,'en-GB')}</span>`:hw.reopened?'<span class="pill warn">sent back to redo — not sent again yet</span>':'<span class="pill warn">not submitted yet</span>'} <button class="btn ghost sm" id="hPreview">👁 Open</button></p>
      ${hw.status==='submitted'&&notDone.length?`<p class="warnbox" style="margin:6px 0">Not done (never saved): ${notDone.map(esc).join(' · ')}</p>`:''}
-     ${r.length?(hw.blind?'<p class="muted" style="font-size:13px;margin:4px 0">The student didn’t see right/wrong before sending — these are their own answers.</p>':'<p class="muted" style="font-size:13px;margin:4px 0">“First try” = the first time the student pressed Check (empty gaps count as mistakes); “last” = the latest Check.</p>'):''}
+     ${r.length?(hw.blind?'<p class="muted" style="font-size:13px;margin:4px 0">The student didn’t see right/wrong before sending — these are their own answers.</p>':'<p class="muted tip" style="font-size:13px;margin:4px 0">“First try” = the first time the student pressed Check (empty gaps count as mistakes); “last” = the latest Check.</p>'):''}
      ${false?`<div class="row" style="justify-content:space-between;margin:8px 0 4px"><span class="muted" style="font-size:14px">The work as sent: green = right, red = mistake, ✔ = the right answer.</span><button class="btn ghost sm" data-fs="hrBox">⛶ Full screen</button></div><div class="fsbox" id="hrBox"><button class="fsx" data-fsx>✕ Exit full screen</button><iframe class="lesson-frame" id="hrf" title="${esc(hw.html.title)}"></iframe></div>`:''}
      ${r.length&&inl?'<details style="margin-top:8px"><summary><b>📋 Mistakes as a list</b></summary>':''}
      ${r.length?r.map(x=>`<details><summary>${esc(x.task)} — ${hw.blind?`${x.last.ok}/${x.last.total}`:`first try ${x.first.ok}/${x.first.total}${x.attempts>1?`, last ${x.last.ok}/${x.last.total} (tries: ${x.attempts})`:''}`}</summary>${(hw.blind?x.last:x.first).wrong.length?`<table class="mist"><tr><th>Sentence</th><th>Answer</th><th>Correct</th></tr>${(hw.blind?x.last:x.first).wrong.map(m=>`<tr class="wr"><td>${esc(m.q)}</td><td class="g">${esc(m.given)}</td><td class="r">${esc(m.right)}</td></tr>`).join('')}</table>`:'<p>No mistakes 🎉</p>'}</details>`).join(''):'<p class="muted">No results yet — they appear when the student presses Check.</p>'}
@@ -2105,7 +2111,7 @@ function schedCard(){
    <div class="row" style="align-items:flex-end"><div class="field" style="margin:0"><label for="slD">Day</label><select id="slD">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}">${DOW_UA[d]}</option>`).join('')}</select></div><div class="field" style="margin:0"><label for="slT2">Time</label><input type="time" id="slT2" value="17:00"></div><button class="btn sm" id="slAdd">+ Weekly</button>
    <div class="field" style="margin:0 0 0 auto"><label for="onceAt">One-off lesson / rescheduled</label><input type="datetime-local" id="onceAt"></div><button class="btn ghost sm" id="onceAdd">+ Add</button></div>
    ${nx.length?`<div style="margin-top:10px"><b style="font-size:15px">Coming up:</b><div class="row" style="margin-top:4px">${nx.map(l=>`<span class="chipbtn">${fmtDT(l.at,'en-GB')}${l.once?' · one-off':''}<button class="iconbtn" style="height:24px;min-width:24px;padding:0 4px;border:0" data-skip="${l.at}" data-once="${l.once?1:0}" title="Cancel this lesson" aria-label="Cancel">✕</button></span>`).join('')}</div></div>`:''}
-   <p class="muted" style="font-size:13px;margin:8px 0 0">The student sees the next lesson on their page, and the homework deadline becomes “before …”. Cancelling (✕) removes only that one lesson, not the weekly slot.</p></div>`;
+   <p class="muted tip" style="font-size:13px;margin:8px 0 0">The student sees the next lesson on their page, and the homework deadline becomes “before …”. Cancelling (✕) removes only that one lesson, not the weekly slot.</p></div>`;
 }
 function bindSched(app){
   const sc=()=>(S.schedule=S.schedule||{slots:[],once:[],skip:[]});
@@ -2117,7 +2123,7 @@ function bindSched(app){
 function mistakesCard(){
   const open=openMistakes().sort((a,b)=>b.times-a.times||b.at-a.at),fixed=(S.mistakes||[]).filter(m=>m.fixed).length;
   return `<div class="card"><div class="row"><h3 style="margin-right:auto">🔁 Mistakes</h3><span class="pill warn">${open.length} to fix</span><span class="pill done">${fixed} fixed</span></div>
-   <p class="muted" style="font-size:13px;margin:6px 0">Collected automatically from homework and lesson exercises. The student practises them in “My mistakes”; a mistake is fixed after two correct answers on different days.</p>
+   <p class="muted tip" style="font-size:13px;margin:6px 0">Collected automatically from homework and lesson exercises. The student practises them in “My mistakes”; a mistake is fixed after two correct answers on different days.</p>
    ${open.length?`<datalist id="mxTopics">${[...new Set([...open.map(mxTopic),...(()=>{try{return gAll().map(g=>g.title)}catch(e){return[]}})()])].map(t=>`<option value="${esc(t)}">`).join('')}</datalist><table class="mist"><tr><th>Sentence</th><th>Topic <span class="muted" style="font-weight:400">(📐 = rule found)</span></th><th>Wrote</th><th>Correct</th><th>Times</th><th></th></tr>${open.slice(0,12).map(m=>`<tr><td>${esc(m.q)}<div class="muted" style="font-size:12px">${esc(m.src)}${m.instr?' · '+esc(m.instr.slice(0,70)):''}</div></td><td><span class="mxrule" title="${ruleFor(mxTopic(m))?'Rule found in Grammar':'No grammar topic with this name'}">${ruleFor(mxTopic(m))?'📐':'·'}</span><input class="mxtopic" list="mxTopics" data-mxtop="${m.id}" value="${esc(mxTopic(m))}" aria-label="Topic"></td><td class="g">${esc(m.given||'')}</td><td class="r">${esc(m.right)}</td><td>${m.times}</td><td><button class="iconbtn" data-mxdel="${m.id}" title="Remove" aria-label="Remove">✕</button></td></tr>`).join('')}</table>${open.length>12?`<p class="muted" style="font-size:13px">…and ${open.length-12}</p>`:''}`:'<p class="muted">No mistakes yet.</p>'}</div>`;
 }
 function bindMistakes(app){app.querySelectorAll('[data-mxtop]').forEach(i=>i.onchange=()=>{const m=S.mistakes.find(x=>x.id===i.dataset.mxtop);if(m){m.topic=i.value.trim();save();toast('Topic saved ✔');draw()}});app.querySelectorAll('[data-mxdel]').forEach(b=>b.onclick=()=>{S.mistakes=S.mistakes.filter(m=>m.id!==b.dataset.mxdel);save();draw()})}
@@ -2161,7 +2167,7 @@ function sh(k){return sSec===k?'':'hidden'}
 /* ---- the student's grammar: topics they have, rules to read as homework, add a topic ---- */
 function grammarSecHTML(){const L=S.assigned.grammar,rd=id=>(S.reads||[]).filter(r=>r.gram===id).slice(-1)[0];
   const avail=gAll().filter(g=>g.id&&!L.includes(g.id));
-  return `<div class="card"><h3>📐 Grammar · ${esc(me().name)}</h3><p class="muted" style="font-size:14px;margin-top:0">These topics are in the student's Grammar tab. Open one to read it, practise it or give it as homework.</p>
+  return `<div class="card"><h3>📐 Grammar · ${esc(me().name)}</h3><p class="muted tip" style="font-size:14px;margin-top:0">These topics are in the student's Grammar tab. Open one to read it, practise it or give it as homework.</p>
    ${L.length?L.map(id=>{const r=rd(id);return `<div class="cl-row"><div style="flex:1"><button class="linkbtn" data-gopen="${esc(id)}"><b>${esc(gTitle(id)||id)}</b></button>${r?`<div class="muted" style="font-size:13px">🏠 homework “read it” · ${r.done?`✔ read ${fmtD(r.doneAt,'en-GB')}`:'not read yet'}</div>`:''}</div><button class="btn ghost sm" data-gopen="${esc(id)}">Open</button><button class="btn ghost sm" data-grm="${esc(id)}" aria-label="Remove from the student">✕</button></div>`}).join(''):'<p class="muted">No grammar topics yet.</p>'}</div>
    ${avail.length?`<div class="card"><h3>➕ Give a topic</h3><div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0;min-width:200px"><label for="gAddSel">Topic from your Grammar library</label><select id="gAddSel"><option value="">—</option>${avail.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}${g.lvl?' · '+esc(g.lvl):''}</option>`).join('')}</select></div><label class="chk"><input type="checkbox" id="gAddHw" checked> 🏠 as homework: read it</label><button class="btn sm" id="gAddGo">Give</button></div></div>`:''}`}
 /* ---- clean up one student: each thing on its own (only this student) ---- */
@@ -2179,7 +2185,7 @@ function cleanupHTML(){const nm=esc(me().name),del='🗑 Delete';
    <div class="card"><h3>🧠 Words · ${S.words.length}</h3>
     ${gs.length?gs.map(g=>row(`📅 ${esc(groupLabel(g,'en-GB'))}`,`${g.words.length} words`,`<span class="row" style="gap:6px;flex-wrap:nowrap">${B(`data-cl-gprog="${g.key}"`,'↺ Progress')}${B(`data-cl-group="${g.key}"`)}</span>`)).join(''):'<p class="muted">No words.</p>'}
     ${S.words.length?`<div class="row" style="margin-top:8px">${B('data-cl-allprog','↺ Reset progress of all words')}</div>`:''}
-    <p class="muted" style="font-size:13px;margin-bottom:0">↺ Progress = the words stay, but the student learns them again from the start.</p></div>
+    <p class="muted tip" style="font-size:13px;margin-bottom:0">↺ Progress = the words stay, but the student learns them again from the start.</p></div>
    <div class="card"><h3>🔁 Mistakes · ${(S.mistakes||[]).length} &nbsp; ⭐ Stars · ${S.stars||0}</h3><div class="row">${B('data-cl-mist','🗑 Delete all mistakes')}${B('data-cl-stars','↺ Stars to 0')}${B('data-cl-checks','🗑 Word-check history')}</div></div>`}
 function bindCleanup(app){
   const sure=(b,fn)=>{if(!b.dataset.c){b.dataset.c=1;b.dataset.t=b.textContent;b.textContent='Sure? Click again';b.classList.add('danger');setTimeout(()=>{if(b.isConnected&&b.dataset.c){delete b.dataset.c;b.textContent=b.dataset.t;b.classList.remove('danger')}},4000);return}fn();save();toast('Done ✔');draw()};
@@ -2240,7 +2246,7 @@ function vStudents(app){
     prog=seg+(L.length?`<div class="lesson-path">${trio.filter(x=>x[0]).map(([l,t])=>rowOf(l,t)+(t==='Current'?xRows(l.id):'')).join('')}</div>
       ${L.length>trio.filter(x=>x[0]).length||upOf(C.id).some(x=>x.extra)?`<details class="dgroup" style="margin-top:8px"><summary><b>All lessons · ${L.length}</b></summary><div class="lesson-path" style="padding:0 10px 10px">${orphanExtras(C).map(xRow).join('')}${[...L].reverse().map(l=>rowOf(l,'')+xRows(l.id)).join('')}</div></details>`:''}`:'<p class="muted">No lessons in this programme yet. Upload them in Materials → this programme → 🌐 Uploaded lessons.</p>');
     prog+=`
-      ${(C.links||[]).length?`<h4 style="margin:14px 0 6px;font-family:var(--head);font-weight:600">Programme materials</h4><div class="row">${C.links.map(l=>`<a class="chipbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Open in a new tab. Students can't see these until they are moved onto the platform as lessons.</p>`:''}`;
+      ${(C.links||[]).length?`<h4 style="margin:14px 0 6px;font-family:var(--head);font-weight:600">Programme materials</h4><div class="row">${C.links.map(l=>`<a class="chipbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div><p class="muted tip" style="font-size:12px;margin:6px 0 0">Open in a new tab. Students can't see these until they are moved onto the platform as lessons.</p>`:''}`;
     } else prog=seg+(nb||nx?bookBlock(C.id,true)+exBlock(C.id,true):'<p class="muted">No books for this programme yet. Upload a PDF or screenshots in Materials → this programme → 📖 Books.</p>');
   } else prog='<p class="muted">No programme selected. Connect the student to a coursebook and its lessons will appear here.</p>';
   const dc=dupCount(),dups=S.words.filter(w=>dc[norm(clean(w.term))]>1);
@@ -2253,26 +2259,26 @@ function vStudents(app){
    </aside>
    <section>
     <div class="row" style="margin-bottom:14px"><h2 class="stname" style="margin-right:auto">${isSelf()?'👩‍🏫 My page':esc(st.name)}</h2>${pvToggle(true)}</div>
-    ${isSelf()?'<p class="selfnote">Your own space. Open lessons and try the exercises, keep your own words and practise them like a student (👁 Student view) — nothing here is seen by students or counts for them.</p>':''}
+    ${isSelf()?'<p class="selfnote tip">Your own space. Open lessons and try the exercises, keep your own words and practise them like a student (👁 Student view) — nothing here is seen by students or counts for them.</p>':''}
 
     ${secNav()}<div class="ssec" ${sh('programme')}><div class="card"><div class="row"><h3 style="margin-right:auto">📘 Programme</h3>
       <select id="courseSel" class="gap" style="font-size:15px"><option value="">— not selected —</option>${LIB.courses.filter(cc=>!cc.hidden).map(cc=>`<option value="${cc.id}" ${cc.id===S.course?'selected':''}>${esc(cc.title)}</option>`).join('')}</select></div>${prog}</div>
 
     </div><div class="ssec" ${sh('homework')}>
-    <div class="card"><div class="row"><h3 style="margin-right:auto">🏠 Give homework</h3>${S.course?`<button class="btn ghost sm" id="hwFromProg">📘 Open the programme — lessons, books, exercises</button>`:''}</div>
-     <p class="muted" style="font-size:13px;margin:0 0 8px">Words to learn · an exercise or a lesson page from the programme (in the programme each exercise has 🏠 Homework) · a grammar rule to read (📐 Grammar → 🏠) · a text to read from a book (✂️ Clip → 📖)</p>
+    <div class="card"><div class="row"><h3 style="margin-right:auto">🏠 Give homework</h3>${S.course?`<button class="btn ghost sm" id="hwFromProg">📘 Open programme</button>`:''}</div>
+     <p class="muted tip" style="font-size:13px;margin:0 0 8px">Words to learn · an exercise or a lesson page from the programme (in the programme each exercise has 🏠 Homework) · a grammar rule to read (📐 Grammar → 🏠) · a text to read from a book (✂️ Clip → 📖)</p>
      ${wordHwTeacherCard()}</div>
     ${hwCard()}${readsCard()}</div><div class="ssec" ${sh('dictionary')}>
 
     <div class="card"><div class="row"><h3 style="margin-right:auto">🧠 Vocabulary</h3><button class="btn ghost sm" data-addword>➕ Word</button></div>
      <div class="vtiles"><button class="vtile acc" id="toCheck"><span>🗣</span><b>Check words</b><small>flash cards in the lesson</small></button><button class="vtile" id="toGames"><span>🎮</span><b>Games</b><small>with these words</small></button><button class="vtile" id="toWordHw"><span>🏠</span><b>Words as homework</b><small>${S.wordHw&&!S.wordHw.done?'given — see Homework':'in the Homework section'}</small></button></div>
      <div class="row" style="margin:8px 0"><span class="pill strong">${c.strong} strong</span><span class="pill learning">${c.learning} learning</span><span class="pill new">${c.new} new</span><span class="pill warn">${S.words.filter(isWeak).length} difficult</span>${dups.length?`<span class="dupe">${dups.length} duplicates</span>`:''}</div>
-     <p class="muted" style="font-size:13px;margin:0 0 6px">Reviews are counted in practice sessions, not days: a session is a day the student opened the trainer (several times a day = one session). ✔ → the word comes back next session, then in 2, 4 and 8 sessions; 5 correct in a row = learned. A mistake → next session.</p>
+     <p class="muted tip" style="font-size:13px;margin:0 0 6px">Reviews are counted in practice sessions, not days: a session is a day the student opened the trainer (several times a day = one session). ✔ → the word comes back next session, then in 2, 4 and 8 sessions; 5 correct in a row = learned. A mistake → next session.</p>
      <div class="row" style="margin-bottom:6px">${[['all','All'],['weak','Difficult'],['dups','Duplicates']].map(([k,l])=>`<button class="mode ${tFilter===k?'on':''}" data-tf="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
      ${gs.map(g=>{const list=g.words.filter(fl);return list.length?`<details class="dgroup" ${tFilter!=='all'||g===gs[0]?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary>
        <table class="mist"><tr><th>Word</th><th>Trainer</th><th>Your check</th><th></th></tr>${list.map(w=>wEditId===w.id?wordEditRow(w):`<tr class="${isWeak(w)?'wr':''}"><td><b>${esc(w.term)}</b> <button class="iconbtn sm" data-say="${w.id}" title="Listen" aria-label="Listen">🔊</button> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} ${dc[norm(clean(w.term))]>1?'<span class="dupe">duplicate</span>':''}<div class="muted" style="font-size:13px">${esc(w.ua)}</div>${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td><td><span class="pill ${strength(w)}">${SLABEL_UA[strength(w)]}</span><div class="muted" style="font-size:13px">✔ ${w.right} · ✘ ${w.wrong}</div></td><td>${w.tLast?({ok:'✔ knows',hint:'≈ not sure',fail:'✘ doesn\'t know'})[w.tLast]:'<span class="muted">—</span>'}</td><td style="white-space:nowrap">${w.img?`<img class="wthumb" src="${w.img}" alt="">`:''}<button class="iconbtn" data-wimg="${w.id}" title="${w.img?'Change picture':'Add picture'}" aria-label="Picture">🖼</button><button class="iconbtn" data-wedit="${w.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-delw="${w.id}" title="Delete" aria-label="Delete">🗑</button></td></tr>`).join('')}</table></details>`:''}).join('')||'<p class="muted">No words yet.</p>'}
      <details style="margin-top:8px"><summary>➕ Add words</summary>${addWordsForm()}</details>
-     <p class="muted" style="font-size:13px">Tip: during a lesson just select a word in the text — an “+ add to vocabulary” button appears.</p>
+     <p class="muted tip" style="font-size:13px">Tip: during a lesson just select a word in the text — an “+ add to vocabulary” button appears.</p>
     </div>
 
     </div>
@@ -2375,7 +2381,7 @@ function addWordsForm(){
    <div id="aw-list" hidden><div class="field"><label for="nlist">One word per line: <b>word – translation</b> (Quizlet export works too)</label><textarea id="nlist" placeholder="flood – повінь&#10;drought – посуха&#10;heatwave	спека"></textarea></div></div>
    <div id="aw-qz" hidden><div class="field"><label for="nqz">Paste many sets at once. Before each set put a line with the lesson date (e.g. <b>09.11</b> or <b># 9.11.2025</b>), then the words in Quizlet export format: <b>word [Tab] translation</b>.</label><textarea id="nqz" style="min-height:160px" placeholder="# 02.11&#10;flood	повінь&#10;drought	посуха&#10;&#10;# 09.11&#10;recycle	переробляти"></textarea></div>
     <label class="chk"><input type="checkbox" id="qzSpread" checked> Old words: spread their first reviews over the next sessions instead of all at once</label></div>
-   <p class="muted" style="font-size:13px;margin:0 0 8px" id="awHint">Words appear in the student's vocabulary under today's date.</p>
+   <p class="muted tip" style="font-size:13px;margin:0 0 8px" id="awHint">Words appear in the student's vocabulary under today's date.</p>
    <button class="btn" id="add">Add to student</button>`;
 }
 function ctxToEx(term,ctx){const t=clean(term);if(!ctx)return t;const re=new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');return re.test(ctx)?ctx.replace(re,m=>'['+m+']'):ctx}
@@ -2518,7 +2524,7 @@ function courseDetail(c){
   } else if(matWin==='ex'){
     const groups=[...bs.map(b=>({t:'📖 '+b.title,k:'b'+b.id,items:xs.filter(x=>x.src&&x.src.book===b.id).sort(byPage)})),{t:'Other exercises',k:'other',items:xs.filter(x=>!(x.src&&x.src.book&&bs.some(b=>b.id===x.src.book)))}].filter(g=>g.items.length);
     body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">🧩 Exercises</h3><button class="btn sm" data-exnew="${c.id}">➕ New exercise</button></div>
-     <p class="muted" style="font-size:13px;margin:6px 0 0">Exercises made on a book page are kept with their book and page. Give each one its lesson (7A) in ✏️ — then it is easy to find.</p>
+     <p class="muted tip" style="font-size:13px;margin:6px 0 0">Exercises made on a book page are kept with their book and page. Give each one its lesson (7A) in ✏️ — then it is easy to find.</p>
      ${xs.length>6?`<div style="margin-top:10px">${matSearch('ex','Find: 7A, p. 23, title')}</div>`:''}
      <div data-mlist="ex">${groups.map(g=>`<details class="dgroup mfold" data-mg><summary><b>${esc(g.t)}</b> <span class="muted">${g.items.length}</span></summary><div class="mlist">${g.items.map(x=>exRowHTML(x,true)).join('')}</div></details>`).join('')||'<p class="muted">No exercises yet. Open a book and use ✏️ on a page, or ➕ New exercise.</p>'}</div></div>`;
   } else if(matWin==='hw'){
@@ -2539,13 +2545,13 @@ function vMaterials(app){
   if(tLesson) return lessonMode(app);
   const links=[...LIB.sites,...DB.links];
   app.innerHTML=`<div class="row" style="margin-bottom:14px">${mCourse?`<button class="back" id="mBack" style="margin:0">← All programmes</button>`:`<h2 style="margin:0 auto 0 0">📚 Materials</h2><button class="btn ghost sm" data-jump="#gCard">📐 Grammar</button><button class="btn ghost sm" data-jump=".libcard">🎁 Lesson library</button>`}</div>
-   ${mCourse?courseDetail(LIB.courses.find(c=>c.id===mCourse)):`<div class="card"><div class="row"><h3 style="margin:0 auto 0 0">Coursebooks & programmes</h3><button class="btn ghost sm" id="ncOpen">➕ New programme</button></div><p class="muted" style="margin:2px 0 10px;font-size:14px">Open a programme to see its lessons, books, exercises and homework.</p>
-    ${ncOpen?`<div class="sub" style="margin-bottom:12px"><div class="row" style="align-items:flex-end"><div class="field" style="flex:2;margin:0;min-width:200px"><label for="ncT">Name</label><input id="ncT" placeholder="Focus 1 · Speakout A2 · Exam prep B2"></div><div class="field" style="flex:1;margin:0;min-width:140px"><label for="ncN">Publisher / note (optional)</label><input id="ncN" placeholder="Pearson"></div><button class="btn sm" id="ncAdd">Add</button><button class="btn ghost sm" id="ncX">Cancel</button></div><p class="muted" style="font-size:13px;margin:6px 0 0">A name that starts with Focus, Speakout, Go Getter or Solutions joins that colour group by itself.</p></div>`:''}
+   ${mCourse?courseDetail(LIB.courses.find(c=>c.id===mCourse)):`<div class="card"><div class="row"><h3 style="margin:0 auto 0 0">Coursebooks & programmes</h3><button class="btn ghost sm" id="ncOpen">➕ New programme</button></div><p class="muted tip" style="margin:2px 0 10px;font-size:14px">Open a programme to see its lessons, books, exercises and homework.</p>
+    ${ncOpen?`<div class="sub" style="margin-bottom:12px"><div class="row" style="align-items:flex-end"><div class="field" style="flex:2;margin:0;min-width:200px"><label for="ncT">Name</label><input id="ncT" placeholder="Focus 1 · Speakout A2 · Exam prep B2"></div><div class="field" style="flex:1;margin:0;min-width:140px"><label for="ncN">Publisher / note (optional)</label><input id="ncN" placeholder="Pearson"></div><button class="btn sm" id="ncAdd">Add</button><button class="btn ghost sm" id="ncX">Cancel</button></div><p class="muted tip" style="font-size:13px;margin:6px 0 0">A name that starts with Focus, Speakout, Go Getter or Solutions joins that colour group by itself.</p></div>`:''}
     ${courseGroups().map(G=>`<div class="cgroup" style="--gc:${G.color}"><h4 class="cgh">${esc(G.name)}</h4><div class="ctiles">${G.items.map(c=>{const nl=courseLessons(c).filter(l=>l.ready).length,nb=booksOf(c.id).length,nx=exsOf(c.id).length,nh=(DB.hwBank||[]).filter(x=>x.course===c.id).length;const st=STUDENTS.filter(x=>DB.students[x.id].course===c.id).map(x=>x.name);
       return `<button class="ctile" data-mcourse="${c.id}"><b>${esc(c.title)}</b>${c.note?`<span class="muted ctnote">${esc(c.note)}</span>`:''}<span class="ctstats">${nl?`<span>🌐 ${nl}</span>`:''}${nb?`<span>📖 ${nb}</span>`:''}${nx?`<span>🧩 ${nx}</span>`:''}${nh?`<span>📝 ${nh}</span>`:''}${!nl&&!nb&&!nx&&!nh?'<span class="muted">empty</span>':''}</span></button>`}).join('')}</div></div>`).join('')}</div>`}
-   ${matAdd?`<div class="card" id="matAddCard"><div class="row"><h3 style="margin-right:auto">➕ New homework · ${esc(courseTitle(matAdd))}</h3><button class="btn ghost sm" id="matCancel">Cancel</button></div><p class="muted" style="font-size:14px;margin:4px 0 0">It will be saved in this programme's Homework. Assign it to any student from their card → “Assign from programme Homework”.</p>${newHwForm('m',false,matAdd)}</div>`:''}
+   ${matAdd?`<div class="card" id="matAddCard"><div class="row"><h3 style="margin-right:auto">➕ New homework · ${esc(courseTitle(matAdd))}</h3><button class="btn ghost sm" id="matCancel">Cancel</button></div><p class="muted tip" style="font-size:14px;margin:4px 0 0">It will be saved in this programme's Homework. Assign it to any student from their card → “Assign from programme Homework”.</p>${newHwForm('m',false,matAdd)}</div>`:''}
    ${mCourse?'':grammarCard()}
-${mCourse?'':LIB.courses.find(c=>c.id==='other').lessons.length?`<div class="card"><h3>Other lessons</h3><p class="muted" style="font-size:14px;margin:2px 0 8px">Lessons outside programmes. They open for the selected student: ${esc(me().name)}.</p><div class="row">${LIB.courses.find(c=>c.id==='other').lessons.map(l=>`<button class="chipbtn" data-lesson="${l.id}">▶ ${esc(l.title)}</button>`).join('')}</div></div>`:''}
+${mCourse?'':LIB.courses.find(c=>c.id==='other').lessons.length?`<div class="card"><h3>Other lessons</h3><p class="muted tip" style="font-size:14px;margin:2px 0 8px">Lessons outside programmes. They open for the selected student: ${esc(me().name)}.</p><div class="row">${LIB.courses.find(c=>c.id==='other').lessons.map(l=>`<button class="chipbtn" data-lesson="${l.id}">▶ ${esc(l.title)}</button>`).join('')}</div></div>`:''}
    ${mCourse?'':`<div class="card"><h3>Websites & platforms</h3><div class="row">${links.map((l,i)=>`<a class="chipbtn" href="${esc(l.u)}" target="_blank" rel="noopener">🌐 ${esc(l.t)}</a>`).join('')}</div>
     <details style="margin-top:10px"><summary>➕ Add a link (e.g. Pearson)</summary><div class="row" style="margin-top:8px;align-items:flex-end"><div class="field" style="flex:1"><label for="lt">Title</label><input id="lt" placeholder="Pearson — Active Books"></div><div class="field" style="flex:2"><label for="lu">Link</label><input id="lu" placeholder="https://…"></div><button class="btn" id="addl" style="margin-bottom:10px">Add</button></div></details></div>
    ${libraryCard()}`}
@@ -2808,14 +2814,14 @@ function makeClip(x,y,w,h){
 let readDraft=null,readOpen=null;
 function readsCard(){const L=S.reads||[];if(!L.length)return '';
   return `<div class="card"><h3>📖 To read · ${L.length}</h3>${L.slice().reverse().map(r=>`<div class="cl-row"><div style="flex:1"><b>${esc(r.title)}</b><div class="muted" style="font-size:13px">sent ${fmtD(r.at,'en-GB')} · ${r.gram?'📐 grammar rule':`${r.parts.length} part${r.parts.length===1?'':'s'}`}</div></div>${r.done?`<span class="pill done">✔ read ${fmtD(r.doneAt,'en-GB')}</span>`:'<span class="pill warn">not yet</span>'}<button class="btn ghost sm" data-rddel="${r.id}" aria-label="Delete">🗑</button></div>`).join('')}
-   <p class="muted" style="font-size:13px;margin-bottom:0">To send a text: open the book → ✂️ Clip the text → 📖 Text to read.</p></div>`}
+   <p class="muted tip" style="font-size:13px;margin-bottom:0">To send a text: open the book → ✂️ Clip the text → 📖 Text to read.</p></div>`}
 function renderReadDraft(){const box=$('#bkClipBox');if(!box||!readDraft)return;const R=readDraft;
   box.innerHTML=`<div class="card bkcut"><div class="row"><h3 style="margin-right:auto">📖 Text to read · ${R.parts.length} part${R.parts.length===1?'':'s'}</h3><button class="btn ghost sm" id="rdX">✕</button></div>
    <div class="rdthumbs">${R.parts.map((im,i)=>`<div class="rdthumb"><img src="${im}" alt="Part ${i+1}"><button class="btn ghost sm" data-rdrm="${i}" aria-label="Remove part ${i+1}">✕</button></div>`).join('')}</div>
    <div class="field"><label for="rdT">Title</label><input id="rdT" value="${esc(R.title)}"></div>
    <div class="field"><label for="rdI">Task for the student</label><input id="rdI" value="${esc(R.instr)}"></div>
    <div class="row"><button class="btn ghost sm" id="rdClip">✂️ Clip another part</button><button class="btn ghost sm" id="rdPage">📄 Add this whole page</button><button class="btn acc sm" id="rdGo" ${R.parts.length?'':'disabled'}>📤 Send to ${esc(me().name)}</button></div>
-   <p class="muted" style="font-size:13px;margin:6px 0 0">You can turn pages and add parts from several pages. The student sees the parts one under another and taps “✔ I've read it”.</p></div>`;
+   <p class="muted tip" style="font-size:13px;margin:6px 0 0">You can turn pages and add parts from several pages. The student sees the parts one under another and taps “✔ I've read it”.</p></div>`;
   const keep=()=>{R.title=$('#rdT').value;R.instr=$('#rdI').value};
   $('#rdX').onclick=()=>{readDraft=null;box.innerHTML=''};
   box.querySelectorAll('[data-rdrm]').forEach(x=>x.onclick=()=>{keep();R.parts.splice(+x.dataset.rdrm,1);renderReadDraft()});
@@ -2831,7 +2837,7 @@ function showClipBox(){if(readDraft){readDraft.parts.push(bkCut.img);bkCut=null;
     <div class="row"><button class="btn sm" id="cutCard">📌 Rule card → ${esc(me().name)}</button><button class="btn ghost sm" id="cutSave">💾 Only save to ${esc(courseTitle(b.course))}</button></div>
     <div class="row" style="margin-top:6px"><button class="btn acc sm" id="cutHw">✏️ Homework for ${esc(me().name)}</button><button class="btn ghost sm" id="cutBank">📝 Programme Homework</button><button class="btn ghost sm" id="cutX">✕ Cancel</button></div>
     <div class="row" style="margin-top:6px"><button class="btn sm" id="cutRead">📖 Text to read → ${esc(me().name)}</button></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Rule cards appear in the student's Grammar tab and in Materials → ${esc(courseTitle(b.course))}. For homework you add a key on the next screen.</p></div></div></div>`;
+    <p class="muted tip" style="font-size:13px;margin:6px 0 0">Rule cards appear in the student's Grammar tab and in Materials → ${esc(courseTitle(b.course))}. For homework you add a key on the next screen.</p></div></div></div>`;
   const card=send=>{const c={id:'rc'+Date.now().toString(36),course:b.course,title:$('#cutT').value.trim()||bkCut.title,img:bkCut.img,at:now()};(DB.cards=DB.cards||[]).push(c);if(send){S.cards=S.cards||[];S.cards.push(c.id)}try{save();toast(send?`Sent to ${me().name} ✔`:'Saved to Materials ✔')}catch(e){DB.cards.pop();if(send)S.cards.pop();toast('Browser storage is full — delete old cards')}bkCut=null;box.innerHTML=''};
   $('#cutCard').onclick=()=>card(true);$('#cutSave').onclick=()=>card(false);
   $('#cutX').onclick=()=>{bkCut=null;box.innerHTML=''};
@@ -3002,7 +3008,7 @@ function renderHwBox(){
   const box=$('#bkClipBox');if(!box)return;if(!bkHwOpen){box.innerHTML='';return}
   const b=DB.books.find(z=>z.id===tBook.id),fs=fieldsOf(),keyed=fs.filter(f=>f.type==='gap'?f.ans:f.right>=0);
   box.innerHTML=`<div class="card bkcut"><div class="row"><h3 style="margin-right:auto">📤 This page as homework</h3><button class="btn ghost sm" id="hwX">✕</button></div>
-    <p class="muted" style="font-size:14px;margin:4px 0 8px">The student gets this page with the same answer boxes and sees green/red after sending. ${keyed.length<fs.length?`<b>${fs.length-keyed.length} answer${fs.length-keyed.length>1?'s have':' has'} no key</b> and will be left out.`:''}</p>
+    <p class="muted tip" style="font-size:14px;margin:4px 0 8px">The student gets this page with the same answer boxes and sees green/red after sending. ${keyed.length<fs.length?`<b>${fs.length-keyed.length} answer${fs.length-keyed.length>1?'s have':' has'} no key</b> and will be left out.`:''}</p>
     <div class="field"><label for="phT">Title</label><input id="phT" value="${esc(b.title+' · p. '+tBook.page)}"></div>
     <div class="field"><label for="phI">Task for the student (optional)</label><input id="phI" placeholder="Do exercises 2 and 3."></div>
     <div class="row"><button class="btn acc sm" id="phGo">✏️ Homework for ${esc(me().name)}</button><button class="btn ghost sm" id="phBank">📝 Save to ${esc(courseTitle(b.course))} Homework</button></div></div>`;
@@ -3515,7 +3521,7 @@ function exEditView(app){
     <div class="row" style="gap:8px;align-items:flex-end"><div class="field" style="width:130px;margin:0"><label for="eeL">Lesson</label><input id="eeL" value="${esc(ex.ref||'')}" placeholder="7A"></div>${ex.src&&ex.src.page?`<span class="pill" style="margin-bottom:8px">p. ${ex.src.page}</span>`:''}<div class="field" style="flex:1;margin:0"><label for="eeC">Programme</label><select id="eeC">${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===ex.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div></div>
     <div class="seg eetypes" style="margin:12px 0 6px;flex-wrap:wrap">${EXT.map(([k,l])=>`<button type="button" class="${ex.type===k?'on':''}" data-et="${k}">${l}</button>`).join('')}</div>
     <p class="muted eehelp">${EXHELP[ex.type]}</p>
-    ${ex.type==='choose'?`<div class="row" style="margin:-4px 0 10px"><button class="btn sm" id="eeMk">🔘 Make options from the selected words</button><button class="btn ghost sm" id="eeAuto">🔍 Find options automatically</button></div><p class="muted" style="font-size:12px;margin:-6px 0 10px">Select the options in the text below (e.g. <code>was were</code> or <code>a) go b) went</code>) and press 🔘 — they become clickable choices.</p>`:''}
+    ${ex.type==='choose'?`<div class="row" style="margin:-4px 0 10px"><button class="btn sm" id="eeMk">🔘 Make options from the selected words</button><button class="btn ghost sm" id="eeAuto">🔍 Find options automatically</button></div><p class="muted tip" style="font-size:12px;margin:-6px 0 10px">Select the options in the text below (e.g. <code>was were</code> or <code>a) go b) went</code>) and press 🔘 — they become clickable choices.</p>`:''}
  <div class="fmtbar" role="toolbar" aria-label="Text formatting"><span class="muted" style="font-size:13px">Format the selected text:</span><button type="button" data-fmt="b" title="Bold"><b>B</b></button><button type="button" data-fmt="i" title="Italic"><i>I</i></button><button type="button" data-fmt="u" title="Underline"><u>U</u></button><button type="button" data-fmt="big" title="Bigger text">A+</button><button type="button" data-fmt="h" title="Heading line (not numbered)">¶ Heading</button><button type="button" data-fmt="sp" title="Empty space between lines">↕ Space</button></div>
     <div class="field"><label for="eeI">Instructions</label><input id="eeI" value="${esc(ex.instr||'')}" placeholder="Complete the sentences with the correct form of the verbs."></div>
     ${ex.type==='bank'?`<div class="field"><label for="eeB">Words in the box (as in the book, separated by commas)</label><input id="eeB" value="${esc(ex.box||'')}" placeholder="went, has seen, were, didn't"></div>`:''}
@@ -3524,7 +3530,7 @@ function exEditView(app){
       <textarea id="eeX" hidden>${esc(ex.text)}</textarea>`})():`<div class="field"><label for="eeX">Exercise${E.isNew&&E.back?' — recognised from the page, check it':''}</label><textarea id="eeX" class="mono" spellcheck="false" style="min-height:200px">${esc(ex.text)}</textarea></div>`}
     ${inlineType(ex.type)&&ex.type!=='tf'?`<details><summary><b>🔑 Type the key instead</b> ${keyless?`<span class="pill warn">${keyless} without an answer</span>`:''}</summary><div class="field" style="margin-top:6px"><label for="eeK">One answer per line, in order. They go into the empty [ ] gaps; for { } options write the word or a letter (a, b, c).</label><textarea id="eeK" style="min-height:80px" placeholder="1 went&#10;2 has seen / 's seen&#10;3 b"></textarea></div><button class="btn sm" id="eeKa">Apply key</button></details>`:''}
    </div>
-   <div class="card"><div class="row"><h3 style="margin-right:auto">👁 Preview — as the student sees it</h3><button class="btn ghost sm" id="eePres">⛶ Present</button><button class="btn ghost sm" id="eeGame">🎮 Game</button></div><p class="muted" style="font-size:13px;margin:0 0 8px">✍️ Do the exercise here yourself, correctly — then save your answers as the key.</p><div id="eePrev" class="explayer"></div>
+   <div class="card"><div class="row"><h3 style="margin-right:auto">👁 Preview — as the student sees it</h3><button class="btn ghost sm" id="eePres">⛶ Present</button><button class="btn ghost sm" id="eeGame">🎮 Game</button></div><p class="muted tip" style="font-size:13px;margin:0 0 8px">✍️ Do the exercise here yourself, correctly — then save your answers as the key.</p><div id="eePrev" class="explayer"></div>
     <div class="row" style="margin-top:8px"><button class="btn sm" id="eeSaveKey">💾 Save my answers as the key</button>${keyless?`<span class="pill warn">${keyless} without an answer</span>`:''}</div>
     <div class="row" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px"><button class="btn acc sm" id="eeHw">✏️ Save & homework for ${esc(me().name)}</button><button class="btn ghost sm" id="eeBank">📝 Save & add to programme Homework</button></div></div></div>`;
   const upd=()=>{ex.title=$('#eeT').value;ex.ref=($('#eeL')?$('#eeL').value.trim():ex.ref||'');ex.course=$('#eeC').value;ex.instr=$('#eeI').value;
@@ -3654,8 +3660,8 @@ function buildView(app){
     let inner='';
     if(b.t==='text')inner=`<input data-bh="${i}" value="${esc(b.h||'')}" placeholder="Heading (optional)" style="margin-bottom:6px"><textarea data-bs="${i}" style="min-height:60px" placeholder="Warm-up question, instructions, a quote…">${esc(b.s||'')}</textarea>`;
     if(b.t==='card')inner=cards.length?`<select data-bid="${i}"><option value="">— choose a rule card —</option>${cards.map(c=>`<option value="${c.id}" ${c.id===b.id?'selected':''}>${esc(c.title)}</option>`).join('')}</select>${b.id&&(DB.cards||[]).find(c=>c.id===b.id)?`<img class="rcthumb big" src="${DB.cards.find(c=>c.id===b.id).img}" alt="">`:''}`:'<p class="muted">No rule cards in this programme yet — open a book and use ✂️ Clip → Save.</p>';
-    if(b.t==='ex'||b.t==='game')inner=exs.length?`<select data-bid="${i}"><option value="">— choose an exercise —</option>${exs.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.title)} · ${EXT.find(t=>t[0]===x.type)[1]}</option>`).join('')}</select>${b.t==='game'?'<p class="muted" style="font-size:13px;margin:4px 0 0">A quiz game is made automatically from the answers of this exercise.</p>':''}`:'<p class="muted">No exercises in this programme yet — open a book and use 🪄 To exercise, or create one in Materials.</p>';
-    if(b.t==='words')inner=`<textarea data-bw="${i}" style="min-height:90px" placeholder="generous — щедрий&#10;to be on the fence — вагатися">${esc(b.s||'')}</textarea><p class="muted" style="font-size:13px;margin:4px 0 0">One word per line: word — translation. After the lesson you choose which go to the student's vocabulary.</p>`;
+    if(b.t==='ex'||b.t==='game')inner=exs.length?`<select data-bid="${i}"><option value="">— choose an exercise —</option>${exs.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.title)} · ${EXT.find(t=>t[0]===x.type)[1]}</option>`).join('')}</select>${b.t==='game'?'<p class="muted tip" style="font-size:13px;margin:4px 0 0">A quiz game is made automatically from the answers of this exercise.</p>':''}`:'<p class="muted">No exercises in this programme yet — open a book and use 🪄 To exercise, or create one in Materials.</p>';
+    if(b.t==='words')inner=`<textarea data-bw="${i}" style="min-height:90px" placeholder="generous — щедрий&#10;to be on the fence — вагатися">${esc(b.s||'')}</textarea><p class="muted tip" style="font-size:13px;margin:4px 0 0">One word per line: word — translation. After the lesson you choose which go to the student's vocabulary.</p>`;
     return `<div class="blk"><div class="row"><b style="margin-right:auto">${i+1}. ${blockLabel(b)}</b><button class="iconbtn" data-bup="${i}" ${i?'':'disabled'} aria-label="Up">↑</button><button class="iconbtn" data-bdn="${i}" ${i<L.blocks.length-1?'':'disabled'} aria-label="Down">↓</button><button class="iconbtn" data-bdel="${i}" aria-label="Delete">🗑</button></div>${inner}</div>`};
   app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="buBack" style="margin:0">← Back</button><h2 style="margin:0 auto 0 12px">🧱 Lesson builder</h2><button class="btn acc" id="buOpen">▶ Open lesson with ${esc(me().name)}</button></div>
    <div class="card"><div class="row" style="align-items:flex-end"><div class="field" style="flex:2;margin:0"><label for="buT">Lesson title</label><input id="buT" value="${esc(L.title)}"></div><div class="field" style="flex:1;margin:0"><label for="buC">Programme</label><select id="buC"><option value="lib" ${L.course==='lib'?'selected':''}>🎁 Lesson library</option>${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===L.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div></div></div>
@@ -3683,7 +3689,7 @@ function blView(app){
   const logId=tBL.tmp?'ex:'+(L.blocks[0]||{}).id:'bl:'+L.id;
   const words=L.blocks.filter(b=>b.t==='words').flatMap(b=>wordsList(b.s));const has=w=>S.words.some(x=>norm(clean(x.term))===norm(clean(w[0])));
   app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="blX" style="margin:0">← Close lesson</button><h2 style="margin:0 auto 0 12px">${esc(L.title)} · ${esc(me().name)}</h2><button class="btn acc" id="blPres">⛶ Present</button><button class="btn sm" data-addword>➕ Word</button>${tBL.tmp?'':`<button class="btn ghost sm" id="blEd">✏️ Edit</button>`}</div>
-   <p class="muted" style="font-size:13px;margin:0 0 10px">Results of every ✔ Check are saved for ${esc(me().name)}. ⛶ Present shows the lesson one step at a time, in big letters — good for screen-sharing.</p>
+   <p class="muted tip" style="font-size:13px;margin:0 0 10px">Results of every ✔ Check are saved for ${esc(me().name)}. ⛶ Present shows the lesson one step at a time, in big letters — good for screen-sharing.</p>
    ${L.blocks.map((b,i)=>{
      if(b.t==='text')return `<div class="card blc">${b.h?`<h3>${esc(b.h)}</h3>`:''}<p style="white-space:pre-wrap;font-size:18px;margin:0">${esc(b.s||'')}</p></div>`;
      if(b.t==='card'){const c=(DB.cards||[]).find(x=>x.id===b.id);return c?`<div class="card blc"><h3>📌 ${esc(c.title)}</h3><img class="hwimg" data-zoom src="${c.img}" alt=""></div>`:''}
@@ -3799,7 +3805,7 @@ function libraryCard(){
   const items=upOf(null),bls=blsOf('lib');
   const cats=[...new Set([...LIB_CATS,...items.map(x=>x.cat).filter(Boolean)])];
   return `<div class="card libcard"><div class="row"><h3 style="margin-right:auto">🎁 Lesson library</h3><label class="btn sm upl">➕ Upload lessons (HTML)<input type="file" id="libUp" accept=".html,text/html" multiple hidden></label><button class="btn ghost sm" data-blnew="lib">🧱 Build a lesson</button></div>
-   <p class="muted" style="font-size:14px;margin:2px 0 10px">Holiday lessons, fun lessons and your older lessons — not tied to any programme. ▶ opens a lesson with the selected student: <b>${esc(me().name)}</b>.</p>
+   <p class="muted tip" style="font-size:14px;margin:2px 0 10px">Holiday lessons, fun lessons and your older lessons — not tied to any programme. ▶ opens a lesson with the selected student: <b>${esc(me().name)}</b>.</p>
    <div class="row" style="margin-bottom:8px"><label for="libCat" class="muted" style="font-size:14px">Upload into:</label><input id="libCat" list="libCats" value="${esc(libOpenCat._up||LIB_CATS[0])}" style="max-width:260px"><datalist id="libCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
    ${cats.map(c=>{const its=items.filter(x=>(x.cat||'📦 Other')===c);const bl=bls.filter(l=>(l.cat||'📦 Other')===c);if(!its.length&&!bl.length)return'';
      return `<details class="dgroup" ${libOpenCat[c]!==false?'open':''} data-libcat="${esc(c)}"><summary><b>${esc(c)}</b> <span class="muted">${its.length+bl.length}</span></summary><div style="padding:4px 12px 10px">${its.map(upItemRow).join('')}${bl.map(l=>`<div class="hwitem"><span>🧱 ${esc(l.title)} <small class="muted">${l.blocks.length} blocks</small></span><button class="iconbtn" data-blopen="${l.id}" aria-label="Open">▶</button><button class="iconbtn" data-bledit="${l.id}" aria-label="Edit">✏️</button></div>`).join('')}</div></details>`}).join('')||'<div class="placeholder">No lessons yet — upload an HTML lesson.</div>'}
@@ -3810,7 +3816,7 @@ function upCourseBlock(course){
   const rows=[...main].reverse().map(l=>{const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);if(!x&&!ex.length)return'';
     return (x?upItemRow(x):`<div class="hwitem"><span>${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}${esc(l.title)}</span></div>`)+ex.map(e=>`<div class="xrow">${upItemRow(e)}</div>`).join('')}).join('');
   return `<div class="hwbank"><div class="row"><b style="margin-right:auto">🌐 Uploaded lessons · ${all.filter(x=>!x.extra).length}${all.some(x=>x.extra)?` <span class="muted" style="font-weight:400">+ ${all.filter(x=>x.extra).length} extra</span>`:''}</b><label class="btn ghost sm upl">➕ Upload<input type="file" data-upc="${course}" accept=".html,text/html" multiple hidden></label></div>
-    <p class="muted" style="font-size:13px;margin:2px 0 8px">A file with “extra”, “practice” or “more” in its name becomes ➕ Extra to the lesson with the same number (2B). Change it with ✏️.</p>${rows}
+    <p class="muted tip" style="font-size:13px;margin:2px 0 8px">A file with “extra”, “practice” or “more” in its name becomes ➕ Extra to the lesson with the same number (2B). Change it with ✏️.</p>${rows}
     ${orph.length?`<div class="xorph"><b>➕ Extras — choose their lesson with ✏️</b>${orph.map(upItemRow).join('')}</div>`:''}</div>`;
 }
 function bindLibrary(app){
@@ -3966,7 +3972,7 @@ function todoBadge(){const b=$('#moreBtn');if(!b)return;const T=todoItems(),a=T.
 function vTodo(app){
   const T=todoItems(),dt=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="back" id="tdBack" style="margin:0">← Students</button><h2 style="margin:0 auto 0 12px">📋 To do</h2></div>
-   <div class="card tdneed"><h3>✏️ Give homework · ${T.need.length}</h3><p class="muted" style="font-size:14px;margin:2px 0 10px">After a lesson (from the schedule, or a lesson you opened with the student) — until you give homework or press “No homework”. When the next lesson comes, only the newest one stays.</p>
+   <div class="card tdneed"><h3>✏️ Give homework · ${T.need.length}</h3><p class="muted tip" style="font-size:14px;margin:2px 0 10px">After a lesson (from the schedule, or a lesson you opened with the student) — until you give homework or press “No homework”. When the next lesson comes, only the newest one stays.</p>
     ${T.need.map(x=>`<div class="tdrow"><div style="flex:1"><b>${esc(x.name)}</b> <span class="muted">· lesson ${dt(x.at)}${x.lesson?' · '+esc(lessonById(x.lesson).title):''}</span></div><button class="btn sm" data-tdopen="${x.id}">Open ${esc(x.name)}</button><button class="btn ghost sm" data-tdno="${x.id}" data-k="${dateKey(x.at)}">🚫 No homework this time</button></div>`).join('')||'<p class="muted">✔ Everyone has homework.</p>'}</div>
    <div class="card tdchk"><h3>📬 Homework to check · ${T.check.length}</h3>
     ${T.check.map(x=>`<div class="tdrow"><div style="flex:1"><b>${esc(x.name)}</b> <span class="muted">· ${esc(x.title)} · sent ${dt(x.at)}</span></div><button class="btn sm" data-tdrev="${x.id}">👁 See the answers</button><button class="btn ghost sm" data-tdseen="${x.id}">✔ Checked</button></div>`).join('')||'<p class="muted">Nothing new.</p>'}</div>`;
@@ -3987,7 +3993,7 @@ function wordHwTeacherCard(){
   const H=S.wordHw,gs=groups(),last=gs[0],weak=S.words.filter(isWeak);
   const P=H?wordHwProg(H):null;
   return `<div class="sub whw"><div class="row"><b style="margin-right:auto">📌 Words as homework</b>${H?`<span class="pill ${H.done?'done':'warn'}">${H.done?'✔ done':`${P.done} / ${P.total} learned`}</span><button class="btn ghost sm" id="whwX">✕ Remove</button>`:''}</div>
-   ${H?`<p class="muted" style="font-size:13px;margin:4px 0 6px">${esc(H.label)} · given ${fmtD(H.assignedAt,'en-GB')} · each word must be answered correctly ${H.need}× (any mode)</p>`:'<p class="muted" style="font-size:13px;margin:4px 0 6px">The student sees it on their page as “Words to learn for the next lesson” with one button to practise them.</p>'}
+   ${H?`<p class="muted" style="font-size:13px;margin:4px 0 6px">${esc(H.label)} · given ${fmtD(H.assignedAt,'en-GB')} · each word must be answered correctly ${H.need}× (any mode)</p>`:'<p class="muted tip" style="font-size:13px;margin:4px 0 6px">The student sees it on their page as “Words to learn for the next lesson” with one button to practise them.</p>'}
    <div class="row">${last?`<button class="btn sm" data-whw="last">🆕 Last lesson · ${last.words.length}</button>`:''}${weak.length?`<button class="btn ghost sm" data-whw="weak">⚠️ Difficult · ${weak.length}</button>`:''}${S.words.length?`<button class="btn ghost sm" data-whw="all">📚 All words · ${S.words.length}</button>`:''}${gs.length>1?`<button class="btn ghost sm" data-whw="pick">📅 Choose days…</button>`:''}</div>
    ${wPickOpen?`<div class="row" style="margin-top:6px">${gs.map((g,i)=>`<label class="chk"><input type="checkbox" data-whwg="${i}"> ${esc(groupLabel(g,'en-GB'))} <span class="muted">(${g.words.length})</span></label>`).join('')}</div><button class="btn sm" id="whwPickGo" style="margin-top:6px">Give these days</button>`:''}</div>`;
 }
@@ -4036,8 +4042,8 @@ function vRoster(app){
   const row=r=>`<div class="rrow"><input value="${esc(r.name)}" data-rname="${r.id}" aria-label="Name"><select data-rlang="${r.id}" aria-label="Translations"><option value="ua" ${r.lang!=='ru'?'selected':''}>UA</option><option value="ru" ${r.lang==='ru'?'selected':''}>RU</option></select>${EO.role==='teacher'?`<button class="btn ghost sm" data-rlink="${r.id}" title="Copy this student's personal link">🔗 Link</button>`:''}<button class="btn ghost sm" data-rarch="${r.id}">📦 Archive</button></div>`;
   app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="back" id="rBack" style="margin:0">← Students</button><h2 style="margin:0 auto 0 12px">👥 Manage students</h2></div>
    <div class="card"><h3>➕ New student</h3><div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="rnN">Name</label><input id="rnN" placeholder="Марія"></div><div class="field" style="margin:0"><label for="rnL">Word translations</label><select id="rnL"><option value="ua">Ukrainian</option><option value="ru">Russian</option></select></div><button class="btn" id="rnAdd">Add</button></div></div>
-   <div class="card"><h3>Active · ${act.length}</h3><p class="muted" style="font-size:14px;margin:2px 0 10px">Rename, choose the translation language for the vocabulary (UA / RU), or archive a student who stopped. Archived students disappear from all lists; their vocabulary, results and homework are kept.</p>${act.map(row).join('')}</div>
-   <div class="card"><h3>🎥 Zoom link</h3><div class="row"><input id="zoomIn" value="${esc(DB.zoom||ZOOM)}" style="flex:1;min-width:240px" aria-label="Zoom link"><button class="btn sm" id="zoomSave">Save</button></div><p class="muted" style="font-size:13px;margin:6px 0 0">Students see the “Join the lesson” button with this link.</p></div>
+   <div class="card"><h3>Active · ${act.length}</h3><p class="muted tip" style="font-size:14px;margin:2px 0 10px">Rename, choose the translation language for the vocabulary (UA / RU), or archive a student who stopped. Archived students disappear from all lists; their vocabulary, results and homework are kept.</p>${act.map(row).join('')}</div>
+   <div class="card"><h3>🎥 Zoom link</h3><div class="row"><input id="zoomIn" value="${esc(DB.zoom||ZOOM)}" style="flex:1;min-width:240px" aria-label="Zoom link"><button class="btn sm" id="zoomSave">Save</button></div><p class="muted tip" style="font-size:13px;margin:6px 0 0">Students see the “Join the lesson” button with this link.</p></div>
    <div class="card"><h3>🧹 Clear test progress</h3><p class="muted" style="font-size:14px;margin:2px 0 10px">Use this after trying things out. Materials, books, lessons, grammar, the student list, programmes and the schedule stay. Cleared: lesson results and visits, homework and answers, words homework, mistakes, stars, streaks, your notes and checks, game records, and the “+1 day” test shift.</p>
     <div class="row" style="margin-bottom:8px">${act.map(r=>`<label class="modechk"><input type="checkbox" data-clr="${r.id}" checked> ${esc(r.name)}</label>`).join('')}</div>
     <div class="row" style="margin-bottom:10px"><label class="modechk"><input type="radio" name="clrW" value="reset" checked> Keep words, reset their learning progress</label><label class="modechk"><input type="radio" name="clrW" value="del"> Delete all words too</label></div>
@@ -4170,10 +4176,10 @@ function calShowPop(app,G){
 function vBackup(app){
   app.innerHTML=`<button class="back" id="bkpBack">← Students</button><div class="card"><h2 style="margin-top:0">💾 Backup and moving</h2>
    <p>One file with everything you made here: students and their progress, words, homework, mistakes, schedule, materials, lessons you uploaded, grammar, exercises. Use it as a safety copy, and to move to the working version.</p>
-   <p class="muted" style="font-size:14px">Not included: PDF books, scanned pages and audio tracks (they are large and stay in this browser) — upload them again in the new version.</p>
+   <p class="muted tip" style="font-size:14px">Not included: PDF books, scanned pages and audio tracks (they are large and stay in this browser) — upload them again in the new version.</p>
    <div class="row" style="margin:14px 0"><button class="btn" id="bkpExp">⬇️ Download backup</button><label class="btn ghost" style="cursor:pointer">⬆️ Restore from a file<input type="file" id="bkpImp" accept=".json,application/json" hidden></label></div>
    <p class="muted" style="font-size:13px">Restoring replaces everything in this browser with the file's contents. Download a backup first if you are not sure.</p><div id="bkpMsg"></div></div>
-   ${EO.role==='teacher'?`<div class="card"><h3>📄 Lesson files</h3><p class="muted" style="font-size:14px">The lessons that came with the platform are kept on your Drive (not on the public site). Upload the files from the “lessons” archive once — choose them all at once.</p>
+   ${EO.role==='teacher'?`<div class="card"><h3>📄 Lesson files</h3><p class="muted tip" style="font-size:14px">The lessons that came with the platform are kept on your Drive (not on the public site). Upload the files from the “lessons” archive once — choose them all at once.</p>
      <ul class="lflist" id="lfList">${builtinFiles().map(f=>`<li data-lf="${esc(f)}">⏳ ${esc(f.replace('lessons/',''))}</li>`).join('')}</ul>
      <label class="btn ghost" style="cursor:pointer">⬆️ Upload lesson files<input type="file" id="lfIn" accept=".html,text/html" multiple hidden></label><div id="lfMsg"></div></div>`:''}`;
   $('#bkpBack').onclick=()=>{tTab='students';draw()};
@@ -4299,7 +4305,7 @@ function studentLink(r){const u=new URL(location.href);u.search='?k='+r.token;u.
 /* =================== TEACHER: GAMES =================== */
 function vTGames(app){
   if(game) return drawGame(app);
-  app.innerHTML=`<div class="card"><h2>🎮 Word games · ${esc(me().name)}</h2><p class="muted" style="margin:4px 0 4px">Start a game when the lesson ends early or you want a break. Games don't change word progress.</p>
+  app.innerHTML=`<div class="card"><h2>🎮 Word games · ${esc(me().name)}</h2><p class="muted tip" style="margin:4px 0 4px">Start a game when the lesson ends early or you want a break. Games don't change word progress.</p>
    <p class="muted" style="font-size:14px;margin:8px 0 0">Which words? (none selected = all)</p>${groupChips('gk')||'<p class="muted">This student has no words yet.</p>'}${S.words.length?gamePicker():''}</div>`;
   bindGroupChips(app,'gk');bindGamePicker(app);
 }
@@ -4320,7 +4326,7 @@ function vCheck(app){
   const opt=(sel,title,sub)=>{const on=tcSel.type===sel.type;return `<button class="choice-card ${on?'on':''}" data-sel='${esc(JSON.stringify(sel))}'><b>${title}</b><small>${sub}</small></button>`};
   const n=tcWords(tcSel).length;
   app.innerHTML=`<div class="card"><h2>🗣 Word check · ${esc(me().name)}</h2>
-   <p class="muted" style="margin-top:4px">You read the word, the student answers out loud, you mark the result. ✔ Knows → the word moves up a level and comes back later (next session → in 2 → 4 → 8 sessions). ✘ Doesn't know → the word is reset and comes back next session.</p>
+   <p class="muted tip" style="margin-top:4px">You read the word, the student answers out loud, you mark the result. ✔ Knows → the word moves up a level and comes back later (next session → in 2 → 4 → 8 sessions). ✘ Doesn't know → the word is reset and comes back next session.</p>
    ${gs.length?`<h3 style="font-size:17px;margin:14px 0 8px">Which words?</h3>
    <div class="grid" style="gap:8px">
      ${opt({type:'last'},`📅 Latest · ${esc(groupLabel(lg,'en-GB'))}`,`${lg.words.length} words`)}
@@ -4328,13 +4334,12 @@ function vCheck(app){
      ${opt({type:'all'},'📚 All words',`${S.words.length} words`)}
    </div>
    <h3 style="font-size:15px;margin:14px 0 6px" class="muted">Or choose days (one or more):</h3>
-   <div class="row">${gs.map(g=>{const on=tcSel.type==='days'&&tcSel.keys.includes(g.key);return `<button class="gsel ${on?'on':''}" data-day="${g.key}">${on?'☑':'☐'} ${esc(groupLabel(g,'en-GB'))} <span class="muted">${g.words.length}</span></button>`}).join('')}</div>
+   ${foldDates(gs,g=>tcSel.type==='days'&&tcSel.keys.includes(g.key),g=>{const on=tcSel.type==='days'&&tcSel.keys.includes(g.key);return `<button class="gsel ${on?'on':''}" data-day="${g.key}">${on?'☑':'☐'} ${esc(groupLabel(g,'en-GB'))} <span class="muted">${g.words.length}</span></button>`})}
    <h3 style="font-size:17px;margin:16px 0 8px">How do we ask?</h3>
    <div class="seg"><button class="${tcDir==='ua-en'?'on':''}" data-dir="ua-en">🇺🇦 Translation → student says it in English</button><button class="${tcDir==='en-ua'?'on':''}" data-dir="en-ua">🇬🇧 English → student translates</button></div>
    <div class="row" style="margin-top:18px"><button class="btn acc" id="go" ${n?'':'disabled'}>Start check · ${n} words</button></div>`:'<p class="muted">This student has no words yet.</p>'}</div>
   ${EO.role==='teacher'?`<div class="card"><div class="row"><div style="flex:1"><b>📱 Follow a check on this device</b><div class="muted" style="font-size:14px">Open this page on your tablet: while you run the check on the laptop, it shows each answer and the next words — only to you.</div></div><button class="btn ghost" id="follow">Follow on this device</button></div></div>`:''}
-  <div class="card"><h3>Check history</h3>
-   ${S.checks.length?`<table class="mist"><tr><th>Date</th><th>Words</th><th>Result</th><th>Didn't know / not sure</th></tr>${S.checks.slice().reverse().map(c=>`<tr><td>${fmtD(c.at,'en-GB')}</td><td>${esc(c.label)}</td><td><b>${c.ok} / ${c.total}</b></td><td>${c.missed.map(m=>`<span class="pill ${m.r==='fail'?'warn':'learning'}">${esc(m.term)}</span>`).join(' ')||'—'}</td></tr>`).join('')}</table>`:'<p class="muted">No checks yet.</p>'}</div>`;
+  `;
   app.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{tcSel=JSON.parse(b.dataset.sel);draw()});
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const k=b.dataset.day;let keys=tcSel.type==='days'?tcSel.keys.slice():[];keys=keys.includes(k)?keys.filter(x=>x!==k):[...keys,k];tcSel=keys.length?{type:'days',keys}:{type:'last'};draw()});
   app.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{tcDir=b.dataset.dir;draw()});
@@ -4388,7 +4393,7 @@ function drawTC(app){
     </div>
     ${(tc.hist||[]).length?'<div class="row" style="justify-content:flex-start;margin:8px 0 0"><button class="btn ghost sm" id="tcBack" title="Back to the previous word (←)">↶ Back to the previous word</button></div>':''}
     <div class="tc-btns"><button class="n" data-r="fail">✘ Doesn't know</button><button class="h" data-r="hint">≈ Not sure</button><button class="y" data-r="ok">✔ Knows</button></div>
-    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — turn the card · 1 doesn't know · 2 not sure · 3 knows · F — first letter · ← back</p>
+    <p class="muted tip" style="font-size:13px;margin-bottom:0">Keys: space — turn the card · 1 doesn't know · 2 not sure · 3 knows · F — first letter · ← back</p>
     </div>`;
   tcLive(w);
   $('#quit').onclick=()=>{tc=null;tcLiveEnd();draw()};
@@ -4613,6 +4618,18 @@ function renderLmHw(){
   };
 }
 /* messages from the lesson page */
+/* every lesson / homework frame may offer "+ add to vocabulary" on a selected word — for the teacher and for students (words go to their own list) */
+document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME'&&$('#app').contains(f))try{f.contentWindow.postMessage({type:'role',teacher:true},'*')}catch(x){}},true);
+/* explanations stay folded behind a small 👁 — click it to read */
+function tips(root){(root||document).querySelectorAll('.tip:not([data-tp])').forEach(t=>{t.dataset.tp=1;t.hidden=true;
+  const b=document.createElement('button');b.type='button';b.className='tipbtn';b.title='What is this?';b.setAttribute('aria-label','Show the explanation');b.textContent='👁';
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();t.hidden=!t.hidden;b.classList.toggle('on',!t.hidden)};
+  const h=t.previousElementSibling;
+  if(h&&/^H[1-4]$/.test(h.tagName))h.appendChild(b);
+  else if(h&&h.classList.contains('row')&&h.querySelector('h2,h3,h4')){h.querySelector('h2,h3,h4').appendChild(b)}
+  else if(h&&h.classList.contains('row'))h.appendChild(b)
+  else t.before(b)})}
+new MutationObserver(()=>{clearTimeout(window.__tipT);window.__tipT=setTimeout(()=>tips(document),0)}).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('message',e=>{
   const d=e.data;if(!d)return;
   if(d.type==='add-word'){openAddWord(d);return}
@@ -4667,7 +4684,7 @@ window.addEventListener('popstate',e=>{const st=e.state&&e.state.eo;if(!st)retur
     if(typeof readOpen!=='undefined')readOpen=n.rd;
     if(n.book&&(!tBook||tBook.id!==n.book))openBook(n.book);else draw();
   }catch(x){}finally{histBusy=false;histLast=st}});
-{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();histPush();try{fillRules(document)}catch(e){}document.body.classList.toggle('bookview',!!document.querySelector('#app .bkwrap'));return r}}
+{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();histPush();try{tips(document)}catch(e){}try{fillRules(document)}catch(e){}document.body.classList.toggle('bookview',!!document.querySelector('#app .bkwrap'));return r}}
 navSave();
 {const sp=$('#splash');if(sp){sp.classList.add('gone');setTimeout(()=>sp.remove(),400)}}
 
