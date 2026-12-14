@@ -11,29 +11,29 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>:root,[data-theme="light"]{
   color-scheme:light;
-  --bg:#fdf5ee; --card:#ffffff; --card2:#fffaf6; --ink:#2a1f1a; --muted:#7a6a60; --line:#f0e1d6;
-  --pri:#c8411a; --on:#ffffff; --pri-soft:#fde6dc;
-  --acc:#ee7d2c; --acc-soft:#feeedf; --acc-ink:#a6420f;
+  --bg:#f6f5f1; --card:#ffffff; --card2:#ffffff; --ink:#1a1d26; --muted:#62656e; --line:#e6e3dc;
+  --pri:#1c2541; --on:#ffffff; --pri-soft:#e5e8f0;
+  --acc:#e4572e; --acc-soft:#fbeae4; --acc-ink:#a43614;
   --ok:#1f8a55; --ok-soft:#e0f4e8; --bad:#cf3a3a; --bad-soft:#fbe3e3;
   --gold:#e9a830; --gold-soft:#fdf1d8; --gold-ink:#7d5400; --show:#3567c9; --show-soft:#e7eefc; --show-ink:#1f3f80;
-  --field:#fffdfb; --fieldline:#e8d6c9; --track:#f1e6dd;
+  --field:#ffffff; --fieldline:#e6e3dc; --track:#e6e3dc;
   --head-bg:rgba(255,255,255,.82);
-  --grad:linear-gradient(100deg,#e33b2b,#f08a2e 55%,#f5c94a);
+  --grad:linear-gradient(100deg,#1c2541,#3a4a7a 55%,#e4572e);
   --head:'Fredoka','Trebuchet MS',system-ui,sans-serif;
   --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 [data-theme="dark"]{
   color-scheme:dark;
   --bg:#15171c; --card:#1f2229; --card2:#23262e; --ink:#eef0f4; --muted:#a6acb8; --line:#343844;
-  --pri:#f0784a; --on:#1a1009; --pri-soft:#3a2620;
-  --acc:#f39a3d; --acc-soft:#3a2c1c; --acc-ink:#ffb27a;
+  --pri:#9db0f0; --on:#10131c; --pri-soft:#262c40;
+  --acc:#f08a5d; --acc-soft:#3a2a22; --acc-ink:#ffb08a;
   --ok:#4fc78b; --ok-soft:#1b3428; --bad:#ff7b7b; --bad-soft:#3d2224;
   --gold:#f0c060; --gold-soft:#372f1b; --gold-ink:#f4cf7c; --show:#86a8f0; --show-soft:#1f2a40; --show-ink:#bcd0fb;
   --field:#272a33; --fieldline:#414654; --track:#2d313b;
   --head-bg:rgba(24,26,32,.9);
 }
 body{background:var(--bg)}
-[data-theme="light"] body,:root:not([data-theme="dark"]) body{background:var(--bg) url(bg.jpg) center/cover fixed}
+[data-theme="light"] body,:root:not([data-theme="dark"]) body{background:linear-gradient(160deg,#f6f5f1 0%,#fbeae4 100%) fixed}
 
 
 *{box-sizing:border-box}
@@ -320,7 +320,7 @@ details.lres h4{font-family:var(--head);font-weight:600;margin:12px 0 4px;font-s
 .switch button{color:var(--ink)}
 .switch button.on{background:var(--pri);color:var(--on)}
 .iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;height:38px;min-width:38px;padding:0 10px;font-weight:800;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}
-.zoom{background:#2d8cff;border-color:#2d8cff;color:#fff}
+.zoom{background:var(--pri);border-color:var(--pri);color:var(--on)}
 .tabs{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px)}
 .tabs button.on{background:var(--pri);border-color:var(--pri);color:var(--on)}
 .btn{color:var(--on)}
@@ -329,7 +329,7 @@ table.t th{color:var(--on)}
 .hw-alert{background:var(--grad);color:#2a1206}
 .hw-alert b,.hw-alert div{color:#2a1206}
 .btn.light{background:#fff;color:#a6420f;border-color:#fff}
-.join{display:flex;align-items:center;gap:12px;background:#2d8cff;color:#fff;border-radius:16px;padding:12px 16px;text-decoration:none;font-weight:800;margin:12px 0}
+.join{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#1c2541,#3a4a7a);color:#fff;border-radius:16px;padding:12px 16px;text-decoration:none;font-weight:800;margin:12px 0}
 .join span{font-size:26px}.join small{display:block;font-weight:600;opacity:.9}
 .bal{border-radius:14px;padding:12px 14px;background:var(--card2);border:1px solid var(--line)}
 .bal b{font-family:var(--head);font-size:22px;font-weight:600}
@@ -384,6 +384,32 @@ body.bookview .bkwrap{max-height:calc(100vh - 140px)}
 /* lessons are made light: in the dark theme they keep a white page behind them */
 iframe.lesson-frame,iframe.rulefr{color-scheme:light;background:#fff!important}
 iframe.rulefr{border-radius:10px}
+.wlist .wtr{font-weight:700;color:var(--pri)}
+.wlist td:first-child .speak.sm{width:30px;height:30px;font-size:14px;vertical-align:-6px}
+@media (max-width:600px){
+ .wlist,.wlist tbody{display:block;overflow:visible}
+ .wlist tr:first-child{display:none}
+ .wlist tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ .wlist td{border:0;padding:0}
+ .wlist td:first-child{grid-row:1 / span 2}
+ .wlist td:nth-child(2){text-align:right}
+ .wlist td:nth-child(2) .dots{justify-content:flex-end}
+ .wlist td.wnext{text-align:right;font-size:12px!important}
+ .wlist .wdash{display:none}.wlist .wtr{display:block;margin-top:2px}
+}
+.flip3d{perspective:1200px;margin-top:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flip3d .f3in{display:grid;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip3d.shown .f3in{transform:rotateY(180deg)}
+.flip3d .f3face{grid-area:1/1;position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid var(--line);border-radius:16px;padding:34px 14px 14px;background:var(--card);min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flip3d .f3back{transform:rotateY(180deg);background:var(--pri-soft,#eef3fc)}
+.flip3d .hint1{position:absolute;top:8px;left:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+.flip3d .hint1 b{font-size:18px;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){.flip3d .f3in{transition:none}}
+.vtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+.vtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit}
+.vtile span{font-size:24px}.vtile b{font-size:16px}.vtile small{color:var(--muted);font-size:12px}
+.vtile.acc{border-color:var(--pri);background:var(--pri-soft,#eef3fc)}
+@media(max-width:560px){.vtiles{grid-template-columns:1fr}}
 .modal.awmini{background:transparent;pointer-events:none;align-items:flex-end;justify-content:flex-end;padding:12px}
 .modal.awmini .box{pointer-events:auto;max-width:360px;padding:12px 14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:75vh;border:1px solid var(--line)}
 .modal.awmini .field{margin-bottom:8px}.modal.awmini .field label{font-size:12px}.modal.awmini input{padding:7px 9px}
@@ -686,7 +712,7 @@ html.presenting{overflow:hidden}
 .stile .st2{font-size:13px;color:var(--muted,#888)}
 .stile .bar{width:100%}
 .sdot{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%}
-.sdot.need{background:#f08a3c}.sdot.chk{background:#3b82f6}
+.sdot.need{background:#f08a3c}.sdot.chk{background:var(--pri)}
 .secbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .sectabs{display:flex;gap:4px;flex-wrap:wrap}
 .sectabs button{border:1px solid transparent;background:none;border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;color:inherit;opacity:.7}
@@ -788,6 +814,8 @@ html.presenting{overflow:hidden}
 .pvseg button{border:0;background:transparent;color:var(--ink);padding:5px 11px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 iframe.rulefr{display:block;width:100%;border:0;min-height:80px;background:transparent}
 .pvseg button.on{background:var(--pri);color:var(--on,#fff)}
+.pvseg.mini{background:transparent;border:1px solid var(--line);opacity:.75}.pvseg.mini:hover{opacity:1}.pvseg.mini button{padding:3px 8px;font-size:15px}.pvseg.mini button.on{background:var(--pri-soft);color:var(--ink)}
+h2.stname{margin:0;font-size:30px}
 
 select.bkpick{position:absolute;appearance:auto;-webkit-appearance:menulist;background:rgba(255,255,255,.92);border:2px solid var(--show,#3567c9);border-radius:6px;padding:0 2px;font-family:inherit;color:#1a1a1a;cursor:pointer;z-index:3;box-sizing:border-box}
 select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{border-color:var(--bad);background:#fdeaea}
@@ -799,6 +827,16 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 .lp.xlp{margin-left:28px;padding-top:6px;padding-bottom:6px;font-size:14px;border-left:2px solid rgba(53,103,201,.25)}
 .xorph{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
 .xmenu{display:inline-block;margin:0 0 8px}.xmenu summary{cursor:pointer;font-weight:600;color:var(--show,#3567c9)}.xmenu>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 0 0 14px}
+.mwins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.mwt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.mwt span{font-size:24px}.mwt b{font-size:17px}.mwt small{color:var(--muted);font-size:14px}
+.mwt:hover{border-color:var(--pri)}.mwt.on{background:var(--pri);border-color:var(--pri);color:var(--on)}.mwt.on small{color:var(--on);opacity:.8}
+.mwin{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.mwin .hwitem{font-size:15px;padding:6px 0;border-bottom:1px solid var(--line);margin:0}.mwin .hwitem:last-child{border-bottom:0}
+.mbook{margin-top:10px}.mfold{margin-top:10px}.mlist{padding:4px 12px 10px}
+.msearch{width:100%;max-width:340px;border:1px solid var(--fieldline);border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;background:var(--field);color:var(--ink);margin:6px 0}
+.mstud{gap:6px;align-items:center;font-size:14px}.mstud select{font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media(max-width:700px){.mwins{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -831,7 +869,7 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 </form></div>
 <div class="modal" id="prevModal" hidden><div class="box" style="max-width:1000px;width:100%"><div class="row" style="margin-bottom:8px"><b style="margin-right:auto">Homework preview</b><button class="btn ghost sm" id="prevX">✕ Close</button></div><iframe id="prevFrame" class="lesson-frame" style="height:75vh" title="Preview"></iframe></div></div>
 <div class="modal" id="repModal" hidden><div class="box" id="repBox" style="max-width:640px"></div></div>
-<div id="moreMenu" class="moremenu" hidden><button id="moreTodo">📋 To do <small>Alt+T</small></button><button id="moreNotes">📝 Word to My page <small>Alt+N</small></button><button id="moreSelf">👩‍🏫 My page</button><button id="moreRoster">👥 Manage students</button><button id="moreBackup">💾 Backup data</button></div>
+<div id="moreMenu" class="moremenu" hidden><button id="moreTodo">📋 To do <small>Alt+T</small></button><button id="moreNotes">📝 Word to My page <small>Alt+N</small></button><button id="moreSelf">👩‍🏫 My page</button><button id="moreReport">📄 Report for parents</button><button id="moreClean">🧹 Clean up (this student)</button><button id="moreRoster">👥 Manage students</button><button id="moreBackup">💾 Backup data</button></div>
 <button id="mydict" title="Add a word to My page (Alt+N)" aria-label="Add a word to My page">✎</button>
 <div id="dictPanel" hidden><div class="row" style="margin-bottom:6px"><b style="margin-right:auto">Notes <span class="muted" id="dictCount"></span></b><button class="btn ghost sm" id="dictCopy">Copy</button><button class="btn ghost sm" id="dictX" aria-label="Close">✕</button></div>
 <form id="dictForm"><input id="dw" placeholder="word / phrase" autocomplete="off"><input id="du" placeholder="translation (optional)" autocomplete="off"><button class="btn sm">Add</button></form><ul id="dictList"></ul></div>
@@ -1044,7 +1082,7 @@ function groups(){
   const m={};S.words.forEach(w=>{const k=dateKey(w.added);(m[k]=m[k]||[]).push(w)});
   return Object.keys(m).sort().reverse().map(k=>{const ls=[...new Set(m[k].map(w=>w.lesson).filter(Boolean))];return{key:k,words:m[k],lessons:ls.map(setTitle)}});
 }
-const groupLabel=(g,loc)=>fmtD(keyToTs(g.key),loc)+(g.lessons.length?' · '+g.lessons.join(', '):'');
+const groupLabel=(g,loc)=>fmtD(keyToTs(g.key),loc);
 const dupCount=()=>{const c={};S.words.forEach(w=>{const k=norm(clean(w.term));c[k]=(c[k]||0)+1});return c};
 const lessonDates=()=>(S.visits||[]).map(v=>v.at).sort((a,b)=>a-b);
 /* ---- schedule: weekly slots + one-off lessons + cancelled dates ---- */
@@ -1077,7 +1115,7 @@ function addMistakes(list,src){
     if(x){x.times++;x.given=m.given;x.at=now();x.ok=0;x.fixed=false;Object.keys(ctx).forEach(k=>{if(ctx[k])x[k]=ctx[k]})}
     else S.mistakes.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),key,q:m.q,right:m.right,given:m.given,src:src||'',at:now(),times:1,ok:0,okDay:null,fixed:false,...ctx})});
 }
-const openMistakes=()=>(S.mistakes||[]).filter(m=>!m.fixed);
+const openMistakes=()=>[]; /* 'My mistakes' removed (Dec 2026) — data is kept but not shown */
 /* ---- motivation: stars + weeks in a row ---- */
 const weekNo=t=>Math.floor((t/DAY+3)/7);
 function addStars(n){S.stars=(S.stars||0)+n;S.weeks=S.weeks||[];const w=weekNo(now());if(!S.weeks.includes(w))S.weeks.push(w)}
@@ -1121,7 +1159,7 @@ let gameTimer=null;
 
 /* =================== ROUTING =================== */
 const TABS=[['home','🏠 Home'],['grammar','📐 Grammar'],['words','🧠 Words'],['homework','✏️ Homework']];
-const TTABS=[['students','👥 Students'],['materials','📚 Materials'],['check','🗣 Word check'],['games','🎮 Games'],['cal','📅 Schedule']];
+const TTABS=[['students','🏠 Home'],['_list','👥 Students'],['materials','📚 Materials'],['check','🗣 Word check'],['cal','📅 Schedule']];
 let cur='teacher', tTab='students', gTopic=null, sess=null, game=null, wFilter='all', studyMode='mixed', tc=null, selGroups=[], attOpen=null, tFilter='all';
 let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e8776b', drawShape='free';
 /* soft colours; the last two are see-through highlighters */
@@ -1148,7 +1186,7 @@ let navOn=false;
 const NAVK=()=>'eo-nav-'+KEY;
 function navSave(){if(!navOn)return;try{
   sessionStorage.setItem(NAVK(),JSON.stringify({cur,tTab,sSec,wSec,mCourse,matCourse,tLesson,tGrammar,gTopic,book:tBook?tBook.id:null,bl:tBL&&tBL.id||null,y:window.scrollY}));
-  if(location.hash.slice(1)!==cur)history.replaceState(null,'','#'+cur)}catch(e){}}
+  if(location.hash.slice(1)!==cur)history.replaceState(history.state,'','#'+cur)}catch(e){}}
 function navLoad(){try{const n=JSON.parse(sessionStorage.getItem(NAVK())||'null');if(!n)return null;
   const okCur=[...TABS.map(t=>t[0]),'teacher'].includes(n.cur)&&!(EO.role==='student'&&n.cur==='teacher');
   if(okCur&&(!location.hash||location.hash.slice(1)===n.cur))cur=n.cur;
@@ -1173,10 +1211,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fs],[data-
   if(b.dataset.fs)fsToggle(document.getElementById(b.dataset.fs));else fsToggle(b.closest('.fsbox'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const f=document.querySelector('.fsbox.fakefs');if(f)fsToggle(f)}});
 /* Teacher view ⇄ Student view (only the teacher ever sees it) */
-const pvToggle=t=>`<div class="pvseg" role="group" aria-label="View"><button data-vw="t" class="${t?'on':''}">👩‍🏫 Teacher view</button><button data-vw="s" class="${t?'':'on'}" title="${t?'See the page as the student sees it':'You are seeing the student’s page'}">👁 Student view</button></div>`;
+const pvToggle=t=>`<div class="pvseg mini" role="group" aria-label="View"><button data-vw="t" class="${t?'on':''}" title="Teacher view" aria-label="Teacher view">👩‍🏫</button><button data-vw="s" class="${t?'':'on'}" title="${t?'Student view — see the page as the student sees it':'You are seeing the student’s page'}" aria-label="Student view">👁</button></div>`;
 function draw(){
   if(EO.role==='student'&&cur==='teacher')cur='home';
-  {let pb=$('#pvTog');const on=EO.role!=='student'&&cur!=='teacher';if(on&&!pb){pb=document.createElement('div');pb.id='pvTog';$('#tabs').before(pb)}
+  {let pb=$('#pvTog');const on=false;if(on&&!pb){pb=document.createElement('div');pb.id='pvTog';$('#tabs').before(pb)}
    if(pb){pb.hidden=!on;if(on){pb.innerHTML=pvToggle(false);pb.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{if(b.dataset.vw==='t'){cur='teacher';draw();window.scrollTo(0,0)}})}}}
   clearInterval(gameTimer);setTimeout(()=>{try{todoBadge()}catch(e){}},0);
   const teacher=cur==='teacher';
@@ -1187,13 +1225,14 @@ function draw(){
   $('#mydict').hidden=!teacher;
   const tabs=$('#tabs');
   if(teacher){
-    tabs.innerHTML=TTABS.map(([k,l])=>`<button data-tt="${k}" class="${tTab===k?'on':''}">${l}</button>`).join('')+`<button class="more" id="moreBtn" aria-label="More" title="More">⋯</button>`;
-    tabs.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tTab=b.dataset.tt;resetSub();draw();window.scrollTo(0,0)});
+    tabs.innerHTML=TTABS.map(([k,l])=>`<button data-tt="${k}" class="${k==='_list'?(slOpen&&tTab==='students'?'on':''):(tTab===k&&!(k==='students'&&slOpen)?'on':'')}">${l}</button>`).join('')+`<button class="more" id="moreBtn" aria-label="More" title="More">⋯</button>`;
+    tabs.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{const k=b.dataset.tt;if(k==='_list'){if(tTab!=='students'){tTab='students';resetSub()}slOpen=!slOpen;draw();return}tTab=k;slOpen=false;sSec=null;resetSub();draw();window.scrollTo(0,0)});
     $('#moreBtn').onclick=e=>{e.stopPropagation();const m=$('#moreMenu');m.hidden=!m.hidden;const r=$('#moreBtn').getBoundingClientRect();m.style.top=(r.bottom+scrollY+4)+'px';m.style.left=Math.max(8,r.right+scrollX-200)+'px'};
   } else {
     const due=dueWords().length;
     tabs.innerHTML=TABS.map(([k,l])=>{let b='',cls=cur===k?'on':'';if(k==='words'&&due)b=`<span class="badge">${due}</span>`;if(k==='homework'&&hwOpen()){b='<span class="badge pulse">!</span>';cls+=' hot'}return `<button data-t="${k}" class="${cls}">${l}${b}</button>`}).join('');
     tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+    if(EO.role!=='student'){const w=document.createElement('span');w.style.cssText='margin-left:auto;align-self:center';w.innerHTML=pvToggle(false);tabs.appendChild(w);w.querySelector('[data-vw="t"]').onclick=()=>{cur='teacher';draw();window.scrollTo(0,0)}}
   }
   const app=$('#app');
   if(teacher&&!S&&!['roster','backup','materials','games','cal'].includes(tTab)){app.innerHTML=`<div class="card" style="max-width:620px;margin:30px auto;text-align:center"><h2>👋 Welcome to your teacher's room</h2><p>There are no students here yet. Move everything from the prototype with a backup file, or add students one by one.</p><div class="row" style="justify-content:center"><button class="btn" id="e0b">💾 Move a backup</button><button class="btn ghost" id="e0r">👥 Add students</button></div></div>`;$('#e0b').onclick=()=>{tTab='backup';draw()};$('#e0r').onclick=()=>{tTab='roster';draw()};return}
@@ -1331,9 +1370,9 @@ function groupChips(attr){
 function bindGroupChips(app,attr){app.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{const k=b.dataset[attr];selGroups=selGroups.includes(k)?selGroups.filter(x=>x!==k):[...selGroups,k];draw()})}
 const selWords=()=>selGroups.length?S.words.filter(w=>selGroups.includes(dateKey(w.added))):S.words;
 function wordRow(w,ua){
-  return `<tr><td><button class="speak sm" data-s="${esc(w.term)}" aria-label="Listen">🔊</button> <b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''} — <span style="font-weight:700;color:var(--pri)">${esc(w.ua)}</span>${w.def?`<div class="defsm">📖 ${esc(w.def)}</div>`:''}${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td>
+  return `<tr><td><button class="speak sm" data-s="${esc(w.term)}" aria-label="Listen">🔊</button> <b>${esc(w.term)}</b> ${w.ipa?`<span class="ipa">/${esc(w.ipa)}/</span>`:''}<span class="wdash"> — </span><span class="wtr">${esc(w.ua)}</span>${w.def?`<div class="defsm">📖 ${esc(w.def)}</div>`:''}${w.ctx?`<div class="ctx">“${esc(w.ctx)}”</div>`:''}</td>
    <td><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${w.box>=i?'f':''}"></i>`).join('')}</span><div><span class="pill ${strength(w)}">${ua?SLABEL_UA[strength(w)]:SLABEL[strength(w)]}</span></div></td>
-   <td class="muted" style="font-size:14px">${nextLabel(w,ua)}</td></tr>`}
+   <td class="muted wnext" style="font-size:14px">${nextLabel(w,ua)}</td></tr>`}
 let mx=null;
 /* ---- My mistakes: grouped by topic, with the rule, the task's instruction and a hint ---- */
 const nT=t=>norm(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -2117,7 +2156,7 @@ function openReport(){
 
 /* =================== TEACHER: STUDENTS =================== */
 
-const SECS=[['programme','📘','Programme'],['homework','✏️','Homework'],['dictionary','🧠','Vocabulary'],['grammar','📐','Grammar'],['schedule','📅','Schedule'],['mistakes','🔁','Mistakes'],['results','📊','Lesson results'],['cleanup','🧹','Clean up']];
+const SECS=[['programme','📘','Programme'],['homework','✏️','Homework'],['dictionary','🧠','Vocabulary'],['grammar','📐','Grammar']];
 function sh(k){return sSec===k?'':'hidden'}
 /* ---- the student's grammar: topics they have, rules to read as homework, add a topic ---- */
 function grammarSecHTML(){const L=S.assigned.grammar,rd=id=>(S.reads||[]).filter(r=>r.gram===id).slice(-1)[0];
@@ -2138,7 +2177,7 @@ function cleanupHTML(){const nm=esc(me().name),del='🗑 Delete';
     ${S.hw&&S.hw.status!=='none'?row('Current: '+esc(hwMeta(S.hw).title),S.hw.status==='submitted'?'submitted':'not sent yet',B('data-cl-hwcur','🗑 Delete (the student loses it)')):'<p class="muted" style="margin:0 0 6px">No current homework.</p>'}
     ${hist.length?`<details open><summary>Previous homework · ${hist.length}</summary>${hist.map((h,i)=>({h,i})).reverse().map(({h,i})=>row(esc(h.title),`${fmtD(h.at,'en-GB')} · ${h.status==='submitted'?'done':'not done'}${h.score!=null?` · ${h.score}%`:''}`,B(`data-cl-hw="${i}"`))).join('')}</details>`:''}</div>
    <div class="card"><h3>🧠 Words · ${S.words.length}</h3>
-    ${gs.length?gs.map(g=>row(`📅 ${esc(groupLabel(g,'en-GB'))}`,`${g.words.length} words${g.lessons.length?' · '+g.lessons.map(esc).join(', '):''}`,`<span class="row" style="gap:6px;flex-wrap:nowrap">${B(`data-cl-gprog="${g.key}"`,'↺ Progress')}${B(`data-cl-group="${g.key}"`)}</span>`)).join(''):'<p class="muted">No words.</p>'}
+    ${gs.length?gs.map(g=>row(`📅 ${esc(groupLabel(g,'en-GB'))}`,`${g.words.length} words`,`<span class="row" style="gap:6px;flex-wrap:nowrap">${B(`data-cl-gprog="${g.key}"`,'↺ Progress')}${B(`data-cl-group="${g.key}"`)}</span>`)).join(''):'<p class="muted">No words.</p>'}
     ${S.words.length?`<div class="row" style="margin-top:8px">${B('data-cl-allprog','↺ Reset progress of all words')}</div>`:''}
     <p class="muted" style="font-size:13px;margin-bottom:0">↺ Progress = the words stay, but the student learns them again from the start.</p></div>
    <div class="card"><h3>🔁 Mistakes · ${(S.mistakes||[]).length} &nbsp; ⭐ Stars · ${S.stars||0}</h3><div class="row">${B('data-cl-mist','🗑 Delete all mistakes')}${B('data-cl-stars','↺ Stars to 0')}${B('data-cl-checks','🗑 Word-check history')}</div></div>`}
@@ -2193,12 +2232,13 @@ function vStudents(app){
     const L=courseLessons(C),view=S.progView||(L.length||!booksOf(C.id).length?'lessons':'book'),rowOf=(l,tag)=>{const s2=S.log[l.id]?'done':l.ready?'ready':'todo';return `<div class="lp ${s2}"><span class="dot"></span><div style="flex:1">${tag?`<span class="lp-tag">${tag}</span>`:''}${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}<b>${esc(l.title)}</b><small>${s2==='done'?'taught '+fmtD(S.log[l.id].at,'en-GB'):s2==='ready'?'ready':'not prepared yet — send the coursebook pages to Claude'}</small></div>${l.ready?`<button class="btn sm ${s2==='done'&&tag!=='Next'?'ghost':''}" data-lesson="${l.id}">▶ ${s2==='done'?'Open again':'Start lesson'}</button>`:''}</div>`};
     const xRow=x=>`<div class="lp xlp ${S.log['up:'+x.id]?'done':'ready'}"><span class="xtag">➕ Extra</span><div style="flex:1"><b>${esc(x.title)}</b>${S.log['up:'+x.id]?`<small>used ${fmtD(S.log['up:'+x.id].at,'en-GB')}</small>`:''}</div><button class="btn ghost sm" data-lesson="up:${x.id}">▶ Open</button></div>`,xRows=lid=>extrasOf(C,lid).map(xRow).join('');
     let ci=-1;L.forEach((l,i)=>{if(S.log[l.id]&&(ci<0||S.log[l.id].at>S.log[L[ci].id].at))ci=i});
-    const trio=ci<0?[[L[0],'Next']]:[[L[ci-1],'Previous'],[L[ci],'Current'],[L[ci+1],'Next']];
+    /* newest on top: next → current → previous */
+    const trio=ci<0?[[L[0],'Next']]:[[L[ci+1],'Next'],[L[ci],'Current'],[L[ci-1],'Previous']];
     const nb=booksOf(C.id).length,nx=exsOf(C.id).length;
     const seg=`<div class="seg progseg"><button class="${view==='lessons'?'on':''}" data-pv="lessons">🌐 Lessons · ${L.length}</button><button class="${view==='book'?'on':''}" data-pv="book">📖 Book${nb?' · '+nb:''}${nx?' · 🧩 '+nx:''}</button></div>`;
     if(view==='lessons'){
     prog=seg+(L.length?`<div class="lesson-path">${trio.filter(x=>x[0]).map(([l,t])=>rowOf(l,t)+(t==='Current'?xRows(l.id):'')).join('')}</div>
-      ${L.length>trio.filter(x=>x[0]).length||upOf(C.id).some(x=>x.extra)?`<details class="dgroup" style="margin-top:8px"><summary><b>All lessons · ${L.length}</b></summary><div class="lesson-path" style="padding:0 10px 10px">${L.map(l=>rowOf(l,'')+xRows(l.id)).join('')}${orphanExtras(C).map(xRow).join('')}</div></details>`:''}`:'<p class="muted">No lessons in this programme yet. Upload them in Materials → this programme → 🌐 Uploaded lessons.</p>');
+      ${L.length>trio.filter(x=>x[0]).length||upOf(C.id).some(x=>x.extra)?`<details class="dgroup" style="margin-top:8px"><summary><b>All lessons · ${L.length}</b></summary><div class="lesson-path" style="padding:0 10px 10px">${orphanExtras(C).map(xRow).join('')}${[...L].reverse().map(l=>rowOf(l,'')+xRows(l.id)).join('')}</div></details>`:''}`:'<p class="muted">No lessons in this programme yet. Upload them in Materials → this programme → 🌐 Uploaded lessons.</p>');
     prog+=`
       ${(C.links||[]).length?`<h4 style="margin:14px 0 6px;font-family:var(--head);font-weight:600">Programme materials</h4><div class="row">${C.links.map(l=>`<a class="chipbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Open in a new tab. Students can't see these until they are moved onto the platform as lessons.</p>`:''}`;
     } else prog=seg+(nb||nx?bookBlock(C.id,true)+exBlock(C.id,true):'<p class="muted">No books for this programme yet. Upload a PDF or screenshots in Materials → this programme → 📖 Books.</p>');
@@ -2212,17 +2252,21 @@ function vStudents(app){
      ${STUDENTS.map(x=>{const h=DB.students[x.id].hw;return `<button class="${x.id===DB.cur?'on':''}" data-st="${x.id}"><b>${esc(x.name)}</b>${h.status==='assigned'?' <span title="homework assigned">✏️</span>':h.status==='submitted'?' <span title="homework submitted">✅</span>':''}</button>`}).join('')}</div><button class="btn ghost sm" id="slM" style="margin-top:6px">⚙️ Manage students</button>
    </aside>
    <section>
-    <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" id="slT" aria-expanded="${slOpen}" title="Choose a student (Alt+S)">👥 Change student</button><h2 style="margin-right:auto">${isSelf()?'👩‍🏫 My page':esc(st.name)}</h2>${isSelf()?'':'<button class="btn ghost sm" id="repBtn">📄 Report for parents</button>'}${pvToggle(true)}</div>
+    <div class="row" style="margin-bottom:14px"><h2 class="stname" style="margin-right:auto">${isSelf()?'👩‍🏫 My page':esc(st.name)}</h2>${pvToggle(true)}</div>
     ${isSelf()?'<p class="selfnote">Your own space. Open lessons and try the exercises, keep your own words and practise them like a student (👁 Student view) — nothing here is seen by students or counts for them.</p>':''}
 
     ${secNav()}<div class="ssec" ${sh('programme')}><div class="card"><div class="row"><h3 style="margin-right:auto">📘 Programme</h3>
       <select id="courseSel" class="gap" style="font-size:15px"><option value="">— not selected —</option>${LIB.courses.filter(cc=>!cc.hidden).map(cc=>`<option value="${cc.id}" ${cc.id===S.course?'selected':''}>${esc(cc.title)}</option>`).join('')}</select></div>${prog}</div>
 
-    </div><div class="ssec" ${sh('homework')}>${hwCard()}${readsCard()}</div><div class="ssec" ${sh('dictionary')}>
+    </div><div class="ssec" ${sh('homework')}>
+    <div class="card"><div class="row"><h3 style="margin-right:auto">🏠 Give homework</h3>${S.course?`<button class="btn ghost sm" id="hwFromProg">📘 Open the programme — lessons, books, exercises</button>`:''}</div>
+     <p class="muted" style="font-size:13px;margin:0 0 8px">Words to learn · an exercise or a lesson page from the programme (in the programme each exercise has 🏠 Homework) · a grammar rule to read (📐 Grammar → 🏠) · a text to read from a book (✂️ Clip → 📖)</p>
+     ${wordHwTeacherCard()}</div>
+    ${hwCard()}${readsCard()}</div><div class="ssec" ${sh('dictionary')}>
 
-    <div class="card"><div class="row"><h3 style="margin-right:auto">🧠 Vocabulary</h3><button class="btn sm" data-addword>➕ Word</button><button class="btn ghost sm" id="toGames">🎮 Games</button><button class="btn acc sm" id="toCheck">🗣 Check words</button></div>
+    <div class="card"><div class="row"><h3 style="margin-right:auto">🧠 Vocabulary</h3><button class="btn ghost sm" data-addword>➕ Word</button></div>
+     <div class="vtiles"><button class="vtile acc" id="toCheck"><span>🗣</span><b>Check words</b><small>flash cards in the lesson</small></button><button class="vtile" id="toGames"><span>🎮</span><b>Games</b><small>with these words</small></button><button class="vtile" id="toWordHw"><span>🏠</span><b>Words as homework</b><small>${S.wordHw&&!S.wordHw.done?'given — see Homework':'in the Homework section'}</small></button></div>
      <div class="row" style="margin:8px 0"><span class="pill strong">${c.strong} strong</span><span class="pill learning">${c.learning} learning</span><span class="pill new">${c.new} new</span><span class="pill warn">${S.words.filter(isWeak).length} difficult</span>${dups.length?`<span class="dupe">${dups.length} duplicates</span>`:''}</div>
-     ${wordHwTeacherCard()}
      <p class="muted" style="font-size:13px;margin:0 0 6px">Reviews are counted in practice sessions, not days: a session is a day the student opened the trainer (several times a day = one session). ✔ → the word comes back next session, then in 2, 4 and 8 sessions; 5 correct in a row = learned. A mistake → next session.</p>
      <div class="row" style="margin-bottom:6px">${[['all','All'],['weak','Difficult'],['dups','Duplicates']].map(([k,l])=>`<button class="mode ${tFilter===k?'on':''}" data-tf="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join('')}</div>
      ${gs.map(g=>{const list=g.words.filter(fl);return list.length?`<details class="dgroup" ${tFilter!=='all'||g===gs[0]?'open':''}><summary><b>📅 ${esc(groupLabel(g,'en-GB'))}</b><span class="muted">${list.length} words</span></summary>
@@ -2231,24 +2275,21 @@ function vStudents(app){
      <p class="muted" style="font-size:13px">Tip: during a lesson just select a word in the text — an “+ add to vocabulary” button appears.</p>
     </div>
 
-    </div><div class="ssec" ${sh('schedule')}>${schedCard()}</div>
-
-    <div class="ssec" ${sh('mistakes')}>${mistakesCard()}</div>
-
-    <div class="ssec" ${sh('results')}><div class="card"><h3>📊 Lesson results</h3>
-      ${lessonsDone.length?lessonsDone.map(id=>lessonResultBlock(id)).join(''):'<p class="muted">No lessons yet.</p>'}</div></div>
+    </div>
     <div class="ssec" ${sh('grammar')}>${sSec==='grammar'?grammarSecHTML():''}</div>
     <div class="ssec" ${sh('cleanup')}>${sSec==='cleanup'?cleanupHTML():''}</div>
 
    </section></div>`;
   if(sSec==='cleanup')bindCleanup(app);
+  if($('#toWordHw'))$('#toWordHw').onclick=()=>{sSec='homework';draw();window.scrollTo(0,0)};
+  if($('#hwFromProg'))$('#hwFromProg').onclick=()=>{tTab='materials';mCourse=S.course;tLesson=null;draw();window.scrollTo(0,0)};
   if(sSec==='grammar'){
     app.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{tGrammar=b.dataset.gopen;practiceSet=null;draw();window.scrollTo(0,0)});
     app.querySelectorAll('[data-grm]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Remove?';return}S.assigned.grammar=S.assigned.grammar.filter(x=>x!==b.dataset.grm);save();draw()});
     if($('#gAddGo'))$('#gAddGo').onclick=()=>{const v=$('#gAddSel').value;if(!v)return;if(!S.assigned.grammar.includes(v))S.assigned.grammar.push(v);if($('#gAddHw').checked){S.reads=S.reads||[];S.reads.push({id:'rd'+Date.now().toString(36),title:gTitle(v)||'Grammar',gram:v,instr:'Read the rule carefully — you can practise it afterwards.',parts:[],at:now(),done:0})}save();toast(`📐 ${gTitle(v)} → ${me().name}`);draw()}}
   app.querySelectorAll('[data-rddel]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure?';return}S.reads=(S.reads||[]).filter(r=>r.id!==b.dataset.rddel);save();draw()});
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.st);selGroups=[];openRes=null;tFilter='all';slOpen=false;sSec=null;draw();window.scrollTo(0,0)});
-  $('#slT').onclick=()=>{slOpen=true;draw()};$('#slX').onclick=$('#sDrop').onclick=()=>{slOpen=false;draw()};$('#slM').onclick=()=>{slOpen=false;tTab='roster';draw()};
+  $('#slX').onclick=$('#sDrop').onclick=()=>{slOpen=false;draw()};$('#slM').onclick=()=>{slOpen=false;tTab='roster';draw()};
   app.querySelectorAll('.pvseg [data-vw="s"]').forEach(b=>b.onclick=()=>go('home'));
   $('#courseSel').onchange=e=>{S.course=e.target.value||null;save();draw()};
   app.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>openLessonFor(b.dataset.lesson));
@@ -2263,11 +2304,10 @@ function vStudents(app){
     $('#weIpa').onclick=()=>{$('#weI').value=ipaOf($('#weT').value.trim())||$('#weI').value};
     document.querySelectorAll('.wedit input,.wedit textarea').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&i.tagName==='INPUT'){e.preventDefault();$('#weSave').click()}if(e.key==='Escape')$('#weX').click()})}
   app.querySelectorAll('[data-wimg]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const w=W(b.dataset.wimg);w.img=await imgToData(f,360);save();toast('Picture added');draw()}catch(e){toast('Failed')}};inp.click()});
-  bindSched(app);bindMistakes(app);
-  if($('#repBtn'))$('#repBtn').onclick=openReport;
+  try{bindSched(app)}catch(e){}try{bindMistakes(app)}catch(e){}
   app.querySelectorAll('[data-today]').forEach(b=>b.onclick=()=>{selectStudent(b.dataset.today);draw();window.scrollTo(0,0)});
   app.querySelectorAll('[data-delw]').forEach(b=>b.onclick=()=>{S.words=S.words.filter(w=>w.id!==b.dataset.delw);save();toast('Word deleted');draw()});
-  bindResultBlocks(app);
+  try{bindResultBlocks(app)}catch(e){}
   bindBookBits(app);
   bindHwCard(app);
   bindAddWords(app);
@@ -2447,21 +2487,48 @@ function courseGroups(){
   const own=cs.filter(c=>!used.has(c.id));if(own.length)out.push({name:'Own programmes',color:'#868e96',items:own});
   return out;
 }
+/* a programme opens as a few "windows": Books · Lessons · Exercises · Homework. Only the open window is shown, and long lists stay folded */
+let matWin=null;
+const exRef=x=>{const b=x.src&&x.src.book?(DB.books||[]).find(k=>k.id===x.src.book):null;return {lesson:x.ref||'',page:x.src&&x.src.page?x.src.page:null,book:b}};
+function exRowHTML(x,inBook){const r=exRef(x);
+  return `<div class="hwitem exrow" data-q="${esc((x.title+' '+(x.ref||'')+' '+(r.page?'p'+r.page:'')).toLowerCase())}"><span style="flex:1">${r.lesson?`<span class="lcode">${esc(r.lesson)}</span> `:''}${r.page&&!/p\.\s*\d/.test(x.title)?`<small class="muted">p. ${r.page} · </small>`:''}${esc(x.title||'Exercise')} <small class="muted">${(EXT.find(t=>t[0]===x.type)||[,''])[1]}${!inBook&&r.book?' · 📖 '+esc(r.book.title):''}</small></span><button class="iconbtn" data-explay="${x.id}" title="Open" aria-label="Open">▶</button><button class="iconbtn" data-exedit="${x.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-exdel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>`}
+const byPage=(a,b)=>((a.src&&a.src.page)||0)-((b.src&&b.src.page)||0)||(a.ref||'').localeCompare(b.ref||'',undefined,{numeric:true});
+function matSearch(id,ph){return `<input class="msearch" data-msearch="${id}" placeholder="🔍 ${ph}" aria-label="${ph}">`}
 function courseDetail(c){
   if(!c){mCourse=null;return''}
   const st=STUDENTS.filter(x=>DB.students[x.id].course===c.id);
   const its=(DB.hwBank||[]).filter(x=>x.course===c.id);
-  return `<div class="row" style="margin:0 0 12px"><h2 style="margin:0 auto 0 0">📘 ${esc(c.title)}</h2>${c.note?`<span class="muted">${esc(c.note)}</span>`:''}${c.own?`<button class="btn ghost sm" id="ncRen">✏️ Rename</button><button class="btn ghost sm" id="ncDel">🗑 Delete</button>`:''}</div>
-   <div class="cdetail">
-    <div class="card"><h3>👥 Students</h3><div class="row">${st.map(x=>`<span class="pill">${esc(x.name)}</span>`).join('')||'<span class="muted">no students yet</span>'}</div>
-     <select class="gap" data-link="${c.id}" style="font-size:14px;margin-top:10px"><option value="">+ connect a student…</option>${STUDENTS.filter(x=>DB.students[x.id].course!==c.id).map(x=>`<option value="${x.id}">${esc(x.name)}${DB.students[x.id].course?' (now: '+esc((LIB.courses.find(k=>k.id===DB.students[x.id].course)||{}).title||'')+')':''}</option>`).join('')}</select></div>
-    <div class="card"><h3>🌐 Lessons</h3>
-     ${c.lessons.filter(l=>l.ready).length?`<div class="row">${c.lessons.filter(l=>l.ready).map(l=>`<button class="linkbtn" data-lesson="${l.id}">▶ ${esc(l.title)}</button>`).join('')}</div>`:''}
-     ${(c.links||[]).length?`<div class="row" style="margin-top:6px">${c.links.map(l=>`<a class="linkbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div>`:''}
-     ${upCourseBlock(c.id)}${exBlock(c.id,false).replace(/<div class="row" style="margin-top:8px"><b style="margin-right:auto">🧩 Exercises[\s\S]*$/,'</div>')}</div>
-    <div class="card"><h3>📖 Book & exercises</h3>${bookBlock(c.id,false)}${(()=>{const h=exBlock(c.id,false);const i=h.indexOf('<div class="row" style="margin-top:8px"><b style="margin-right:auto">🧩 Exercises');return i<0?'':'<div class="hwbank">'+h.slice(i)})()}</div>
-    <div class="card"><div class="hwbank" style="border:0;padding:0;margin:0"><div class="row"><h3 style="margin:0 auto 0 0">📝 Homework · ${its.length}</h3><button class="btn ghost sm" data-hwadd="${c.id}">➕ Add</button></div>${its.map(x=>`<div class="hwitem"><span>${x.type==='html'?'🌐':x.type==='ex'?'🧩':'📷'} ${esc(x.title)}${x.type==='html'&&x.html.keep?` <small class="muted">(${x.html.keep.length} exercises)</small>`:''}</span><button class="iconbtn" data-hwprev="${x.id}" title="Preview" aria-label="Preview">👁</button><button class="iconbtn" data-hwdel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>`).join('')||'<p class="muted" style="margin:8px 0 0">No homework saved yet.</p>'}</div></div>
-   </div>`;
+  const bs=booksOf(c.id),xs=exsOf(c.id),ups=upOf(c.id),ready=c.lessons.filter(l=>l.ready),bls=blsOf(c.id),cs=cardsOf(c.id);
+  const W=[['books','📖','Books',bs.length],['lessons','🌐','Lessons',ups.filter(x=>!x.extra).length+ready.length+bls.length],['ex','🧩','Exercises',xs.length],['hw','📝','Homework',its.length]];
+  let body='';
+  if(matWin==='books'){
+    body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">📖 Books</h3><label class="btn sm upl">➕ Add a book (PDF / screenshots)<input type="file" data-bkup="${c.id}" accept="application/pdf,image/*" multiple hidden></label></div>
+     ${bs.map(b=>{const bx=xs.filter(x=>x.src&&x.src.book===b.id).sort(byPage);return `<div class="mbook"><div class="hwitem"><span style="flex:1">${b.type==='pdf'?'📕':'🖼'} <b>${esc(b.title)}</b> <small class="muted">${b.pages} p.</small></span>${EO.role==='teacher'?(b.drive?'<span class="iconbtn" title="Saved on your Drive" aria-label="On Drive">☁️</span>':`<button class="btn ghost sm" data-bkdrive="${b.id}" title="Save to your Drive so it opens on your other devices">☁️ Drive</button>`):''}<button class="btn sm" data-book="${b.id}">▶ Open</button>${b.type==='images'?`<label class="iconbtn" title="Add pages" aria-label="Add pages">＋<input type="file" data-bkmore="${b.id}" accept="image/*" multiple hidden></label>`:''}<button class="iconbtn" data-bkdel="${b.id}" title="Delete the book" aria-label="Delete">🗑</button></div>
+       ${bx.length?`<details class="dgroup mfold"><summary><b>🧩 Exercises from this book</b> <span class="muted">${bx.length}</span></summary><div class="mlist">${bx.length>8?matSearch('bk'+b.id,'Find: 7A, p. 23, title'):''}<div data-mlist="bk${b.id}">${bx.map(x=>exRowHTML(x,true)).join('')}</div></div></details>`:''}</div>`}).join('')||'<p class="muted">No books yet.</p>'}
+     ${cs.length?`<details class="dgroup mfold"><summary><b>📌 Rule cards</b> <span class="muted">${cs.length}</span></summary><div class="mlist">${cs.map(k=>`<div class="hwitem"><span style="flex:1"><img src="${k.img}" alt="" class="rcthumb"> ${esc(k.title)}</span><button class="iconbtn" data-rcv="${k.id}" title="Preview" aria-label="Preview">👁</button><button class="iconbtn" data-rcdel="${k.id}" title="Delete" aria-label="Delete">🗑</button></div>`).join('')}</div></details>`:''}</div>`;
+  } else if(matWin==='lessons'){
+    const C=c,main=courseLessons(C),orph=orphanExtras(C);
+    const rows=[...main].reverse().map(l=>{const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);if(!x&&!ex.length)return'';
+      return `<div class="mlrow" data-q="${esc(((l.code||'')+' '+l.title).toLowerCase())}">`+(x?upItemRow(x):`<div class="hwitem"><span>${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}${esc(l.title)}</span></div>`)+ex.map(e=>`<div class="xrow">${upItemRow(e)}</div>`).join('')+'</div>'}).join('');
+    body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">🌐 Lessons</h3><label class="btn sm upl">➕ Upload lessons (HTML)<input type="file" data-upc="${c.id}" accept=".html,text/html" multiple hidden></label><button class="btn ghost sm" data-blnew="${c.id}">🧱 Build a lesson</button></div>
+     ${ready.length||(c.links||[]).length?`<div class="row" style="margin:10px 0 0">${ready.map(l=>`<button class="linkbtn" data-lesson="${l.id}">▶ ${esc(l.title)}</button>`).join('')}${(c.links||[]).map(l=>`<a class="linkbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div>`:''}
+     ${rows?`<details class="dgroup mfold"><summary><b>Uploaded lessons</b> <span class="muted">${ups.filter(x=>!x.extra).length}${ups.some(x=>x.extra)?' + '+ups.filter(x=>x.extra).length+' extra':''}</span></summary><div class="mlist">${matSearch('up','Find a lesson: 2B, title')}<div data-mlist="up">${rows}</div></div></details>`:''}
+     ${orph.length?`<div class="xorph"><b>➕ Extras — choose their lesson with ✏️</b>${orph.map(upItemRow).join('')}</div>`:''}
+     ${bls.length?`<details class="dgroup mfold"><summary><b>🧱 Built lessons</b> <span class="muted">${bls.length}</span></summary><div class="mlist">${[...bls].reverse().map(l=>`<div class="hwitem"><span style="flex:1">${esc(l.title)} <small class="muted">${l.blocks.length} blocks</small></span><button class="iconbtn" data-blopen="${l.id}" title="Open" aria-label="Open">▶</button><button class="iconbtn" data-bledit="${l.id}" title="Edit" aria-label="Edit">✏️</button></div>`).join('')}</div></details>`:''}</div>`;
+  } else if(matWin==='ex'){
+    const groups=[...bs.map(b=>({t:'📖 '+b.title,k:'b'+b.id,items:xs.filter(x=>x.src&&x.src.book===b.id).sort(byPage)})),{t:'Other exercises',k:'other',items:xs.filter(x=>!(x.src&&x.src.book&&bs.some(b=>b.id===x.src.book)))}].filter(g=>g.items.length);
+    body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">🧩 Exercises</h3><button class="btn sm" data-exnew="${c.id}">➕ New exercise</button></div>
+     <p class="muted" style="font-size:13px;margin:6px 0 0">Exercises made on a book page are kept with their book and page. Give each one its lesson (7A) in ✏️ — then it is easy to find.</p>
+     ${xs.length>6?`<div style="margin-top:10px">${matSearch('ex','Find: 7A, p. 23, title')}</div>`:''}
+     <div data-mlist="ex">${groups.map(g=>`<details class="dgroup mfold" data-mg><summary><b>${esc(g.t)}</b> <span class="muted">${g.items.length}</span></summary><div class="mlist">${g.items.map(x=>exRowHTML(x,true)).join('')}</div></details>`).join('')||'<p class="muted">No exercises yet. Open a book and use ✏️ on a page, or ➕ New exercise.</p>'}</div></div>`;
+  } else if(matWin==='hw'){
+    body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">📝 Homework</h3><button class="btn sm" data-hwadd="${c.id}">➕ Add homework</button></div>
+     ${its.length?`<div class="mlist" style="margin-top:8px">${[...its].reverse().map(x=>`<div class="hwitem"><span style="flex:1">${x.type==='html'?'🌐':x.type==='ex'?'🧩':'📷'} ${esc(x.title)}</span><button class="iconbtn" data-hwprev="${x.id}" title="Preview" aria-label="Preview">👁</button><button class="iconbtn" data-hwdel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>`).join('')}</div>`:'<p class="muted">No homework saved yet.</p>'}</div>`;
+  }
+  return `<div class="row" style="margin:0 0 12px"><h2 style="margin:0 auto 0 0">📘 ${esc(c.title)}</h2>${c.own?`<button class="iconbtn" id="ncRen" title="Rename" aria-label="Rename">✏️</button><button class="iconbtn" id="ncDel" title="Delete the programme" aria-label="Delete">🗑</button>`:''}</div>
+   <div class="row mstud"><span class="muted">👥</span>${st.map(x=>`<span class="pill">${esc(x.name)}</span>`).join('')||'<span class="muted">no students</span>'}<select data-link="${c.id}" aria-label="Connect a student"><option value="">+ connect</option>${STUDENTS.filter(x=>DB.students[x.id].course!==c.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>
+   <div class="mwins">${W.map(([k,i,l,n])=>`<button class="mwt ${matWin===k?'on':''}" data-mwin="${k}"><span>${i}</span><b>${l}</b><small>${n}</small></button>`).join('')}</div>
+   ${body}`;
 }
 function vMaterials(app){
   if(tExEdit) return exEditView(app);
@@ -2488,7 +2555,10 @@ ${mCourse?'':LIB.courses.find(c=>c.id==='other').lessons.length?`<div class="car
     <label class="chk"><input type="checkbox" id="clLog"> 📊 Lesson history and exercise results</label>
     <label class="chk"><input type="checkbox" id="clMine"> 📝 My notes (personal word list)</label>
     <button class="btn acc" id="clGo" style="margin-top:8px">Clear</button></div>`}`;
-  app.querySelectorAll('[data-mcourse]').forEach(b=>b.onclick=()=>{mCourse=b.dataset.mcourse;draw();window.scrollTo(0,0)});
+  app.querySelectorAll('[data-mcourse]').forEach(b=>b.onclick=()=>{mCourse=b.dataset.mcourse;matWin=null;draw();window.scrollTo(0,0)});
+  app.querySelectorAll('[data-mwin]').forEach(b=>b.onclick=()=>{matWin=matWin===b.dataset.mwin?null:b.dataset.mwin;draw()});
+  app.querySelectorAll('[data-msearch]').forEach(i=>i.oninput=()=>{const q=i.value.trim().toLowerCase().replace(/^p\.?\s*/,'p');const L=app.querySelector(`[data-mlist="${i.dataset.msearch}"]`);if(!L)return;
+    L.querySelectorAll('.exrow,.mlrow').forEach(r=>{r.hidden=!!q&&!(r.dataset.q||'').includes(q)});L.querySelectorAll('[data-mg]').forEach(d=>{const any=[...d.querySelectorAll('.exrow')].some(r=>!r.hidden);d.hidden=!any;if(q)d.open=any})});
   if($('#ncOpen'))$('#ncOpen').onclick=()=>{ncOpen=!ncOpen;draw();setTimeout(()=>{const t=$('#ncT');if(t)t.focus()},0)};
   if($('#ncX'))$('#ncX').onclick=()=>{ncOpen=false;draw()};
   if($('#ncAdd')){const add=()=>{const t=$('#ncT').value.trim();if(!t){toast('Write the name');return}if(LIB.courses.some(c=>norm(c.title)===norm(t))){toast('There is already a programme with this name');return}
@@ -2497,7 +2567,7 @@ ${mCourse?'':LIB.courses.find(c=>c.id==='other').lessons.length?`<div class="car
   if($('#ncRen'))$('#ncRen').onclick=()=>{const c=(DB.myCourses||[]).find(x=>x.id===mCourse);if(!c)return;const t=prompt('New name for the programme:',c.title);if(!t||!t.trim())return;c.title=t.trim();syncCourses();save();draw()};
   if($('#ncDel'))$('#ncDel').onclick=()=>{const b=$('#ncDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='Sure? Its books, lessons and homework bank stay in Materials but lose their programme';return}
     const id=mCourse;DB.myCourses=(DB.myCourses||[]).filter(x=>x.id!==id);Object.values(DB.students).forEach(st=>{if(st.course===id)st.course=null});syncCourses();save();mCourse=null;toast('Programme deleted');draw()};
-  if($('#mBack'))$('#mBack').onclick=()=>{mCourse=null;matAdd=null;draw();window.scrollTo(0,0)};
+  if($('#mBack'))$('#mBack').onclick=()=>{if(matWin){matWin=null;draw();return}mCourse=null;matAdd=null;draw();window.scrollTo(0,0)};
   if($('#clGo'))$('#clGo').onclick=()=>{
     const hw=$('#clHw').checked,wd=$('#clWords').checked,lg=$('#clLog').checked,mn=$('#clMine').checked;
     if(!hw&&!wd&&!lg&&!mn){toast('Nothing ticked');return}
@@ -3252,7 +3322,8 @@ async function convertRegion(r){
   if(false){let any=false;out=out.map(s=>s.split(/(\([^)]*\))/).map((seg,i)=>i%2?seg:seg.replace(/\b([\w'’]+(?:\s*\/\s*[\w'’]+)+)\b/g,(m)=>{any=true;return'{'+m.split(/\s*\/\s*/).join('/')+'}'})).join(''));if(any)type='choose'}
   let img=null;try{const cv=await pageCanvas(1600);const sx=r.x*cv.width,sy=r.y*cv.height,sw=r.w*cv.width,sh=r.h*cv.height,sc=Math.min(1,1200/sw),o=document.createElement('canvas');o.width=Math.round(sw*sc);o.height=Math.round(sh*sc);const cx=o.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,o.width,o.height);cx.drawImage(cv,sx,sy,sw,sh,0,0,o.width,o.height);img=o.toDataURL('image/jpeg',.8)}catch(e){}
   const n=exsOf(b.course).filter(x=>x.src&&x.src.book===b.id&&x.src.page===tBook.page).length+1;
-  tExEdit={ex:{id:'ex'+Date.now().toString(36),course:b.course,title:`${b.title} · p. ${tBook.page}${n>1?' · '+n:''}`,type,instr,text:out.join('\n'),extra:'',img:null,src:{book:b.id,page:tBook.page,rect:r}},regionImg:img,back:{book:b.id,page:tBook.page},isNew:true,words:ls.length*4};
+  const near=exsOf(b.course).filter(x=>x.ref&&x.src&&x.src.book===b.id&&x.src.page<=tBook.page).sort((p,q)=>q.src.page-p.src.page)[0];
+  tExEdit={ex:{id:'ex'+Date.now().toString(36),course:b.course,title:`Ex. ${n} · p. ${tBook.page}`,ref:near?near.ref:'',type,instr,text:out.join('\n'),extra:'',img:null,src:{book:b.id,page:tBook.page,rect:r}},regionImg:img,back:{book:b.id,page:tBook.page},isNew:true,words:ls.length*4};
   draw();window.scrollTo(0,0);
 }
 
@@ -3441,7 +3512,7 @@ function exEditView(app){
    <div class="exedit"><div class="card">
     ${E.regionImg?`<details ${E.isNew?'open':''}><summary class="muted">📷 The page area you selected — compare with the text below${E.words<4?' (not much text was found — you can type it in)':''}</summary><img src="${E.regionImg}" alt="" class="eeimg"><label class="chk"><input type="checkbox" id="eeImg" ${ex.img?'checked':''}> Show this picture to the student above the exercise (for exercises with pictures)</label></details>`:''}
     <div class="field"><label for="eeT">Title</label><input id="eeT" value="${esc(ex.title)}"></div>
-    <div class="row" style="gap:8px;align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="eeC">Programme</label><select id="eeC">${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===ex.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div></div>
+    <div class="row" style="gap:8px;align-items:flex-end"><div class="field" style="width:130px;margin:0"><label for="eeL">Lesson</label><input id="eeL" value="${esc(ex.ref||'')}" placeholder="7A"></div>${ex.src&&ex.src.page?`<span class="pill" style="margin-bottom:8px">p. ${ex.src.page}</span>`:''}<div class="field" style="flex:1;margin:0"><label for="eeC">Programme</label><select id="eeC">${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===ex.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div></div>
     <div class="seg eetypes" style="margin:12px 0 6px;flex-wrap:wrap">${EXT.map(([k,l])=>`<button type="button" class="${ex.type===k?'on':''}" data-et="${k}">${l}</button>`).join('')}</div>
     <p class="muted eehelp">${EXHELP[ex.type]}</p>
     ${ex.type==='choose'?`<div class="row" style="margin:-4px 0 10px"><button class="btn sm" id="eeMk">🔘 Make options from the selected words</button><button class="btn ghost sm" id="eeAuto">🔍 Find options automatically</button></div><p class="muted" style="font-size:12px;margin:-6px 0 10px">Select the options in the text below (e.g. <code>was were</code> or <code>a) go b) went</code>) and press 🔘 — they become clickable choices.</p>`:''}
@@ -3456,12 +3527,12 @@ function exEditView(app){
    <div class="card"><div class="row"><h3 style="margin-right:auto">👁 Preview — as the student sees it</h3><button class="btn ghost sm" id="eePres">⛶ Present</button><button class="btn ghost sm" id="eeGame">🎮 Game</button></div><p class="muted" style="font-size:13px;margin:0 0 8px">✍️ Do the exercise here yourself, correctly — then save your answers as the key.</p><div id="eePrev" class="explayer"></div>
     <div class="row" style="margin-top:8px"><button class="btn sm" id="eeSaveKey">💾 Save my answers as the key</button>${keyless?`<span class="pill warn">${keyless} without an answer</span>`:''}</div>
     <div class="row" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px"><button class="btn acc sm" id="eeHw">✏️ Save & homework for ${esc(me().name)}</button><button class="btn ghost sm" id="eeBank">📝 Save & add to programme Homework</button></div></div></div>`;
-  const upd=()=>{ex.title=$('#eeT').value;ex.course=$('#eeC').value;ex.instr=$('#eeI').value;
+  const upd=()=>{ex.title=$('#eeT').value;ex.ref=($('#eeL')?$('#eeL').value.trim():ex.ref||'');ex.course=$('#eeC').value;ex.instr=$('#eeI').value;
     if($('#eeML')){const L=$('#eeML').value.split('\n').map(s=>s.trim().replace(/^\(?\d{1,2}[.)]?\s+/,'')).filter(Boolean),R=$('#eeMR').value.split('\n').map(s=>s.trim().replace(/^\(?[a-p][.)]\s*/i,'')).filter(Boolean);const K=L.map(()=>-1);($('#eeMK').value.match(/(\d{1,2})\s*[-.)]?\s*([a-p])/gi)||[]).forEach(m=>{const x=m.match(/(\d{1,2})\s*[-.)]?\s*([a-p])/i);const i=+x[1]-1,r=x[2].toLowerCase().charCodeAt(0)-97;if(i>=0&&i<L.length&&r<R.length)K[i]=r});ex.mL=L;ex.mR=R;ex.mK=K;ex.text=L.map((l,i)=>R.length?l+' = '+(R[K[i]>=0?K[i]:i]||R[i%R.length]):'').filter(Boolean).join('\n')}
     else ex.text=$('#eeX').value;
     if($('#eeB'))ex.box=$('#eeB').value;if($('#eeImg'))ex.img=$('#eeImg').checked?E.regionImg:null};
   const prev=()=>{upd();exPrevSt={A:exPrevSt.A||{}};exPlayer($('#eePrev'),ex,exPrevSt)};
-  ['#eeT','#eeI','#eeX','#eeB','#eeML','#eeMR','#eeMK','#eeImg','#eeC'].forEach(s=>{const e=$(s);if(e)e[e.type==='checkbox'||e.tagName==='SELECT'?'onchange':'oninput']=prev});
+  ['#eeT','#eeL','#eeI','#eeX','#eeB','#eeML','#eeMR','#eeMK','#eeImg','#eeC'].forEach(s=>{const e=$(s);if(e)e[e.type==='checkbox'||e.tagName==='SELECT'?'onchange':'oninput']=prev});
   app.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{upd();const was=ex.type;ex.type=b.dataset.et;if(ex.type==='choose'&&!/\{[^}]*\}/.test(ex.text)){const mc=makeChoices(ex.text);if(mc.n){ex.text=mc.text;toast(`Found ${mc.n} sets of options ✔ — now click the right ones in the preview`)}}if(ex.type==='cloze'&&!/\{[^}]*\}/.test(ex.text)){const cz=clozeFromText(ex.text);if(cz.n){ex.text=cz.text;toast(`Put the options into ${cz.n} gaps ✔ — now choose the right ones in the preview`)}else if(cz.found)toast(`Found options for ${cz.found} gaps, but no gaps in the text — write (1), (2)… where they go`)}if(ex.type==='match'&&was!=='match'){ex.mL=null}if(was==='match'&&ex.type!=='match'){ex.text=(ex.mL||[]).join('\n')||ex.text}exPrevSt={};draw()});
   if($('#eeMk'))$('#eeMk').onmousedown=e=>e.preventDefault();
   /* formatting: wraps the selection in the instructions or the exercise text */
@@ -3642,7 +3713,7 @@ function blView(app){
 function playEx(id){tBL={tmp:{title:exById(id).title,blocks:[{t:'ex',id}]}};blSt={};tTab='students';draw();window.scrollTo(0,0)}
 /* lists for the Programme card and Materials */
 function exBlock(course,forStudent){
-  const xs=exsOf(course),ls=blsOf(course);
+  const xs=[...exsOf(course)].reverse(),ls=[...blsOf(course)].reverse();
   if(forStudent){if(!xs.length)return'';
     return `${false?`<h4 style="margin:14px 0 6px;font-family:var(--head);font-weight:600">My lessons</h4><div class="row">${ls.map(l=>{const d=S.log['bl:'+l.id];return `<button class="linkbtn" data-blopen="${l.id}">🧱 ${esc(l.title)}${d?` <small class="muted">· ${fmtD(d.at,'en-GB')}</small>`:''}</button>`}).join('')}</div>`:''}
       ${xs.length?`<details class="dgroup" style="margin-top:8px"><summary><b>🧩 Exercises · ${xs.length}</b></summary><div style="padding:4px 12px 10px">${xs.map(x=>`<div class="hwitem"><span>${esc(x.title)} <small class="muted">${EXT.find(t=>t[0]===x.type)[1]}</small></span><button class="iconbtn" data-explay="${x.id}" title="Open with the student" aria-label="Open">▶</button><button class="iconbtn" data-exhw="${x.id}" title="Homework" aria-label="Homework">✏️</button></div>`).join('')}</div></details>`:''}`}
@@ -3736,7 +3807,7 @@ function libraryCard(){
 }
 function upCourseBlock(course){
   const C=LIB.courses.find(c=>c.id===course),all=upOf(course),main=courseLessons(C),orph=orphanExtras(C);
-  const rows=main.map(l=>{const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);if(!x&&!ex.length)return'';
+  const rows=[...main].reverse().map(l=>{const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);if(!x&&!ex.length)return'';
     return (x?upItemRow(x):`<div class="hwitem"><span>${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}${esc(l.title)}</span></div>`)+ex.map(e=>`<div class="xrow">${upItemRow(e)}</div>`).join('')}).join('');
   return `<div class="hwbank"><div class="row"><b style="margin-right:auto">🌐 Uploaded lessons · ${all.filter(x=>!x.extra).length}${all.some(x=>x.extra)?` <span class="muted" style="font-weight:400">+ ${all.filter(x=>x.extra).length} extra</span>`:''}</b><label class="btn ghost sm upl">➕ Upload<input type="file" data-upc="${course}" accept=".html,text/html" multiple hidden></label></div>
     <p class="muted" style="font-size:13px;margin:2px 0 8px">A file with “extra”, “practice” or “more” in its name becomes ➕ Extra to the lesson with the same number (2B). Change it with ✏️.</p>${rows}
@@ -4272,7 +4343,7 @@ function vCheck(app){
 }
 function startTC(words,label){tc={label,queue:shuffle(words).map(w=>w.id),i:0,shown:false,res:{}};draw()}
 function tcMark(r){
-  const w=W(tc.queue[tc.i]);tc.res[w.id]=r;w.tLast=r;w.seen=true;
+  const w=W(tc.queue[tc.i]);(tc.hist=tc.hist||[]).push({i:tc.i,id:w.id,prev:JSON.parse(JSON.stringify(w)),checks:S.checks.length});tc.res[w.id]=r;w.tLast=r;w.seen=true;
   if(r==='ok'){w.tOk++;schedule(w,true)}
   else if(r==='hint'){w.due=sessNo()+1}
   else{w.tFail++;w.box=0;w.due=sessNo()+1}
@@ -4280,13 +4351,17 @@ function tcMark(r){
   if(tc.i>=tc.queue.length){const ids=tc.queue;S.checks.push({at:now(),label:tc.label,ok:ids.filter(id=>tc.res[id]==='ok').length,total:ids.length,missed:ids.filter(id=>tc.res[id]!=='ok').map(id=>({term:W(id).term,r:tc.res[id]}))});tc.done=true}
   save();draw();
 }
+/* ↶ back to the previous word: its mark is taken back, the card opens again (answer showing) */
+function tcBack(){const h=(tc.hist||[]).pop();if(!h)return;const w=W(h.id);if(w){Object.keys(w).forEach(k=>{if(!(k in h.prev))delete w[k]});Object.assign(w,h.prev)}
+  delete tc.res[h.id];S.checks.length=h.checks;tc.i=h.i;tc.done=false;tc.shown=true;tc.h1=false;save();draw()}
 function drawTC(app){
   if(tc.done){
     const ids=tc.queue,ok=ids.filter(id=>tc.res[id]==='ok'),hint=ids.filter(id=>tc.res[id]==='hint'),fail=ids.filter(id=>tc.res[id]==='fail');
     const li=(arr,cls)=>arr.map(id=>`<li class="${cls}"><b>${esc(W(id).term)}</b> — ${esc(W(id).ua)}</li>`).join('');
     app.innerHTML=`<div class="card study"><h2>Check finished</h2><p class="def">${ok.length} / ${ids.length} — knows well</p>
       ${fail.length||hint.length?`<ul class="res-list">${li(fail,'bad')}${li(hint,'')}</ul><p class="muted">These words go back into the student's trainer for review.</p>`:'<p>Knows all the words 🎉</p>'}
-      <div class="rate">${fail.length+hint.length?`<button class="btn acc" id="again">Again, only these ${fail.length+hint.length}</button>`:''}<button class="btn ghost" id="fin">Done</button></div></div>`;
+      <div class="rate">${fail.length+hint.length?`<button class="btn acc" id="again">Again, only these ${fail.length+hint.length}</button>`:''}<button class="btn ghost" id="tcBackEnd">↶ Back to the last word</button><button class="btn ghost" id="fin">Done</button></div></div>`;
+    $('#tcBackEnd').onclick=tcBack;
     if($('#again'))$('#again').onclick=()=>startTC([...fail,...hint].map(W),tc.label+' · again');
     tcLiveEnd();$('#fin').onclick=()=>{tc=null;draw()};return;
   }
@@ -4296,22 +4371,35 @@ function drawTC(app){
    <div class="card study" style="max-width:640px">
     <div class="prog">${esc(tc.label)} · ${tc.i+1} / ${tc.queue.length}</div>
     <div class="bar"><i style="width:${tc.i/tc.queue.length*100}%;background:var(--pri)"></i></div>
-    <div class="flipcard ${tc.shown?'shown':''}" id="tcCard" role="button" tabindex="0" title="Tap to turn the card">
-     ${tc.shown?'':`<button class="hint1" id="h1" type="button">${tc.h1?`<b>${esc(firstLetter(answer))}…</b>`:'💡 First letter'}</button>`}
-     <div class="tc-prompt">${esc(prompt)}</div>
-     ${tcDir==='en-ua'?`<button class="speak sm" id="sp" aria-label="Listen">🔊</button>`:''}
-     <div class="tc-ans">${tc.shown?esc(answer):''}${tc.shown&&tcDir==='ua-en'?` <button class="speak sm" id="sp" type="button" aria-label="Listen" title="Listen">🔊</button>`:''}</div>
-     ${tc.shown?`<div class="ex" style="font-size:16px">${exHTML(w)}</div>`:'<div class="tap-hint">tap the card to see the answer</div>'}
+    <div class="flip3d ${tc.shown?'shown':''}" id="tcCard" role="button" tabindex="0" title="Tap to turn the card" aria-label="Card — tap to turn">
+     <div class="f3in">
+      <div class="f3face f3front">
+       <button class="hint1" id="h1" type="button">${tc.h1?`<b>${esc(firstLetter(answer))}…</b>`:'💡 First letter'}</button>
+       <div class="tc-prompt">${esc(prompt)}</div>
+       ${tcDir==='en-ua'?`<button class="speak sm" data-sp="1" type="button" aria-label="Listen">🔊</button>`:''}
+       <div class="tap-hint">tap the card to see the answer</div>
+      </div>
+      <div class="f3face f3back">
+       <div class="muted" style="font-size:15px">${esc(prompt)}</div>
+       <div class="tc-ans">${esc(answer)} ${tcDir==='ua-en'?`<button class="speak sm" data-sp="1" type="button" aria-label="Listen" title="Listen">🔊</button>`:''}</div>
+       <div class="ex" style="font-size:16px">${exHTML(w)}</div>
+      </div>
+     </div>
     </div>
+    ${(tc.hist||[]).length?'<div class="row" style="justify-content:flex-start;margin:8px 0 0"><button class="btn ghost sm" id="tcBack" title="Back to the previous word (←)">↶ Back to the previous word</button></div>':''}
     <div class="tc-btns"><button class="n" data-r="fail">✘ Doesn't know</button><button class="h" data-r="hint">≈ Not sure</button><button class="y" data-r="ok">✔ Knows</button></div>
-    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — turn the card · 1 doesn't know · 2 not sure · 3 knows · F — first letter</p>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Keys: space — turn the card · 1 doesn't know · 2 not sure · 3 knows · F — first letter · ← back</p>
     </div>`;
   tcLive(w);
   $('#quit').onclick=()=>{tc=null;tcLiveEnd();draw()};
   if($('#sp'))$('#sp').onclick=()=>speak(w.term);
-  $('#tcCard').onclick=e=>{if(e.target.closest('button'))return;tc.shown=!tc.shown;draw()};
-  if($('#h1'))$('#h1').onclick=e=>{e.stopPropagation();tc.h1=true;draw()};
+  /* the card turns over (no redraw, so the turn is animated) */
+  const flip=()=>{tc.shown=!tc.shown;$('#tcCard').classList.toggle('shown',tc.shown);try{tcLive(w)}catch(e){}};tc.flip=flip;
+  $('#tcCard').onclick=e=>{if(e.target.closest('button'))return;flip()};
+  if($('#h1'))$('#h1').onclick=e=>{e.stopPropagation();tc.h1=true;$('#h1').innerHTML=`<b>${esc(firstLetter(answer))}…</b>`};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>tcMark(b.dataset.r));
+  app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(w.term)});
+  if($('#tcBack'))$('#tcBack').onclick=tcBack;
 }
 /* ---- answers on a second device (tablet), only for the teacher: the laptop publishes the current card ---- */
 let tcLiveLast='';
@@ -4344,9 +4432,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#dictPanel').hidden){toggleDict(false);return}
   if(!(cur==='teacher'&&tTab==='check'&&tc&&!tc.done))return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
-  if(e.key===' '){e.preventDefault();tc.shown=!tc.shown;draw()}
+  if(e.key===' '){e.preventDefault();if(tc.flip&&!tc.done)tc.flip();else{tc.shown=!tc.shown;draw()}}
+  else if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();tcBack()}
   else if(e.key==='1')tcMark('fail');else if(e.key==='2')tcMark('hint');else if(e.key==='3')tcMark('ok');
-  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А'){tc.h1=true;draw()}
+  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А'){tc.h1=true;const h=$('#h1');if(h)h.click();else draw()}
 });
 
 /* =================== TEACHER'S OWN DICTIONARY (discreet) =================== */
@@ -4363,12 +4452,14 @@ $('#dictCopy').onclick=()=>{const txt=DB.myWords.map(w=>w.t+(w.u?' – '+w.u:'')
 
 /* =================== ADD WORD FROM SELECTION =================== */
 let addTarget='student';
+/* the student adds words to their own vocabulary; the teacher chooses the student or My page */
+const stuAdd=()=>cur!=='teacher';
 function openAddWord({word,context}){
-  if(cur!=='teacher')return;
+  if(stuAdd())addTarget='student';
   const m=$('#addModal');m.hidden=false;
   $('#awT').value=word||'';$('#awU').value='';$('#awI').value=ipaOf(word||'');$('#awC').value=context||'';$('#awSug').innerHTML='';delete $('#awC').dataset.gen;
-  if(isSelf())addTarget='me';
-  $('#awWho').innerHTML=isSelf()?'<button class="on" data-tg="me">👩‍🏫 My page</button>':`<button class="${addTarget==='student'?'on':''}" data-tg="student">🧑‍🎓 ${esc(me().name)}</button><button class="${addTarget==='me'?'on':''}" data-tg="me">👩‍🏫 My page</button>`;
+  if(isSelf()&&!stuAdd())addTarget='me';
+  $('#awWho').innerHTML=stuAdd()?'<button class="on" data-tg="student">🧠 My words</button>':isSelf()?'<button class="on" data-tg="me">👩‍🏫 My page</button>':`<button class="${addTarget==='student'?'on':''}" data-tg="student">🧑‍🎓 ${esc(me().name)}</button><button class="${addTarget==='me'?'on':''}" data-tg="me">👩‍🏫 My page</button>`;
   $('#awWho').querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{addTarget=b.dataset.tg;$('#awWho').querySelectorAll('[data-tg]').forEach(x=>x.classList.toggle('on',x===b));checkDup()});
   checkDup();setTimeout(()=>(word?$('#awU'):$('#awT')).focus(),30);
   suggestTr();
@@ -4391,7 +4482,7 @@ async function suggestTr(){
   const box=$('#awSug'),word=$('#awT').value.trim(),ctx=$('#awC').value.trim();
   if(!word){box.innerHTML='';return}
   const s=await sampler();
-  if(!s){if(EO.api&&EO.role==='teacher')return suggestTrServer(box,word,ctx);box.innerHTML='';return}
+  if(!s){if(EO.api)return suggestTrServer(box,word,ctx);box.innerHTML='';return}
   if(sugAbort)sugAbort.abort();sugAbort=new AbortController();
   box.innerHTML='<span class="muted">✨ Finding translations…</span>';
   try{
@@ -4427,7 +4518,7 @@ $('#awForm').onsubmit=e=>{e.preventDefault();
   const term=$('#awT').value.trim(),ua=$('#awU').value.trim(),ipa=$('#awI').value.trim(),ctx=$('#awC').value.trim();
   if(!term){return}
   if(addTarget==='me'){addWordToStudent({term,ua,ipa,ctx},DB.students[SELF]);save();toast('Added to My page ✔')}
-  else{if(!ua){toast('Add a translation');$('#awU').focus();return}addWordToStudent({term,ua,ipa,ctx});save();toast(`Added to vocabulary: ${me().name}`)}
+  else{if(!ua){toast('Add a translation');$('#awU').focus();return}addWordToStudent({term,ua,ipa,ctx});save();toast(stuAdd()?'Added to my words ✔':`Added to vocabulary: ${me().name}`)}
   /* in a lesson or an open book page nothing is redrawn — the page stays exactly where you were reading */
   $('#addModal').hidden=true;if(!tLesson&&!frameOpen())draw();
 };
@@ -4461,7 +4552,7 @@ function sentenceAt(sel){
 let selPress=false,selT=null;
 function selCheck(){
   const sb=$('#selBtn');if(!sb)return;const hide=()=>{if(!selPress)sb.hidden=true};
-  if(cur!=='teacher')return hide();
+  if(sess||game||mx||tc)return hide();
   const sel=getSelection();const w=(sel.toString()||'').replace(/\s+/g,' ').trim();const node=sel.anchorNode;const el=node&&(node.nodeType===1?node:node.parentElement);
   if(!w||w.length>50||w.split(' ').length>5||!/[a-z]/i.test(w)||!node||!$('#app').contains(node)||(el&&el.closest('input,textarea,.modal,#dictPanel')))return hide();
   const r=sel.getRangeAt(0).getBoundingClientRect();if(!r.width&&!r.height)return hide();
@@ -4549,6 +4640,8 @@ $('#moreNotes').onclick=()=>{$('#moreMenu').hidden=true;toggleDict(true)};
 $('#moreSelf').onclick=()=>{$('#moreMenu').hidden=true;selectStudent(SELF);cur='teacher';tTab='students';sSec=null;tLesson=null;draw();window.scrollTo(0,0)};
 $('#moreTodo').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='todo';resetSub();draw();window.scrollTo(0,0)};
 $('#moreBackup').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='backup';resetSub();draw();window.scrollTo(0,0)};
+$('#moreClean').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='students';resetSub();slOpen=false;sSec='cleanup';draw();window.scrollTo(0,0)};
+$('#moreReport').onclick=()=>{$('#moreMenu').hidden=true;if(isSelf()){toast('Choose a student first');return}openReport()};
 $('#moreRoster').onclick=()=>{$('#moreMenu').hidden=true;cur='teacher';tTab='roster';resetSub();draw();window.scrollTo(0,0)};
 $('#prevX').onclick=()=>{$('#prevModal').hidden=true;$('#prevFrame').removeAttribute('srcdoc');$('#prevFrame').removeAttribute('src')};
 (async()=>{
@@ -4559,7 +4652,22 @@ try{speechSynthesis.getVoices()}catch(e){}
 const navBook=navLoad();
 draw();if(navBook&&(DB.books||[]).some(x=>x.id===navBook))try{openBook(navBook)}catch(e){}
 navOn=true;
-{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();try{fillRules(document)}catch(e){}document.body.classList.toggle('bookview',!!document.querySelector('#app .bkwrap'));return r}}
+/* browser Back / Forward (and the touchpad swipe) move between screens of the platform instead of leaving it */
+let histLast=null,histBusy=false;
+function navKey(){return JSON.stringify({cur,tTab,sSec,wSec,mCourse,tLesson,tGrammar,gTopic,book:tBook?tBook.id:null,bl:tBL&&tBL.id||null,ex:tExEdit?1:0,bd:tBuild||null,sl:!!slOpen,ss:sess?1:0,gm:game?1:0,tc:tc?1:0,mx:mx?1:0,rd:typeof readOpen!=='undefined'?readOpen||null:null,ma:matAdd||null,mw:matWin||null})}
+function histPush(){if(histBusy)return;try{const k=navKey();if(k===histLast)return;
+  if(histLast===null)history.replaceState({eo:k},'',location.hash||'#'+cur);else history.pushState({eo:k},'','#'+cur);histLast=k}catch(e){}}
+window.addEventListener('popstate',e=>{const st=e.state&&e.state.eo;if(!st)return;let n;try{n=JSON.parse(st)}catch(x){return}
+  histBusy=true;try{
+    if(tBook&&n.book!==tBook.id)closeBook();
+    if(EO.role==='student'&&n.cur==='teacher')n.cur='home';
+    cur=n.cur;tTab=n.tTab;sSec=n.sSec;wSec=n.wSec;mCourse=n.mCourse;tGrammar=n.tGrammar;gTopic=n.gTopic;slOpen=n.sl;matAdd=n.ma;matWin=n.mw||null;
+    tLesson=n.tLesson&&lessonById(n.tLesson)?n.tLesson:null;tBL=n.bl?{id:n.bl}:null;tBuild=n.bd;
+    if(!n.ex)tExEdit=null;if(!n.ss)sess=null;if(!n.gm){game=null;clearInterval(gameTimer)}if(!n.tc)tc=null;if(!n.mx)mx=null;
+    if(typeof readOpen!=='undefined')readOpen=n.rd;
+    if(n.book&&(!tBook||tBook.id!==n.book))openBook(n.book);else draw();
+  }catch(x){}finally{histBusy=false;histLast=st}});
+{const d0=draw;draw=function(){const r=d0.apply(this,arguments);navSave();histPush();try{fillRules(document)}catch(e){}document.body.classList.toggle('bookview',!!document.querySelector('#app .bkwrap'));return r}}
 navSave();
 {const sp=$('#splash');if(sp){sp.classList.add('gone');setTimeout(()=>sp.remove(),400)}}
 
