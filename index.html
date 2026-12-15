@@ -4591,22 +4591,39 @@ function sentenceAt(sel){
 /* selected text → "+ add to dictionary": mouse (mouseup) and touch screens (selectionchange after a long press) */
 let selPress=false,selT=null;
 function selCheck(){
-  const sb=$('#selBtn');if(!sb)return;const hide=()=>{if(!selPress)sb.hidden=true};
+  const sb=$('#selBtn');if(!sb)return;const hide=()=>{if(selPress)return;try{if(sb._fr&&sb._fr.isConnected&&sb._fr.contentWindow.getSelection().toString().trim())return}catch(e){}sb.hidden=true};
   if(sess||game||mx||tc)return hide();
   const sel=getSelection();const w=(sel.toString()||'').replace(/\s+/g,' ').trim();const node=sel.anchorNode;const el=node&&(node.nodeType===1?node:node.parentElement);
   if(!w||w.length>50||w.split(' ').length>5||!/[a-z]/i.test(w)||!node||!$('#app').contains(node)||(el&&el.closest('input,textarea,.modal,#dictPanel')))return hide();
   const r=sel.getRangeAt(0).getBoundingClientRect();if(!r.width&&!r.height)return hide();
   let ctx='';try{ctx=sentenceAt(sel)}catch(err){}
-  sb._data={word:w.replace(/^[^a-z']+|[^a-z']+$/gi,''),context:ctx};
+  sb._data={word:w.replace(/^[^a-z']+|[^a-z']+$/gi,''),context:ctx};sb._fr=null;
   const touch=matchMedia('(pointer:coarse)').matches;
   sb.classList.toggle('touch',touch);
-  sb.style.left=Math.max(6,Math.min(r.left+scrollX,scrollX+innerWidth-200))+'px';sb.style.top=(r.bottom+scrollY+(touch?34:6))+'px';sb.hidden=false;
+  const fx=selHost(sb),X=fx?0:scrollX,Y=fx?0:scrollY;
+  sb.style.left=Math.max(6,Math.min(r.left+X,X+innerWidth-200))+'px';sb.style.top=(r.bottom+Y+(touch?34:6))+'px';sb.hidden=false;
 }
 document.addEventListener('mouseup',e=>{if(e.target===$('#selBtn'))return;if(e.target.closest&&e.target.closest('input,textarea,.modal,#dictPanel')){if(!selPress)$('#selBtn').hidden=true;return}setTimeout(selCheck,10)});
 document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(selCheck,300)});
 $('#selBtn').addEventListener('pointerdown',e=>{e.preventDefault();selPress=true;setTimeout(()=>selPress=false,1500)});
 $('#selBtn').addEventListener('mousedown',e=>e.preventDefault());
-$('#selBtn').onclick=()=>{selPress=false;$('#selBtn').hidden=true;openAddWord($('#selBtn')._data||{});getSelection().removeAllRanges()};
+$('#selBtn').onclick=()=>{const sb=$('#selBtn');selPress=false;sb.hidden=true;openAddWord(sb._data||{});getSelection().removeAllRanges();try{if(sb._fr)sb._fr.contentWindow.getSelection().removeAllRanges()}catch(e){}sb._fr=null};
+/* rule pages and other frames without the lesson bridge: selecting a word there shows the same “+ add to vocabulary” */
+/* in full screen only the full-screen box is visible — the button moves inside it */
+function selHost(sb){const fe=document.fullscreenElement||document.webkitFullscreenElement||document.querySelector('.fsbox.fakefs');const host=fe||document.body;if(sb.parentElement!==host)host.appendChild(sb);sb.style.position=fe?'fixed':'';sb.style.zIndex=fe?'2147483000':'';return !!fe}
+function frameSel(f){const sb=$('#selBtn');if(!sb||!f.isConnected)return;if(sess||game||mx||tc)return;
+  let sel,t='';try{sel=f.contentWindow.getSelection();t=(sel.toString()||'').replace(/\s+/g,' ').trim()}catch(e){return}
+  if(!t||t.length>50||t.split(' ').length>5||!/[a-z]/i.test(t)||!sel.rangeCount){if(!selPress&&sb._fr===f)sb.hidden=true;return}
+  const r=sel.getRangeAt(0).getBoundingClientRect(),fr=f.getBoundingClientRect();if(!r.width&&!r.height)return;
+  let ctx='';try{ctx=sentenceAt(sel)}catch(e){}
+  if(!ctx)try{const el=sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement,tx=(el.closest('p,li,td,dd,h1,h2,h3,h4')||el).textContent.replace(/\s+/g,' ').trim(),i=tx.indexOf(t);const a=Math.max(tx.lastIndexOf('.',i)+1,tx.lastIndexOf('?',i)+1,tx.lastIndexOf('!',i)+1,0),m=tx.slice(i).search(/[.?!]/);ctx=tx.slice(a,m<0?tx.length:i+m+1).trim().slice(0,220)}catch(e){}
+  sb._data={word:t.replace(/^[^a-z']+|[^a-z']+$/gi,''),context:ctx};sb._fr=f;
+  const touch=matchMedia('(pointer:coarse)').matches;sb.classList.toggle('touch',touch);
+  const fx=selHost(sb);
+  sb.style.left=Math.max(6,Math.min(fr.left+r.left+(fx?0:scrollX),(fx?0:scrollX)+innerWidth-200))+'px';sb.style.top=(fr.top+r.bottom+(fx?0:scrollY)+(touch?34:6))+'px';sb.hidden=false}
+function hookFrameSel(f){try{const d=f.contentDocument;if(!d||d.__eoSel||d.querySelector('script[src*="bridge"]'))return;d.__eoSel=1;
+  const h=()=>setTimeout(()=>frameSel(f),10);d.addEventListener('mouseup',h);d.addEventListener('touchend',h);
+  d.addEventListener('selectionchange',()=>{clearTimeout(f.__st);f.__st=setTimeout(()=>frameSel(f),300)})}catch(e){}}
 
 /* =================== DEMO DATA =================== */
 function fillDemo(){
@@ -4654,7 +4671,7 @@ function renderLmHw(){
 }
 /* messages from the lesson page */
 /* every lesson / homework frame may offer "+ add to vocabulary" on a selected word — for the teacher and for students (words go to their own list) */
-document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME'&&$('#app').contains(f))try{f.contentWindow.postMessage({type:'role',teacher:true},'*')}catch(x){}},true);
+document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME'&&$('#app').contains(f)){try{f.contentWindow.postMessage({type:'role',teacher:true},'*')}catch(x){}hookFrameSel(f)}},true);
 /* explanations stay folded behind a small 👁 — click it to read */
 function tips(root){(root||document).querySelectorAll('.tip:not([data-tp])').forEach(t=>{t.dataset.tp=1;t.hidden=true;
   const b=document.createElement('button');b.type='button';b.className='tipbtn';b.title='What is this?';b.setAttribute('aria-label','Show the explanation');b.textContent='👁';
