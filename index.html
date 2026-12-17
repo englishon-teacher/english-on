@@ -856,6 +856,58 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 .bts+.st2{margin-top:8px}
 .btp{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:10px}.btp span{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--pri-soft);color:var(--ink)}
 @media(max-width:760px){.stiles.bento{grid-template-columns:1fr 1fr;grid-template-rows:auto}.stiles.bento .bt-programme,.stiles.bento .bt-homework{grid-column:1/3;grid-row:auto}}
+.btcur{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin-top:16px;background:var(--acc-soft);border:2px solid var(--acc);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;text-align:left;position:relative}
+.btcur i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--acc-ink)}
+.btcur span{font-size:19px;font-weight:800;font-family:var(--head);line-height:1.2;padding-right:80px}.btcur small{color:var(--muted);font-size:13px}
+.btcur em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;background:var(--pri);color:var(--on);border-radius:10px;padding:8px 13px;font-weight:800;font-size:14px}
+.btcur:hover{box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
+.btsm{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:10px}
+.btr2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font:inherit;color:var(--muted);cursor:pointer;text-align:left;opacity:.8;min-width:0}
+.btr2 i{font-style:normal;font-size:11px;font-weight:700}.btr2 span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.btr2:hover{opacity:1;border-style:solid;color:var(--ink)}
+.unit{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.unith{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:10px 2px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.unith b{font-family:var(--head);font-size:20px}.unith i{margin-left:auto;font-style:normal;color:var(--muted);font-size:18px}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:4px 0 10px}
+.ltile{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px -6px rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:132px}
+.ltile.ed{border-color:var(--pri)}
+.ltmain{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:none;border:0;padding:14px 14px 6px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.ltmain b{font-size:16px;line-height:1.3}.ltile:hover{border-color:var(--pri)}
+.ltfoot{display:flex;align-items:center;gap:6px;padding:4px 8px 8px 14px;flex-wrap:wrap}.ltfoot small{color:var(--muted);font-size:12px}
+.ltfoot .iconbtn{width:28px;height:28px;font-size:13px}
+.ltx summary{font-size:12px;font-weight:700;cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--pri-soft)}
+.ltx[open]{flex-basis:100%;order:9}.ltx div{padding:6px 0 0}.ltxr{display:flex;align-items:center;gap:4px}.ltxr .linkbtn{flex:1;text-align:left;font-size:13px}
+.upedwrap{margin-top:10px;border:1px solid var(--pri);border-radius:14px;padding:6px 12px}
+.ltabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.ltabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ltabs button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}.ltabs button.on .lcode{background:var(--acc);color:#fff}
+.gcats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.gcats button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gcats button small{color:var(--muted);font-weight:400}.gcats button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}.gcats button.on small{color:var(--on);opacity:.75}
+.gsec{margin-top:16px}.gsec h4{margin:0 0 8px;font-family:var(--head);font-size:17px}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gtile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:104px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;text-align:left;box-shadow:0 2px 8px -6px rgba(0,0,0,.25)}
+.gtile:hover,.gtile.on{border-color:var(--pri)}.gtile b{font-size:15px;line-height:1.3}.gtile small{color:var(--muted);font-size:12px;margin-top:auto}
+.glvs{display:flex;gap:4px;flex-wrap:wrap}.glvs i{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;background:var(--pri-soft);color:var(--ink)}
+.gvers{margin-top:10px;border:1px solid var(--pri);border-radius:14px;padding:10px 14px;background:var(--card)}
+.gver{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.gver small{color:var(--muted);font-size:13px;flex:1}.gver em{font-style:normal;font-weight:700;color:var(--pri)}.gver:hover b{text-decoration:underline}
+.cev{background:color-mix(in srgb,var(--c,#3a6fd8) 16%,var(--card))!important;border-left-color:var(--c,#3a6fd8)!important}
+.cev.once{border-color:var(--c,#3a6fd8)!important}
+.cev.free{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 10%,var(--card)) 0 6px,var(--card) 6px 12px)!important;border-left-style:dashed!important}
+[data-theme="dark"] .cev{background:color-mix(in srgb,var(--c,#3a6fd8) 28%,#1b2030)!important}
+.calleg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}
+.clg{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.clg.on{border-color:var(--pri)}.clg.free{opacity:.75}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-right:2px;vertical-align:middle}
+.caledit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--pri);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.csw{width:24px;height:24px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}.csw.on{box-shadow:0 0 0 2px var(--ink)}
+.calcount{margin-top:16px}.cctab{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.cctab th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.cctab td{padding:8px;border-bottom:1px solid var(--line)}.cctab td:not(:first-child),.cctab th:not(:first-child){text-align:center;width:90px}
+.cctab tr.sum td{font-weight:800;background:var(--pri-soft)}.cctab tr.free td{color:var(--muted)}
+.dsz button i{display:block;width:16px;background:currentColor;border-radius:4px}
+.drawtxt{position:absolute;z-index:30;min-width:140px;border:2px dashed var(--pri);border-radius:6px;background:rgba(255,255,255,.92);font-weight:600;font-family:system-ui,sans-serif;padding:2px 6px;resize:none;outline:none;line-height:1.25}
 </style>
 </head>
 <body>
@@ -1180,11 +1232,15 @@ let gameTimer=null;
 const TABS=[['home','🏠 Home'],['grammar','📐 Grammar'],['words','🧠 Words'],['homework','✏️ Homework']];
 const TTABS=[['students','🏠 Home'],['_list','👥 Students'],['materials','📚 Materials'],['cal','📅 Schedule']];
 let cur='teacher', tTab='students', gTopic=null, sess=null, game=null, wFilter='all', studyMode='mixed', tc=null, selGroups=[], attOpen=null, tFilter='all';
-let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e8776b', drawShape='free';
+let tcSel={type:'last'}, tcDir='ua-en', onlyMist=false, noteOpen=null, tLesson=null, tGrammar=null, openRes=null, drawOn=false, drawColor='#e8776b', drawShape='free', drawSize='s';
 /* soft colours; the last two are see-through highlighters */
 const DCOLS=[['#e8776b','Coral'],['#6f9be0','Soft blue'],['#5fb58a','Sage green'],['#a98bd6','Lavender'],['#333a48','Ink'],['#ffd75e','Yellow highlighter'],['#ff9fc0','Pink highlighter']];
 const isHL=c=>c==='#ffd75e'||c==='#ff9fc0';
-const shapeBtns=()=>`<span class="shapes" role="group" aria-label="Shape">${[['free','〰','Free drawing'],['line','／','Straight line (hold steady — almost flat lines become perfectly straight)'],['oval','◯','Circle / oval']].map(([k,i,t])=>`<button type="button" class="btn sm ${drawShape===k?'on':'ghost'}" data-shape="${k}" title="${t}" aria-label="${t}">${i}</button>`).join('')}</span>`;
+/* line thickness: thin by default; text boxes use the same size for the letters */
+const DSZ={s:{w:2,hl:10,f:18},m:{w:3.5,hl:15,f:24},l:{w:6,hl:22,f:32}};
+const drawW=()=>isHL(drawColor)?DSZ[drawSize].hl:DSZ[drawSize].w;
+const sizeBtns=()=>`<span class="shapes dsz" role="group" aria-label="Thickness">${[['s','Thin'],['m','Medium'],['l','Thick']].map(([k,t])=>`<button type="button" class="btn sm ${drawSize===k?'on':'ghost'}" data-dsz="${k}" title="${t}" aria-label="${t}"><i style="height:${k==='s'?2:k==='m'?4:7}px"></i></button>`).join('')}</span>`;
+const shapeBtns=()=>sizeBtns()+`<span class="shapes" role="group" aria-label="Shape">${[['free','〰','Free drawing'],['line','／','Straight line (hold steady — almost flat lines become perfectly straight)'],['oval','◯','Circle / oval'],['text','T','Text box — click where to write']].map(([k,i,t])=>`<button type="button" class="btn sm ${drawShape===k?'on':'ghost'}" data-shape="${k}" title="${t}" aria-label="${t}">${i}</button>`).join('')}</span>`;
 let wSec=null;
 function resetSub(){wSec=null;if(typeof calPop!=='undefined')calPop=null;mx=null;sess=null;game=null;gTopic=null;tc=null;tLesson=null;tGrammar=null;attOpen=null;if(tBook)closeBook();tExEdit=null;tBuild=null;tBL=null;drawOn=false;clearInterval(gameTimer);const sb=$('#selBtn');if(sb)sb.hidden=true}
 function go(h){cur=h;if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(e){}}resetSub();draw();window.scrollTo(0,0)}
@@ -1204,7 +1260,7 @@ function fillRules(root){root.querySelectorAll('iframe.rulefr:not([data-on])').f
 let navOn=false;
 const NAVK=()=>'eo-nav-'+KEY;
 function navSave(){if(!navOn)return;try{
-  sessionStorage.setItem(NAVK(),JSON.stringify({cur,tTab,sSec,wSec,mCourse,matCourse,tLesson,tGrammar,gTopic,book:tBook?tBook.id:null,bl:tBL&&tBL.id||null,y:window.scrollY}));
+  sessionStorage.setItem(NAVK(),JSON.stringify({st:DB&&DB.cur,cur,tTab,sSec,wSec,mCourse,matCourse,tLesson,tGrammar,gTopic,book:tBook?tBook.id:null,bl:tBL&&tBL.id||null,y:window.scrollY}));
   if(location.hash.slice(1)!==cur)history.replaceState(history.state,'','#'+cur)}catch(e){}}
 function navLoad(){try{const n=JSON.parse(sessionStorage.getItem(NAVK())||'null');if(!n)return null;
   const okCur=[...TABS.map(t=>t[0]),'teacher'].includes(n.cur)&&!(EO.role==='student'&&n.cur==='teacher');
@@ -2240,9 +2296,10 @@ function secNav(){
 function bentoHome(){
   const tile=(k,cls,inner)=>{const x=SECS.find(z=>z[0]===k),m=secSummary(k);return `<div class="stile bt bt-${k}" data-sec="${k}" role="button" tabindex="0">${m.a?`<span class="sdot ${m.a}" title="${m.a==='chk'?'Homework to check':'Give homework'}"></span>`:''}<div class="sico">${x[1]}</div><b>${x[2]}</b><div class="st1">${m.t}</div>${inner(m)}</div>`};
   const prog=tile('programme','',m=>{const C=course();if(!C)return'';const L=courseLessons(C);let cl=null;L.forEach(l=>{if(S.log[l.id]&&(!cl||S.log[l.id].at>S.log[cl.id].at))cl=l});
-    const ci=cl?L.indexOf(cl):-1,rows=[[L[ci+1],'Next','n'],[cl,'Current','c'],[ci>0?L[ci-1]:null,'Previous','p']].filter(r=>r[0]);
-    return `${m.go?`<button class="btn sm" data-lesson="${m.go.id}" style="margin-top:12px">▶ ${S.log[m.go.id]?'Continue':'Start'}</button>`:''}
-     <div class="btl">${rows.map(([l,t,c])=>`<button class="btr ${c}" data-lesson="${l.id}"><i>${t}</i><span>${l.code&&!String(l.title).includes(l.code)?esc(l.code)+' · ':''}${esc(l.title)}</span><small>${S.log[l.id]?fmtD(S.log[l.id].at,'en-GB'):'ready'}</small></button>`).join('')}</div>`});
+    const ci=cl?L.indexOf(cl):-1,nx=L[ci+1]||null,pv=ci>0?L[ci-1]:null,main=cl||nx;if(!main)return'';
+    const nm=l=>`${l.code&&!String(l.title).includes(l.code)?esc(l.code)+' · ':''}${esc(l.title)}`;
+    return `<button class="btcur" data-lesson="${main.id}"><i>${cl?'Current lesson':'First lesson'}</i><span>${nm(main)}</span><small>${cl?'taught '+fmtD(S.log[cl.id].at,'en-GB'):'not started'}</small><em>▶ Open</em></button>
+     <div class="btsm">${pv?`<button class="btr2" data-lesson="${pv.id}"><i>← Previous</i><span>${nm(pv)}</span></button>`:'<span></span>'}${cl&&nx?`<button class="btr2" data-lesson="${nx.id}"><i>Next →</i><span>${nm(nx)}</span></button>`:''}</div>`});
   const hw=tile('homework','',m=>`${m.s?`<div class="st2">${m.s}</div>`:''}<div class="bta"><button data-hwq="words">🧠 Words</button>${S.course?'<button data-hwq="prog">🧩 From programme</button>':''}<button data-hwq="gram">📐 Grammar rule</button></div>`);
   const voc=tile('dictionary','',m=>{const c={new:0,learning:0,strong:0};S.words.forEach(w=>c[strength(w)]++);const n=S.words.length||1;
     return `${m.s?`<div class="st2">${m.s}</div>`:''}${S.words.length?`<div class="bts"><i style="width:${c.strong/n*100}%;background:var(--ok)"></i><i style="width:${c.learning/n*100}%;background:var(--gold)"></i></div><div class="st2">${c.strong} strong · ${c.learning} learning · ${c.new} new</div>`:''}`});
@@ -2465,9 +2522,9 @@ function lessonMode(app){
   const hwDone=S.hw.id===L.hw&&S.hw.status!=='none';
   const colors=DCOLS;
   app.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" id="bk" style="margin:0">← Close lesson</button><h2 style="margin:0 auto 0 12px">${esc(L.title)} · ${esc(st.name)}</h2><span class="pill">results are saved for the student</span></div>
-   ${(()=>{const C=course(),ex=C?extrasOf(C,tLesson):[],par=extraParent(upById(String(tLesson).replace(/^up:/,'')));
-      return ex.length?`<details class="xmenu"><summary>➕ Extras · ${ex.length}</summary><div>${ex.map(x=>`<button class="linkbtn" data-xopen="up:${x.id}">▶ ${esc(x.title)}</button>`).join('')}</div></details>`
-        :par?`<button class="btn ghost sm" data-xopen="${par.id}" style="margin-bottom:8px">↩ Back to ${esc((par.code&&!par.title.startsWith(par.code)?par.code+' · ':'')+par.title)}</button>`:''})()}
+   ${(()=>{const x0=upById(String(tLesson).replace(/^up:/,'')),C=(x0&&x0.course&&LIB.courses.find(c=>c.id===x0.course))||course(),par=extraParent(x0);
+      const head=par||(C?courseLessons(C).find(l=>l.id===tLesson):null),all=head&&C?[head,...extrasOf(C,head.id)]:[];
+      return all.length>1?`<div class="ltabs" role="tablist">${all.map((x,k)=>{const id=k?'up:'+x.id:x.id;return `<button role="tab" class="${id===tLesson?'on':''}" data-xopen="${id}" aria-selected="${id===tLesson}">${k?'📎 '+esc(x.title):`${x.code?`<span class="lcode">${esc(x.code)}</span> `:''}Lesson`}</button>`}).join('')}</div>`:''})()}
    <div class="drawbar"><button class="btn sm ${drawOn?'on':'ghost'}" id="dr">✏️ ${drawOn?'Drawing (turn off)':'Draw'}</button>
      ${colors.map(([c,n])=>`<button class="sw ${drawColor===c?'on':''}" data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
      ${shapeBtns()}<button class="btn ghost sm" id="dundo">↶ Undo</button><button class="btn ghost sm" id="dclr">🧽 Clear all</button><button class="btn ghost sm" data-fs="lfBox">⛶ Full screen</button><button class="btn sm" data-addword>➕ Word</button><button class="btn sm ${lmHw?'on':'acc'}" id="lmHwB">📤 Homework</button>
@@ -2492,8 +2549,9 @@ function lessonMode(app){
   if(!L.up&&EO.api&&/^lessons\//.test(L.file))frameSrc(fr,L.file);
   if(L.up)FILES.get('lib:'+L.up).then(code=>{if(code)fr.srcdoc=htmlSrcdoc(code);else fr.srcdoc='<p style="font-family:sans-serif;padding:20px">This lesson file is not in this browser any more — upload it again in Materials.</p>'});
   fr.addEventListener('load',()=>post({type:'role',teacher:true}));
-  const sendDraw=()=>post({type:'draw',on:drawOn,color:drawColor,width:isHL(drawColor)?18:4,alpha:isHL(drawColor)?.4:1,shape:drawShape});
+  const sendDraw=()=>post({type:'draw',on:drawOn,color:drawColor,width:drawW(),alpha:isHL(drawColor)?.4:1,shape:drawShape,font:DSZ[drawSize].f});
   app.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{drawShape=b.dataset.shape;drawOn=true;app.querySelectorAll('[data-shape]').forEach(x=>x.className='btn sm '+(x===b?'on':'ghost'));$('#dr').className='btn sm on';$('#dr').textContent='✏️ Drawing (turn off)';sendDraw()});
+  app.querySelectorAll('[data-dsz]').forEach(b=>b.onclick=()=>{drawSize=b.dataset.dsz;app.querySelectorAll('[data-dsz]').forEach(x=>x.className='btn sm '+(x===b?'on':'ghost'));sendDraw()});
   $('#bk').onclick=()=>{tLesson=null;lmHw=null;drawOn=false;draw()};
   app.querySelectorAll('[data-xopen]').forEach(b=>b.onclick=()=>{lmHw=null;drawOn=false;openLessonFor(b.dataset.xopen)});
   $('#dr').onclick=()=>{drawOn=!drawOn;sendDraw();$('#dr').className='btn sm '+(drawOn?'on':'ghost');$('#dr').textContent='✏️ '+(drawOn?'Drawing (turn off)':'Draw')};
@@ -2535,6 +2593,20 @@ function exRowHTML(x,inBook){const r=exRef(x);
   return `<div class="hwitem exrow" data-q="${esc((x.title+' '+(x.ref||'')+' '+(r.page?'p'+r.page:'')).toLowerCase())}"><span style="flex:1">${r.lesson?`<span class="lcode">${esc(r.lesson)}</span> `:''}${r.page&&!/p\.\s*\d/.test(x.title)?`<small class="muted">p. ${r.page} · </small>`:''}${esc(x.title||'Exercise')} <small class="muted">${(EXT.find(t=>t[0]===x.type)||[,''])[1]}${!inBook&&r.book?' · 📖 '+esc(r.book.title):''}</small></span><button class="iconbtn" data-explay="${x.id}" title="Open" aria-label="Open">▶</button><button class="iconbtn" data-exedit="${x.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-exdel="${x.id}" title="Delete" aria-label="Delete">🗑</button></div>`}
 const byPage=(a,b)=>((a.src&&a.src.page)||0)-((b.src&&b.src.page)||0)||(a.ref||'').localeCompare(b.ref||'',undefined,{numeric:true});
 function matSearch(id,ph){return `<input class="msearch" data-msearch="${id}" placeholder="🔍 ${ph}" aria-label="${ph}">`}
+const unitOf=code=>{const m=String(code||'').match(/^(\d{1,3})/);return m?String(+m[1]):'~'};
+/* which units are open: your choice is remembered per programme; until you choose, the unit you're working on now is open */
+function unitsOpen(C,groups){DB.unitOpen=DB.unitOpen||{};if(Array.isArray(DB.unitOpen[C.id]))return DB.unitOpen[C.id];
+  let best=null,bt=0;Object.values(DB.students||{}).forEach(st=>Object.keys(st.log||{}).forEach(id=>{const l=groups.flatMap(g=>g.items).find(x=>x.id===id);if(l&&st.log[id].at>bt){bt=st.log[id].at;best=unitOf(l.code)}}));
+  if(!best){const ups=upOf(C.id).filter(x=>!x.extra).sort((a,b)=>(b.at||0)-(a.at||0));best=ups[0]?unitOf(ups[0].code):(groups[0]||{}).k}
+  return best?[best]:[]}
+function lessonTile(C,l){const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);
+  const used=STUDENTS.filter(s=>DB.students[s.id].log[l.id]).map(s=>s.name);
+  const op=l.kind==='up'?`data-upopen="${x.id}"`:l.kind==='bl'?`data-blopen="${l.id.slice(3)}"`:`data-lesson="${l.id}"`;
+  return `<div class="ltile ${x&&libEdit===x.id?'ed':''}"><button class="ltmain" ${op} title="Open with ${esc(me().name)}">${l.code?`<span class="lcode">${esc(l.code)}</span>`:''}<b>${esc(String(l.title).replace(/^🧱 /,''))}</b></button>
+   <div class="ltfoot">${l.kind==='bl'?'<small>🧱 built</small>':''}${used.length?`<small title="${esc(used.join(', '))}">✓ used</small>`:''}
+    ${ex.length?`<details class="ltx"><summary>📎 ${ex.length} set${ex.length>1?'s':''}</summary><div>${ex.map(e=>`<div class="ltxr"><button class="linkbtn" data-upopen="${e.id}">▶ ${esc(e.title)}</button><button class="iconbtn" data-upedit="${e.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-updel="${e.id}" title="Delete" aria-label="Delete">🗑</button></div>`).join('')}</div></details>`:''}
+    <span style="margin-left:auto"></span><label class="iconbtn" title="Add a set to this lesson (HTML)" aria-label="Add a set">＋<input type="file" data-upx="${l.id}" data-upxc="${C.id}" accept=".html,text/html" multiple hidden></label>
+    ${x?`<button class="iconbtn" data-upedit="${x.id}" title="Edit" aria-label="Edit">✏️</button><button class="iconbtn" data-updel="${x.id}" title="Delete" aria-label="Delete">🗑</button>`:''}</div></div>`}
 function courseDetail(c){
   if(!c){mCourse=null;return''}
   const st=STUDENTS.filter(x=>DB.students[x.id].course===c.id);
@@ -2549,13 +2621,15 @@ function courseDetail(c){
      ${cs.length?`<details class="dgroup mfold"><summary><b>📌 Rule cards</b> <span class="muted">${cs.length}</span></summary><div class="mlist">${cs.map(k=>`<div class="hwitem"><span style="flex:1"><img src="${k.img}" alt="" class="rcthumb"> ${esc(k.title)}</span><button class="iconbtn" data-rcv="${k.id}" title="Preview" aria-label="Preview">👁</button><button class="iconbtn" data-rcdel="${k.id}" title="Delete" aria-label="Delete">🗑</button></div>`).join('')}</div></details>`:''}</div>`;
   } else if(matWin==='lessons'){
     const C=c,main=courseLessons(C),orph=orphanExtras(C);
-    const rows=[...main].reverse().map(l=>{const x=l.kind==='up'?upById(l.id.slice(3)):null,ex=extrasOf(C,l.id);if(!x&&!ex.length)return'';
-      return `<div class="mlrow" data-q="${esc(((l.code||'')+' '+l.title).toLowerCase())}">`+(x?upItemRow(x):`<div class="hwitem"><span>${l.code?`<span class="lcode">${esc(l.code)}</span> `:''}${esc(l.title)}</span></div>`)+ex.map(e=>`<div class="xrow">${upItemRow(e)}</div>`).join('')+'</div>'}).join('');
+    const groups=[];main.forEach(l=>{const u=unitOf(l.code);let g=groups.find(x=>x.k===u);if(!g){g={k:u,items:[]};groups.push(g)}g.items.push(l)});
+    const open=unitsOpen(C,groups);
+    const editX=libEdit?upById(libEdit):null;
     body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">🌐 Lessons</h3><label class="btn sm upl">➕ Upload lessons (HTML)<input type="file" data-upc="${c.id}" accept=".html,text/html" multiple hidden></label><button class="btn ghost sm" data-blnew="${c.id}">🧱 Build a lesson</button></div>
-     ${ready.length||(c.links||[]).length?`<div class="row" style="margin:10px 0 0">${ready.map(l=>`<button class="linkbtn" data-lesson="${l.id}">▶ ${esc(l.title)}</button>`).join('')}${(c.links||[]).map(l=>`<a class="linkbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div>`:''}
-     ${rows?`<details class="dgroup mfold"><summary><b>Uploaded lessons</b> <span class="muted">${ups.filter(x=>!x.extra).length}${ups.some(x=>x.extra)?' + '+ups.filter(x=>x.extra).length+' extra':''}</span></summary><div class="mlist">${matSearch('up','Find a lesson: 2B, title')}<div data-mlist="up">${rows}</div></div></details>`:''}
-     ${orph.length?`<div class="xorph"><b>➕ Extras — choose their lesson with ✏️</b>${orph.map(upItemRow).join('')}</div>`:''}
-     ${bls.length?`<details class="dgroup mfold"><summary><b>🧱 Built lessons</b> <span class="muted">${bls.length}</span></summary><div class="mlist">${[...bls].reverse().map(l=>`<div class="hwitem"><span style="flex:1">${esc(l.title)} <small class="muted">${l.blocks.length} blocks</small></span><button class="iconbtn" data-blopen="${l.id}" title="Open" aria-label="Open">▶</button><button class="iconbtn" data-bledit="${l.id}" title="Edit" aria-label="Edit">✏️</button></div>`).join('')}</div></details>`:''}</div>`;
+     ${(c.links||[]).length?`<div class="row" style="margin:10px 0 0">${c.links.map(l=>`<a class="linkbtn" href="${l.u}" target="_blank" rel="noopener">↗ ${esc(l.t)}</a>`).join('')}</div>`:''}
+     ${groups.map(g=>{const on=open.includes(g.k);return `<section class="unit ${on?'open':''}"><button class="unith" data-unit="${esc(g.k)}" aria-expanded="${on}"><b>${g.k==='~'?'Other lessons':'Unit '+esc(g.k)}</b><span class="muted">${g.items.length} lesson${g.items.length>1?'s':''}</span><i>${on?'▴':'▾'}</i></button>
+       ${on?`<div class="ugrid">${g.items.map(l=>lessonTile(C,l)).join('')}</div>`:''}</section>`}).join('')||'<p class="muted">No lessons yet — upload HTML lessons.</p>'}
+     ${editX?`<div class="upedwrap">${upItemRow(editX)}</div>`:''}
+     ${orph.length?`<div class="xorph"><b>➕ Sets without a lesson — choose their lesson with ✏️</b>${orph.map(upItemRow).join('')}</div>`:''}</div>`;
   } else if(matWin==='ex'){
     const groups=[...bs.map(b=>({t:'📖 '+b.title,k:'b'+b.id,items:xs.filter(x=>x.src&&x.src.book===b.id).sort(byPage)})),{t:'Other exercises',k:'other',items:xs.filter(x=>!(x.src&&x.src.book&&bs.some(b=>b.id===x.src.book)))}].filter(g=>g.items.length);
     body=`<div class="mwin"><div class="row"><h3 style="margin:0 auto 0 0">🧩 Exercises</h3><button class="btn sm" data-exnew="${c.id}">➕ New exercise</button></div>
@@ -2598,6 +2672,11 @@ ${mCourse?'':LIB.courses.find(c=>c.id==='other').lessons.length?`<div class="car
     <button class="btn acc" id="clGo" style="margin-top:8px">Clear</button></div>`}`;
   app.querySelectorAll('[data-mcourse]').forEach(b=>b.onclick=()=>{mCourse=b.dataset.mcourse;matWin=null;draw();window.scrollTo(0,0)});
   app.querySelectorAll('[data-mwin]').forEach(b=>b.onclick=()=>{matWin=matWin===b.dataset.mwin?null:b.dataset.mwin;draw()});
+  app.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const C=LIB.courses.find(x=>x.id===mCourse);if(!C)return;const k=b.dataset.unit;
+    const groups=[];courseLessons(C).forEach(l=>{const u=unitOf(l.code);let g=groups.find(x=>x.k===u);if(!g){g={k:u,items:[]};groups.push(g)}g.items.push(l)});
+    let o=[...unitsOpen(C,groups)];o=o.includes(k)?o.filter(x=>x!==k):[...o,k];DB.unitOpen[C.id]=o;save();draw()});
+  app.querySelectorAll('[data-upx]').forEach(i=>i.onchange=async()=>{const before=new Set((DB.library||[]).map(x=>x.id));await uploadLessons(i.files,i.dataset.upxc);
+    (DB.library||[]).forEach(x=>{if(!before.has(x.id)){x.extra=true;x.of=i.dataset.upx}});save();draw()});
   app.querySelectorAll('[data-msearch]').forEach(i=>i.oninput=()=>{const q=i.value.trim().toLowerCase().replace(/^p\.?\s*/,'p');const L=app.querySelector(`[data-mlist="${i.dataset.msearch}"]`);if(!L)return;
     L.querySelectorAll('.exrow,.mlrow').forEach(r=>{r.hidden=!!q&&!(r.dataset.q||'').includes(q)});L.querySelectorAll('[data-mg]').forEach(d=>{const any=[...d.querySelectorAll('.exrow')].some(r=>!r.hidden);d.hidden=!any;if(q)d.open=any})});
   if($('#ncOpen'))$('#ncOpen').onclick=()=>{ncOpen=!ncOpen;draw();setTimeout(()=>{const t=$('#ncT');if(t)t.focus()},0)};
@@ -2725,6 +2804,7 @@ function bookView(app){
   $('#dr').onclick=()=>{drawOn=!drawOn;if(drawOn)bkClip=false;setMode()};
   app.querySelectorAll('[data-col]').forEach(x=>x.onclick=()=>{drawColor=x.dataset.col;drawOn=true;bkClip=false;app.querySelectorAll('[data-col]').forEach(y=>y.classList.toggle('on',y===x));setMode()});
   app.querySelectorAll('[data-shape]').forEach(x=>x.onclick=()=>{drawShape=x.dataset.shape;drawOn=true;bkClip=false;app.querySelectorAll('[data-shape]').forEach(y=>y.className='btn sm '+(y===x?'on':'ghost'));setMode()});
+  app.querySelectorAll('[data-dsz]').forEach(x=>x.onclick=()=>{drawSize=x.dataset.dsz;app.querySelectorAll('[data-dsz]').forEach(y=>y.className='btn sm '+(y===x?'on':'ghost'))});
   $('#dundo').onclick=()=>{(bkStrokes[tBook.page]||[]).pop();redrawStrokes()};
   $('#dclr').onclick=()=>{bkStrokes[tBook.page]=[];redrawStrokes()};
   document.onkeydown=e=>{if(!tBook||e.target.closest('input,textarea,select'))return;if(bkEdit&&(e.key==='Delete'||e.key==='Backspace')&&(bkMulti.length||bkFsel)){e.preventDefault();pushUndo();const ids=bkMulti.length?bkMulti:[bkFsel];DB.bookEx[exKey()]=fieldsOf().filter(x=>!ids.includes(x.id));bkMulti=[];bkFsel=null;bkGroup=null;save();renderEx();renderEd();return}
@@ -2803,10 +2883,19 @@ async function renderPage(){
 }
 function redrawStrokes(){
   const dr=$('#bkDr');if(!dr||!tBook)return;const cx=dr.getContext('2d');cx.clearRect(0,0,dr.width,dr.height);
-  (bkStrokes[tBook.page]||[]).forEach(s=>{cx.save();cx.globalAlpha=s.a;cx.strokeStyle=s.c;cx.lineWidth=s.w*dr.width;cx.lineCap=s.t==='line'&&s.a<1?'butt':'round';cx.lineJoin='round';cx.beginPath();
+  (bkStrokes[tBook.page]||[]).forEach(s=>{if(s.t==='text'){cx.save();cx.fillStyle=s.c;cx.globalAlpha=isHL(s.c)?1:s.a;cx.font=`700 ${s.f*dr.width}px system-ui,sans-serif`;cx.textBaseline='top';String(s.x).split('\n').forEach((ln,i)=>cx.fillText(ln,s.p[0][0]*dr.width,s.p[0][1]*dr.height+i*s.f*dr.width*1.25));cx.restore();return}
+    cx.save();cx.globalAlpha=s.a;cx.strokeStyle=s.c;cx.lineWidth=s.w*dr.width;cx.lineCap=s.t==='line'&&s.a<1?'butt':'round';cx.lineJoin='round';cx.beginPath();
     if(s.t==='oval'&&s.p.length>1){const[a,b]=[s.p[0],s.p[s.p.length-1]];const W=dr.width,H=dr.height,rx=Math.abs(b[0]-a[0])*W/2,ry=Math.abs(b[1]-a[1])*H/2;if(rx>1&&ry>1)cx.ellipse((a[0]+b[0])*W/2,(a[1]+b[1])*H/2,rx,ry,0,0,Math.PI*2)}
     else s.p.forEach(([x,y],i)=>{i?cx.lineTo(x*dr.width,y*dr.height):cx.moveTo(x*dr.width,y*dr.height)});cx.stroke();cx.restore()});
 }
+/* book: click with the T tool → type → Enter (Shift+Enter = new line), Esc cancels */
+function bkTextAt(pg,p){const old=document.getElementById('bkTxt');if(old)old.remove();
+  const ta=document.createElement('textarea');ta.id='bkTxt';ta.className='drawtxt';ta.rows=1;ta.placeholder='Type…';
+  const fpx=DSZ[drawSize].f;ta.style.cssText=`left:${p[0]*100}%;top:${p[1]*100}%;font-size:${fpx}px;color:${isHL(drawColor)?'#222':drawColor}`;pg.appendChild(ta);setTimeout(()=>ta.focus(),0);
+  let done=false;const fin=ok=>{if(done)return;done=true;const t=ta.value.trim();ta.remove();if(ok&&t){(bkStrokes[tBook.page]=bkStrokes[tBook.page]||[]).push({t:'text',x:t,c:isHL(drawColor)?'#222':drawColor,a:1,f:fpx/pg.clientWidth,p:[p]});redrawStrokes()}};
+  ta.addEventListener('pointerdown',e=>e.stopPropagation());
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fin(true)}if(e.key==='Escape'){e.preventDefault();fin(false)}};
+  ta.oninput=()=>{ta.rows=Math.max(1,ta.value.split('\n').length)};ta.onblur=()=>fin(true)}
 function bindBookPointer(){
   const pg=$('#bkPage');let st=null;
   const rel=e=>{const r=pg.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
@@ -2816,7 +2905,8 @@ function bindBookPointer(){
     if(bkEdit){const t=e.target.closest('[data-f]');if(t&&!bkFind&&bkTool!=='select'){e.preventDefault();bkMulti=[];bkFsel=t.dataset.f;const f=fieldsOf().find(x=>x.id===bkFsel);if(f&&f.type==='choice')bkGroup=f.id;else bkGroup=null;bkExLabel=f?f.ex:bkExLabel;renderEx();renderEd();return}}
     e.preventDefault();pg.setPointerCapture(e.pointerId);const p=rel(e);
     if(bkEdit){st={k:'e',a:p,b:p};upSel(st)}
-    else if(drawOn){const hl=isHL(drawColor);st={k:'d',s:{c:drawColor,a:hl?.4:1,w:(hl?18:4)/pg.clientWidth,p:[p],t:drawShape}};(bkStrokes[tBook.page]=bkStrokes[tBook.page]||[]).push(st.s)}
+    else if(drawOn&&drawShape==='text'){bkTextAt(pg,p);return}
+    else if(drawOn){const hl=isHL(drawColor);st={k:'d',s:{c:drawColor,a:hl?.4:1,w:drawW()/pg.clientWidth,p:[p],t:drawShape}};(bkStrokes[tBook.page]=bkStrokes[tBook.page]||[]).push(st.s)}
     else{st={k:'c',a:p,b:p};upSel(st)}
   });
   pg.addEventListener('pointermove',e=>{if(!st)return;const p=rel(e);if(st.k==='d'){
@@ -3906,7 +3996,27 @@ function gAll(){const E=gEd();
   return [...base,...E.added];
 }
 function gCats(){const E=gEd();return [...new Set([...G_CATS,...LIB.grammar.map(g=>g.cat),...E.cats,...E.added.map(a=>a.cat)])]}
+/* the library as tiles: one tile per topic — the same topic made several times (other students, other levels) is grouped inside */
+let gOpenK=null,gCatF='all';
+const gTopicKey=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/\b(a1|a2|b1|b2|c1|c2)\+?\b/g,' ').replace(/\b(practice|revision|review|rules?|exercises?|set|grammar|lesson|part \d+)\b/g,' ').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()||String(t);
+function gVerInfo(it){const x=it.from?upById(it.from):null;
+  const src=it.builtin?'Built-in rule':x?`From lesson ${x.code?x.code+' · ':''}${x.title}`:it.lesson?'Uploaded lesson':it.url?'Link':'Your topic';
+  const used=it.id?STUDENTS.filter(s=>(DB.students[s.id].assigned.grammar||[]).includes(it.id)).map(s=>s.name):[];
+  return {src,when:x&&x.at?fmtD(x.at,'en-GB'):'',used}}
+function gOpenAttr(it){return it.id?`data-g="${esc(it.id)}"`:it.lesson?`data-upopen="${esc(it.lesson)}"`:`data-href="${esc(it.url||'')}"`}
+function gTilesHTML(items){
+  const groups=[];items.forEach(it=>{const k=it.cat+'|'+gTopicKey(it.title);let g=groups.find(x=>x.k===k);if(!g){g={k,cat:it.cat,title:it.title,items:[]};groups.push(g)}g.items.push(it)});
+  groups.forEach(g=>{g.items.sort((a,b)=>lvlRange(a.lvl)[0]-lvlRange(b.lvl)[0]);g.lv=[...new Set(g.items.map(i=>i.lvl).filter(Boolean))];g.title=(g.items.find(i=>i.builtin)||[...g.items].sort((a,b)=>a.title.length-b.title.length)[0]).title});
+  const cats=gCats().filter(c=>groups.some(g=>g.cat===c)&&(gCatF==='all'||gCatF===c));
+  const strip=`<div class="gcats"><button class="${gCatF==='all'?'on':''}" data-gcf="all">All</button>${gCats().filter(c=>groups.some(g=>g.cat===c)).map(c=>`<button class="${gCatF===c?'on':''}" data-gcf="${esc(c)}">${esc(c)} <small>${groups.filter(g=>g.cat===c).length}</small></button>`).join('')}</div>`;
+  return strip+(cats.map(c=>{const gs=groups.filter(g=>g.cat===c).sort((a,b)=>lvlRange(a.lv[0])[0]-lvlRange(b.lv[0])[0]||a.title.localeCompare(b.title));const op=gs.find(g=>g.k===gOpenK);
+    return `<div class="gsec"><h4>${esc(c)}</h4><div class="gtiles">${gs.map(g=>{const one=g.items.length===1,it=g.items[0];
+      return `<button class="gtile ${gOpenK===g.k?'on':''}" ${one?gOpenAttr(it):`data-gopen="${esc(g.k)}"`}><b>${esc(g.title)}</b><span class="glvs">${g.lv.map(l=>`<i>${esc(l)}</i>`).join('')}</span><small>${one?esc(gVerInfo(it).src):`📚 ${g.items.length} versions`}</small></button>`}).join('')}</div>
+      ${op?`<div class="gvers"><div class="row"><b style="margin-right:auto">${esc(op.title)} — ${op.items.length} versions</b><button class="iconbtn" data-gopen="${esc(op.k)}" title="Close" aria-label="Close">✕</button></div>${op.items.map(it=>{const v=gVerInfo(it);return `<button class="gver" ${gOpenAttr(it)}><span class="glvs">${it.lvl?`<i>${esc(it.lvl)}</i>`:''}</span><b>${esc(it.title)}</b><small>${esc(v.src)}${v.when?' · '+v.when:''}${v.used.length?' · given to '+esc(v.used.join(', ')):''}</small><em>Open →</em></button>`}).join('')}</div>`:''}</div>`}).join('')||`<p class="muted">Nothing found.</p>`);
+}
 function gListHTML(){
+  if(!gEditOn){const q=norm(gQ),items=gAll().filter(it=>{if(gLvl!=='all'){const[a,b]=lvlRange(it.lvl),i=G_LEVELS.indexOf(gLvl);if(i<a||i>b)return false}return !q||norm(it.title+' '+it.cat+' '+(it.lvl||'')).includes(q)});
+    return items.length?gTilesHTML(items):`<p class="muted">${q||gLvl!=='all'?'Nothing found.':'No topics yet.'}</p>`}
   const q=norm(gQ),items=gAll().filter(it=>{if(gLvl!=='all'){const[a,b]=lvlRange(it.lvl),i=G_LEVELS.indexOf(gLvl);if(i<a||i>b)return false}return !q||norm(it.title+' '+it.cat+' '+(it.lvl||'')).includes(q)});
   const chip=it=>{const k=esc(gKey(it));const x=gEditOn?`<button class="gx ge" data-gedit="${k}" title="Edit" aria-label="Edit">✎</button><button class="gx" data-ghide="${k}" title="Remove" aria-label="Remove">✕</button>`:'';const lv=it.lvl?` <small>${esc(it.lvl)}</small>`:'';
     if(it.id)return `<span class="gchip"><button class="chipbtn" data-g="${it.id}">📐 ${esc(it.title)}${lv}</button>${x}</span>`;
@@ -3933,6 +4043,9 @@ function grammarCard(){
     <div id="gList">${gListHTML()}</div></div>`;
 }
 function bindGList(app){
+  app.querySelectorAll('#gList [data-gopen]').forEach(b=>b.onclick=()=>{gOpenK=gOpenK===b.dataset.gopen?null:b.dataset.gopen;$('#gList').innerHTML=gListHTML();bindGList(app)});
+  app.querySelectorAll('#gList [data-gcf]').forEach(b=>b.onclick=()=>{gCatF=b.dataset.gcf;gOpenK=null;$('#gList').innerHTML=gListHTML();bindGList(app)});
+  app.querySelectorAll('#gList [data-href]').forEach(b=>b.onclick=()=>{const u=b.dataset.href;if(u)window.open(u,'_blank','noopener')});
   app.querySelectorAll('#gList [data-g]').forEach(b=>b.onclick=()=>{tGrammar=b.dataset.g;practiceSet=null;draw();window.scrollTo(0,0)});
   app.querySelectorAll('#gList [data-upopen]').forEach(b=>b.onclick=()=>openLessonFor('up:'+b.dataset.upopen));
   const E=gEd();
@@ -4115,24 +4228,45 @@ function calEvents(t0){const t1=new Date(new Date(t0).getFullYear(),new Date(t0)
 function calLayout(list){/* overlapping lessons share the column */
   list.sort((a,b)=>a.at-b.at);const cols=[];list.forEach(e=>{let c=cols.findIndex(end=>end<=e.at);if(c<0){c=cols.length;cols.push(0)}cols[c]=e.at+e.len*60000;e.col=c});
   list.forEach(e=>{e.cols=Math.max(...list.filter(o=>o.at<e.at+e.len*60000&&e.at<o.at+o.len*60000).map(o=>o.col))+1});return list}
+/* each student has a colour; 🎁 free lessons (friends) are shown but not counted */
+const CALCOLS=['#3a6fd8','#e4572e','#2bb39a','#9b59b6','#f2a541','#e05a8a','#5d6d7e','#27ae60','#c0392b','#16a3c4','#8d6e63','#7cb342'];
+const calColOf=id=>{const r=rosterOf(id);if(r&&r.color)return r.color;const i=STUDENTS.findIndex(x=>x.id===id);return CALCOLS[(i<0?0:i)%CALCOLS.length]};
+const calFree=id=>{const r=rosterOf(id);return !!(r&&r.free)};
+let calEdit=null,calCountM=0;
+function calCountHTML(){const d0=new Date(now()),m=new Date(d0.getFullYear(),d0.getMonth()+calCountM,1),a=m.getTime(),b=new Date(m.getFullYear(),m.getMonth()+1,1).getTime(),t=now();
+  const rows=STUDENTS.map(x=>{const st=DB.students[x.id];const o=st?occ(st,a,b):[];return {id:x.id,name:x.name,done:o.filter(e=>e.at<t).length,plan:o.filter(e=>e.at>=t).length,free:calFree(x.id)}}).filter(r=>r.done+r.plan);
+  const paid=rows.filter(r=>!r.free),free=rows.filter(r=>r.free),sum=k=>paid.reduce((n,r)=>n+r[k],0);
+  const mName=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const tr=r=>`<tr class="${r.free?'free':''}"><td><span class="cdot" style="background:${calColOf(r.id)}"></span>${esc(r.name)}${r.free?' <small>🎁 free</small>':''}</td><td>${r.done}</td><td>${r.plan}</td><td><b>${r.done+r.plan}</b></td></tr>`;
+  return `<div class="card calcount"><div class="row"><h3 style="margin:0 auto 0 0">📊 Lessons in ${esc(mName)}</h3><div class="seg calnav"><button id="ccPrev" aria-label="Previous month">‹</button><button id="ccNow" class="${calCountM===0?'on':''}">This month</button><button id="ccNext" aria-label="Next month">›</button></div><button class="btn ghost sm" id="ccCopy" title="Copy the table to paste into your spreadsheet">📋 Copy</button></div>
+   ${rows.length?`<table class="cctab"><thead><tr><th>Student</th><th>Done</th><th>Planned</th><th>Total</th></tr></thead><tbody>${paid.map(tr).join('')}<tr class="sum"><td>Total (paid)</td><td>${sum('done')}</td><td>${sum('plan')}</td><td><b>${sum('done')+sum('plan')}</b></td></tr>${free.map(tr).join('')}</tbody></table>`:'<p class="muted">No lessons in this month.</p>'}
+   <p class="muted tip" style="font-size:13px;margin:8px 0 0">Counted from the schedule: every lesson in the calendar (regular and one-off), without the ones you deleted for a day. “Done” = already passed. 🎁 Free lessons are not in the total.</p></div>`}
 function vCal(app){
   const t0=calStart(),days=[...Array(7)].map((_,i)=>{const d=new Date(t0);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+i)});
   const ev=calEvents(t0);let h0=8,h1=21;ev.forEach(e=>{const d=new Date(e.at);h0=Math.min(h0,d.getHours());h1=Math.max(h1,Math.ceil(d.getHours()+(d.getMinutes()+e.len)/60))});
   const hide=!!DB.calHide,todayK=dateKey(now()),H=(h1-h0)*CAL_PX;
   const evHTML=e=>{const d=new Date(e.at),top=((d.getHours()-h0)*60+d.getMinutes())/60*CAL_PX,hgt=Math.max(22,e.len/60*CAL_PX-2),w=100/e.cols;
-    return `<div class="cev ${e.once?'once':''} ${e.at+e.len*60000<now()?'past':''}" data-ev="${e.id}|${e.at}|${e.once?1:0}|${e.slot==null?'':e.slot}" style="top:${top}px;height:${hgt}px;left:calc(${e.col*w}% + 2px);width:calc(${w}% - 4px)"><b>${hide?'•••':esc(e.name)}</b><span>${fmtT(e.at)}${e.once?' · one-off':''}</span></div>`};
+    return `<div class="cev ${e.once?'once':''} ${calFree(e.id)?'free':''} ${e.at+e.len*60000<now()?'past':''}" data-ev="${e.id}|${e.at}|${e.once?1:0}|${e.slot==null?'':e.slot}" data-st="${e.id}" style="--c:${calColOf(e.id)};top:${top}px;height:${hgt}px;left:calc(${e.col*w}% + 2px);width:calc(${w}% - 4px)"><b>${hide?'•••':esc(e.name)}</b><span>${fmtT(e.at)}${e.once?' · one-off':''}</span></div>`};
   const nowD=new Date(now()),nowTop=((nowD.getHours()-h0)*60+nowD.getMinutes())/60*CAL_PX;
-  const total=ev.length,range=`${fmtD(t0,'en-GB')} – ${fmtD(days[6].getTime(),'en-GB')}`;
+  const total=ev.filter(e=>!calFree(e.id)).length,range=`${fmtD(t0,'en-GB')} – ${fmtD(days[6].getTime(),'en-GB')}`;
   app.innerHTML=`<div class="calhead"><h2 style="margin:0">📅 Schedule</h2><div class="seg calnav"><button id="calPrev" aria-label="Previous week">‹</button><button id="calToday" class="${calWeek===0?'on':''}">This week</button><button id="calNext" aria-label="Next week">›</button></div><span class="muted">${range} · ${total} lesson${total===1?'':'s'}</span>
      <button class="btn ghost sm" id="calHide" style="margin-left:auto">${hide?'👁 Show names':'🙈 Hide names'}</button></div>
    ${calUndo?`<div class="calundo">${esc(calUndo.msg)} <button class="btn ghost sm" id="calUndo">↩ Undo</button><button class="iconbtn" id="calUndoX" aria-label="Close">✕</button></div>`:''}
-   <p class="muted calhint">Drag a lesson to move it (on a tablet: press and hold, then drag). Tap a lesson for options, tap an empty place to add a lesson.</p>
+   <div class="calleg">${STUDENTS.map(x=>`<button class="clg ${calEdit===x.id?'on':''} ${calFree(x.id)?'free':''}" data-cled="${x.id}" title="Colour and free lessons"><span class="cdot" style="background:${calColOf(x.id)}"></span>${esc(x.name)}${calFree(x.id)?' 🎁':''}</button>`).join('')}</div>
+   ${calEdit?`<div class="caledit"><b>${esc((STUDENTS.find(x=>x.id===calEdit)||{}).name||'')}</b>${CALCOLS.map(c=>`<button class="csw ${calColOf(calEdit)===c?'on':''}" data-ccol="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="modechk"><input type="checkbox" id="cFree" ${calFree(calEdit)?'checked':''}> 🎁 Free lessons — don't count</label><button class="iconbtn" id="cEdX" aria-label="Close">✕</button></div>`:''}
+   <p class="muted calhint tip">Drag a lesson to move it (on a tablet: press and hold, then drag). Tap a lesson for options, tap an empty place to add a lesson.</p>
    <div class="calwrap"><div class="calgrid" style="--h:${H}px">
      <div class="calcorner"></div>${days.map(d=>`<div class="caldh ${dateKey(d.getTime())===todayK?'today':''}">${DOW_UA[d.getDay()]} <b>${d.getDate()}</b></div>`).join('')}
      <div class="caltimes">${[...Array(h1-h0)].map((_,i)=>`<div style="height:${CAL_PX}px">${String(h0+i).padStart(2,'0')}:00</div>`).join('')}</div>
      ${days.map((d,i)=>`<div class="calday ${dateKey(d.getTime())===todayK?'today':''}" data-day="${i}" style="height:${H}px;background-size:100% ${CAL_PX}px">${calLayout(ev.filter(e=>dateKey(e.at)===dateKey(d.getTime()))).map(evHTML).join('')}${dateKey(d.getTime())===todayK&&nowTop>0&&nowTop<H?`<div class="calnow" style="top:${nowTop}px"></div>`:''}</div>`).join('')}
    </div></div>
-   <div id="calPop"></div>`;
+   <div id="calPop"></div>${calCountHTML()}`;
+  app.querySelectorAll('[data-cled]').forEach(b=>b.onclick=()=>{calEdit=calEdit===b.dataset.cled?null:b.dataset.cled;draw()});
+  app.querySelectorAll('[data-ccol]').forEach(b=>b.onclick=()=>{rosterOf(calEdit).color=b.dataset.ccol;save();draw()});
+  if($('#cFree'))$('#cFree').onchange=e=>{const r=rosterOf(calEdit);if(e.target.checked)r.free=true;else delete r.free;save();draw()};
+  if($('#cEdX'))$('#cEdX').onclick=()=>{calEdit=null;draw()};
+  $('#ccPrev').onclick=()=>{calCountM--;draw()};$('#ccNext').onclick=()=>{calCountM++;draw()};$('#ccNow').onclick=()=>{calCountM=0;draw()};
+  $('#ccCopy').onclick=async()=>{const t=[...app.querySelectorAll('.cctab tr')].map(tr=>[...tr.children].map(td=>td.innerText.replace(/\s*🎁 free/,' (free)').trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied — paste into your spreadsheet ✔')}catch(e){prompt('Copy:',t)}};
   $('#calPrev').onclick=()=>{calWeek--;calPop=null;draw()};$('#calNext').onclick=()=>{calWeek++;calPop=null;draw()};$('#calToday').onclick=()=>{calWeek=0;draw()};
   $('#calHide').onclick=()=>{DB.calHide=!DB.calHide;save();draw()};
   if($('#calUndo'))$('#calUndo').onclick=()=>{const u=calUndo;DB.students[u.id].schedule=JSON.parse(u.prev);calUndo=null;save();toast('Undone');draw()};
@@ -4718,6 +4852,9 @@ if(EO.api&&!(await eoBoot()))return;
 initDB();if(DB.zoom)ZOOM=DB.zoom;$('#zoomTop').href=ZOOM;if(EO.api)$('#demo').hidden=true;syncUpWords();applyTheme();
 try{speechSynthesis.getVoices()}catch(e){}
 {const h=location.hash.slice(1);cur=[...TABS.map(t=>t[0]),'teacher'].includes(h)?h:'teacher';if(EO.role==='student'&&cur==='teacher')cur='home'}
+/* a new visit always starts on My page; only a refresh of the same tab keeps the student that was open */
+if(EO.role!=='student'&&DB.students&&DB.students[SELF]){let st=null;try{st=(JSON.parse(sessionStorage.getItem(NAVK())||'null')||{}).st}catch(e){}
+  const ok=st&&(st===SELF||STUDENTS.some(x=>x.id===st));DB.cur=ok?st:SELF;S=DB.students[DB.cur]}
 const navBook=navLoad();
 draw();if(navBook&&(DB.books||[]).some(x=>x.id===navBook))try{openBook(navBook)}catch(e){}
 navOn=true;
