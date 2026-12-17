@@ -908,6 +908,7 @@ select.bkpick.ok{border-color:var(--ok);background:#e6f6ec}select.bkpick.bad{bor
 .cctab tr.sum td{font-weight:800;background:var(--pri-soft)}.cctab tr.free td{color:var(--muted)}
 .dsz button i{display:block;width:16px;background:currentColor;border-radius:4px}
 .drawtxt{position:absolute;z-index:30;min-width:140px;border:2px dashed var(--pri);border-radius:6px;background:rgba(255,255,255,.92);font-weight:600;font-family:system-ui,sans-serif;padding:2px 6px;resize:none;outline:none;line-height:1.25}
+.cpcol{gap:6px;align-items:center;margin-bottom:10px}.calpop .modechk{display:inline-flex;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -3790,7 +3791,7 @@ function buildView(app){
     return `<div class="blk"><div class="row"><b style="margin-right:auto">${i+1}. ${blockLabel(b)}</b><button class="iconbtn" data-bup="${i}" ${i?'':'disabled'} aria-label="Up">↑</button><button class="iconbtn" data-bdn="${i}" ${i<L.blocks.length-1?'':'disabled'} aria-label="Down">↓</button><button class="iconbtn" data-bdel="${i}" aria-label="Delete">🗑</button></div>${inner}</div>`};
   app.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="back" id="buBack" style="margin:0">← Back</button><h2 style="margin:0 auto 0 12px">🧱 Lesson builder</h2><button class="btn acc" id="buOpen">▶ Open lesson with ${esc(me().name)}</button></div>
    <div class="card"><div class="row" style="align-items:flex-end"><div class="field" style="flex:2;margin:0"><label for="buT">Lesson title</label><input id="buT" value="${esc(L.title)}"></div><div class="field" style="flex:1;margin:0"><label for="buC">Programme</label><select id="buC"><option value="lib" ${L.course==='lib'?'selected':''}>🎁 Lesson library</option>${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===L.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div></div></div>
-   ${L.course==='lib'?`<div class="card"><div class="field" style="margin:0"><label for="buK">Library category</label><input id="buK" list="libCats2" value="${esc(L.cat||LIB_CATS[0])}"><datalist id="libCats2">${LIB_CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div></div>`:''}
+   ${L.course==='lib'?`<div class="card"><div class="field" style="margin:0"><label for="buK">Library category</label>${libCatSel('buK',L.cat||LIB_CATS[0])}</div></div>`:''}
    ${L.blocks.map(blockEd).join('')||'<div class="placeholder">Add the first block ↓</div>'}
    <div class="card"><b>➕ Add a block</b><div class="row" style="margin-top:8px">${[['text','📝 Text / warm-up'],['card','📌 Rule / picture'],['ex','🧩 Exercise'],['words','🧠 Words'],['game','🎮 Game']].map(([t,l])=>`<button class="btn ghost sm" data-badd="${t}">${l}</button>`).join('')}</div></div>
    <div class="card"><button class="btn ghost sm" id="buDel">🗑 Delete this lesson</button></div>`;
@@ -3877,6 +3878,11 @@ function vHomeworkEx(app){
 }
 
 /* =================== LESSON LIBRARY: uploaded lessons (holiday, fun, old lessons) — with or without a programme =================== */
+const libCatsAll=()=>[...new Set([...LIB_CATS,...(DB.libCats||[]),...(DB.library||[]).filter(x=>!x.course).map(x=>x.cat).filter(Boolean)])];
+const libCatSel=(id,val)=>`<select id="${id}" data-libcat>${libCatsAll().map(c=>`<option ${c===val?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category…</option></select>`;
+/* choosing “➕ New category…” asks for a name and keeps it for next time */
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('select[data-libcat]')||t.value!=='__new')return;const n=(prompt('Name of the new category (you can start with an emoji, e.g. 🎓 Exams):')||'').trim();
+  if(!n){t.selectedIndex=0;return}DB.libCats=[...new Set([...(DB.libCats||[]),n])];save();const o=document.createElement('option');o.textContent=n;t.insertBefore(o,t.lastElementChild);t.value=n;t.dispatchEvent(new Event('change',{bubbles:true}))});
 const LIB_CATS=['📐 Grammar topics','🎄 Christmas & New Year','🐣 Easter','🎃 Halloween','❤️ Valentine\'s Day','🌍 Other holidays','🎬 Fun & videos','📦 Other'];
 let libEdit=null,libOpenCat={};
 const upById=id=>(DB.library||[]).find(x=>x.id===id);
@@ -3921,7 +3927,7 @@ function upItemRow(x){
       <div class="field" style="flex:1;margin:0;${x.extra?'':'display:none'}" id="ueOfW"><label for="ueOf">Belongs to</label><select id="ueOf"><option value="">— choose the lesson —</option>${(()=>{const C=LIB.courses.find(c=>c.id===x.course);return C?courseLessons(C).map(l=>`<option value="${l.id}" ${l.id===x.of?'selected':''}>${esc((l.code&&!l.title.startsWith(l.code)?l.code+' · ':'')+l.title)}</option>`).join(''):''})()}</select></div></div>`:''}
     <div class="field"><label for="ueN">Unit / lesson number — lessons are sorted by it (e.g. 3A, 3.6, 12)</label><input id="ueN" value="${esc(x.code||'')}" placeholder="3A" style="max-width:140px"></div>
     <div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="ueC">Where</label><select id="ueC"><option value="">🎁 Lesson library (no programme)</option>${LIB.courses.filter(c=>!c.hidden).map(c=>`<option value="${c.id}" ${c.id===x.course?'selected':''}>${esc(c.title)}</option>`).join('')}</select></div>
-    <div class="field" style="flex:1;margin:0"><label for="ueK">Category (library)</label><input id="ueK" list="libCats" value="${esc(x.cat||'')}"></div></div>
+    <div class="field" style="flex:1;margin:0"><label for="ueK">Category (library)</label>${libCatSel('ueK',x.cat||LIB_CATS[0])}</div></div>
     <div class="field" style="margin-top:8px"><label for="ueW">Lesson words — paste the word list I give you with the lesson (JSON)</label><textarea id="ueW" class="mono" style="min-height:70px" placeholder='[["gingerbread","пряник","a sweet biscuit…","We baked [gingerbread] men.","col","пряник"]]'>${x.words&&x.words.length?esc(JSON.stringify(x.words)):''}</textarea></div>
     <div class="muted" style="font-size:13px;margin:-4px 0 8px">${(x.grammar||[]).length?'📐 Grammar from this lesson: '+x.grammar.map(g=>esc(gTitle(g))).join(' · '):'📐 No grammar rules marked in this file.'} <button type="button" class="linkbtn" id="ueRe">↻ Read words & grammar from the file again</button></div>
     <div class="row"><button class="btn sm" id="ueS">💾 Save</button><button class="btn ghost sm" id="ueX">Cancel</button><label class="btn ghost sm upl">🔁 Replace file<input type="file" id="ueF" accept=".html,text/html" hidden></label></div></div>`:''}`;
@@ -3931,7 +3937,7 @@ function libraryCard(){
   const cats=[...new Set([...LIB_CATS,...items.map(x=>x.cat).filter(Boolean)])];
   return `<div class="card libcard"><div class="row"><h3 style="margin-right:auto">🎁 Lesson library</h3><label class="btn sm upl">➕ Upload lessons (HTML)<input type="file" id="libUp" accept=".html,text/html" multiple hidden></label><button class="btn ghost sm" data-blnew="lib">🧱 Build a lesson</button></div>
    <p class="muted tip" style="font-size:14px;margin:2px 0 10px">Holiday lessons, fun lessons and your older lessons — not tied to any programme. ▶ opens a lesson with the selected student: <b>${esc(me().name)}</b>.</p>
-   <div class="row" style="margin-bottom:8px"><label for="libCat" class="muted" style="font-size:14px">Upload into:</label><input id="libCat" list="libCats" value="${esc(libOpenCat._up||LIB_CATS[0])}" style="max-width:260px"><datalist id="libCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div class="row" style="margin-bottom:8px"><label for="libCat" class="muted" style="font-size:14px">Upload into:</label>${libCatSel('libCat',libOpenCat._up||LIB_CATS[0])}</div>
    ${cats.map(c=>{const its=items.filter(x=>(x.cat||'📦 Other')===c);const bl=bls.filter(l=>(l.cat||'📦 Other')===c);if(!its.length&&!bl.length)return'';
      return `<details class="dgroup" ${libOpenCat[c]!==false?'open':''} data-libcat="${esc(c)}"><summary><b>${esc(c)}</b> <span class="muted">${its.length+bl.length}</span></summary><div style="padding:4px 12px 10px">${its.map(upItemRow).join('')}${bl.map(l=>`<div class="hwitem"><span>🧱 ${esc(l.title)} <small class="muted">${l.blocks.length} blocks</small></span><button class="iconbtn" data-blopen="${l.id}" aria-label="Open">▶</button><button class="iconbtn" data-bledit="${l.id}" aria-label="Edit">✏️</button></div>`).join('')}</div></details>`}).join('')||'<div class="placeholder">No lessons yet — upload an HTML lesson.</div>'}
   </div>`;
@@ -3946,7 +3952,7 @@ function upCourseBlock(course){
 }
 function bindLibrary(app){
   const up=$('#libUp');if(up)up.onchange=()=>{libOpenCat._up=$('#libCat').value.trim()||LIB_CATS[0];uploadLessons(up.files,null,libOpenCat._up)};
-  const lc=$('#libCat');if(lc)lc.onchange=()=>{libOpenCat._up=lc.value.trim()};
+  const lc=$('#libCat');if(lc)lc.onchange=()=>{if(lc.value!=='__new')libOpenCat._up=lc.value.trim()};
   app.querySelectorAll('[data-libcat]').forEach(d=>d.ontoggle=()=>{libOpenCat[d.dataset.libcat]=d.open});
   app.querySelectorAll('[data-upc]').forEach(i=>i.onchange=()=>uploadLessons(i.files,i.dataset.upc));
   app.querySelectorAll('[data-upopen]').forEach(b=>b.onclick=()=>openLessonFor('up:'+b.dataset.upopen));
@@ -4252,8 +4258,6 @@ function vCal(app){
   app.innerHTML=`<div class="calhead"><h2 style="margin:0">📅 Schedule</h2><div class="seg calnav"><button id="calPrev" aria-label="Previous week">‹</button><button id="calToday" class="${calWeek===0?'on':''}">This week</button><button id="calNext" aria-label="Next week">›</button></div><span class="muted">${range} · ${total} lesson${total===1?'':'s'}</span>
      <button class="btn ghost sm" id="calHide" style="margin-left:auto">${hide?'👁 Show names':'🙈 Hide names'}</button></div>
    ${calUndo?`<div class="calundo">${esc(calUndo.msg)} <button class="btn ghost sm" id="calUndo">↩ Undo</button><button class="iconbtn" id="calUndoX" aria-label="Close">✕</button></div>`:''}
-   <div class="calleg">${STUDENTS.map(x=>`<button class="clg ${calEdit===x.id?'on':''} ${calFree(x.id)?'free':''}" data-cled="${x.id}" title="Colour and free lessons"><span class="cdot" style="background:${calColOf(x.id)}"></span>${esc(x.name)}${calFree(x.id)?' 🎁':''}</button>`).join('')}</div>
-   ${calEdit?`<div class="caledit"><b>${esc((STUDENTS.find(x=>x.id===calEdit)||{}).name||'')}</b>${CALCOLS.map(c=>`<button class="csw ${calColOf(calEdit)===c?'on':''}" data-ccol="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="modechk"><input type="checkbox" id="cFree" ${calFree(calEdit)?'checked':''}> 🎁 Free lessons — don't count</label><button class="iconbtn" id="cEdX" aria-label="Close">✕</button></div>`:''}
    <p class="muted calhint tip">Drag a lesson to move it (on a tablet: press and hold, then drag). Tap a lesson for options, tap an empty place to add a lesson.</p>
    <div class="calwrap"><div class="calgrid" style="--h:${H}px">
      <div class="calcorner"></div>${days.map(d=>`<div class="caldh ${dateKey(d.getTime())===todayK?'today':''}">${DOW_UA[d.getDay()]} <b>${d.getDate()}</b></div>`).join('')}
@@ -4261,10 +4265,6 @@ function vCal(app){
      ${days.map((d,i)=>`<div class="calday ${dateKey(d.getTime())===todayK?'today':''}" data-day="${i}" style="height:${H}px;background-size:100% ${CAL_PX}px">${calLayout(ev.filter(e=>dateKey(e.at)===dateKey(d.getTime()))).map(evHTML).join('')}${dateKey(d.getTime())===todayK&&nowTop>0&&nowTop<H?`<div class="calnow" style="top:${nowTop}px"></div>`:''}</div>`).join('')}
    </div></div>
    <div id="calPop"></div>${calCountHTML()}`;
-  app.querySelectorAll('[data-cled]').forEach(b=>b.onclick=()=>{calEdit=calEdit===b.dataset.cled?null:b.dataset.cled;draw()});
-  app.querySelectorAll('[data-ccol]').forEach(b=>b.onclick=()=>{rosterOf(calEdit).color=b.dataset.ccol;save();draw()});
-  if($('#cFree'))$('#cFree').onchange=e=>{const r=rosterOf(calEdit);if(e.target.checked)r.free=true;else delete r.free;save();draw()};
-  if($('#cEdX'))$('#cEdX').onclick=()=>{calEdit=null;draw()};
   $('#ccPrev').onclick=()=>{calCountM--;draw()};$('#ccNext').onclick=()=>{calCountM++;draw()};$('#ccNow').onclick=()=>{calCountM=0;draw()};
   $('#ccCopy').onclick=async()=>{const t=[...app.querySelectorAll('.cctab tr')].map(tr=>[...tr.children].map(td=>td.innerText.replace(/\s*🎁 free/,' (free)').trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied — paste into your spreadsheet ✔')}catch(e){prompt('Copy:',t)}};
   $('#calPrev').onclick=()=>{calWeek--;calPop=null;draw()};$('#calNext').onclick=()=>{calWeek++;calPop=null;draw()};$('#calToday').onclick=()=>{calWeek=0;draw()};
@@ -4322,20 +4322,30 @@ function calShowPop(app,G){
     <div class="row"><button class="btn" id="cpOne">Only this lesson</button><button class="btn ghost" id="cpAll">Every week from now on</button><button class="btn ghost" id="cpX">Cancel</button></div>`}
   else if(P.kind==='ev'){const st=DB.students[P.id];h=`<h3>${esc(nm(P.id))}</h3><p>${fmtDT(P.at,'en-GB')} · ${P.once?'one-off lesson':'every '+DOW_UA[new Date(P.at).getDay()]}</p>
     <div class="row" style="margin-bottom:10px"><label class="muted" for="cpLen">Lesson length</label><select id="cpLen">${[30,45,50,60,75,90,120].map(m=>`<option value="${m}" ${lenOf(st)===m?'selected':''}>${m} min</option>`).join('')}</select></div>
+    <div class="row cpcol"><span class="muted">Colour</span>${CALCOLS.map(c=>`<button class="csw ${calColOf(P.id)===c?'on':''}" data-pcol="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+    <label class="modechk" style="margin-bottom:10px"><input type="checkbox" id="cpFree" ${calFree(P.id)?'checked':''}> 🎁 Free lessons — don't count (for ${esc(nm(P.id))})</label>
     <div class="row"><button class="btn" id="cpOpen">👤 Open student</button><button class="btn ghost" id="cpCancel">✕ Cancel this lesson</button>${P.once?'':'<button class="btn ghost" id="cpStop">Stop weekly lessons from this date</button>'}<button class="btn ghost" id="cpX">Close</button></div>`}
   else if(P.kind==='add'){h=`<h3>Add a lesson · ${fmtDT(P.at,'en-GB')}</h3><div class="row" style="align-items:flex-end"><div class="field" style="margin:0"><label for="cpSt">Student</label><select id="cpSt">${STUDENTS.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>
     <div class="field" style="margin:0"><label for="cpTime">Time</label><input type="time" id="cpTime" step="900" value="${fmtT(P.at)}"></div></div>
+    <div class="row cpcol" style="margin-top:10px"><span class="muted">Colour</span>${CALCOLS.map(c=>`<button class="csw" data-acol="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+    <label class="modechk"><input type="checkbox" id="cpFreeA"> 🎁 Free lessons — don't count</label>
     <div class="row" style="margin-top:10px"><button class="btn" id="cpOnce">One-off</button><button class="btn ghost" id="cpWeekly">Every week</button><button class="btn ghost" id="cpX">Cancel</button></div>`}
   box.innerHTML=`<div class="calpopbg"></div><div class="calpop card" role="dialog">${h}</div>`;
   const close=()=>{calPop=null;draw()};box.querySelector('.calpopbg').onclick=close;$('#cpX').onclick=close;
   if(P.kind==='move'){$('#cpOne').onclick=()=>{calPop=null;calMove(P.id,P.at,false,P.slot,P.to,false);draw()};$('#cpAll').onclick=()=>{calPop=null;calMove(P.id,P.at,false,P.slot,P.to,true);draw()}}
   if(P.kind==='ev'){
     $('#cpLen').onchange=e=>{calSc(P.id).len=+e.target.value;save();draw()};
-    $('#cpOpen').onclick=()=>{calPop=null;selectStudent(P.id);tTab='students';sSec='schedule';resetSub();draw()};
+    box.querySelectorAll('[data-pcol]').forEach(b=>b.onclick=()=>{rosterOf(P.id).color=b.dataset.pcol;save();draw()});
+    $('#cpFree').onchange=e=>{const r=rosterOf(P.id);if(e.target.checked)r.free=true;else delete r.free;save();draw()};
+    $('#cpOpen').onclick=()=>{calPop=null;selectStudent(P.id);tTab='students';resetSub();sSec=null;draw();window.scrollTo(0,0)};
     $('#cpCancel').onclick=()=>{const sc=calSc(P.id);calRemember(P.id,`${nm(P.id)}: lesson on ${fmtDT(P.at,'en-GB')} cancelled`);if(P.once)sc.once=sc.once.filter(x=>x!==P.at);else(sc.skip=sc.skip||[]).push(P.at);save();calPop=null;draw()};
     if($('#cpStop'))$('#cpStop').onclick=()=>{const sc=calSc(P.id);calRemember(P.id,`${nm(P.id)}: weekly lessons stopped from ${fmtD(P.at,'en-GB')}`);sc.slots[P.slot].until=P.at-1;save();calPop=null;draw()};
   }
-  if(P.kind==='add'){const at=()=>{const[hh,mm]=$('#cpTime').value.split(':').map(Number);const d=new Date(P.at);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm).getTime()};
+  if(P.kind==='add'){
+    const pickA=()=>{const id=$('#cpSt').value;box.querySelectorAll('[data-acol]').forEach(b=>b.classList.toggle('on',b.dataset.acol===calColOf(id)));$('#cpFreeA').checked=calFree(id)};pickA();$('#cpSt').onchange=pickA;
+    box.querySelectorAll('[data-acol]').forEach(b=>b.onclick=()=>{rosterOf($('#cpSt').value).color=b.dataset.acol;save();pickA()});
+    $('#cpFreeA').onchange=e=>{const r=rosterOf($('#cpSt').value);if(e.target.checked)r.free=true;else delete r.free;save()};
+    const at=()=>{const[hh,mm]=$('#cpTime').value.split(':').map(Number);const d=new Date(P.at);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm).getTime()};
     $('#cpOnce').onclick=()=>{const id=$('#cpSt').value,t=at(),sc=calSc(id);calRemember(id,`${nm(id)}: one-off lesson added`);(sc.once=sc.once||[]).push(t);save();calPop=null;draw()};
     $('#cpWeekly').onclick=()=>{const id=$('#cpSt').value,t=at(),d=new Date(t),sc=calSc(id);calRemember(id,`${nm(id)}: weekly lesson added`);sc.slots.push({dow:d.getDay(),time:$('#cpTime').value,from:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()});save();calPop=null;draw()};}
 }
